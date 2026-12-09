@@ -137,3 +137,6 @@ Hojas de la Guardería (pmd/<id>.png de 77 especies añadidas), sprites shiny de
 Sprites Mega (Tactics): PMDCollab / SpriteCollab (https://github.com/PMDCollab/SpriteCollab), formas Mega de Charizard X, Lucario, Alakazam, Altaria, Gengar,
 Gardevoir, Houndoom, Medicham, Sableye y Mawile. Licencia CC BY-NC 4.0; los autores de cada sprite figuran en el archivo credits.txt de su carpeta en el repositorio.
 Convertidos con tools/gen_mega_sprites.py (recorte y atlas, sin modificar el dibujo).
+
+Ecos: Supervivientes (survivor.html)
+Modo inspirado en las mecánicas de PokéSurvivor y Vampire Survivors (ataques automáticos, cartas al subir de nivel, evolución de movimientos, objetos, jefes y portales legendarios). Código propio, sin copiar código de terceros. Sprites de Pokémon y efectos de ataque: PMDCollab SpriteCollab y RawAsset (ya incluidos en assets/). Pokémon pertenece a Nintendo, Game Freak y The Pokémon Company.

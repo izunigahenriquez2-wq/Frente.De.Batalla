@@ -1,0 +1,156 @@
+/* Ecos Survivor — datos: tipos, movimientos, objetos, mejoras permanentes, escenarios, clima, jefes y portales.
+   Mecánicas inspiradas en PokéSurvivor / Vampire Survivors (movimientos automáticos, 3 cartas por nivel, evolución de movimientos,
+   objetos equipados, portales legendarios, jefes con 4 ataques, monedas y mejoras permanentes). Sprites: PMDCollab (ver CREDITOS.txt). */
+(function(){
+const SV={};window.SV=SV;
+
+/* ---------- tipos ---------- */
+SV.TYPES={normal:['Normal','⚪','#c8c8b4'],fire:['Fuego','🔥','#ff8a3d'],water:['Agua','💧','#4aa3ff'],electric:['Eléctrico','⚡','#ffe14a'],
+ grass:['Planta','🌿','#5ed16a'],ice:['Hielo','❄️','#a6ecf5'],fighting:['Lucha','🥊','#d65a4a'],poison:['Veneno','☠️','#b45ad6'],
+ ground:['Tierra','⛰️','#d8b45a'],flying:['Volador','🕊️','#a9b9ff'],psychic:['Psíquico','🔮','#ff6fb0'],bug:['Bicho','🐛','#a9c93a'],
+ rock:['Roca','🪨','#b8a46a'],ghost:['Fantasma','👻','#8a6ad6'],dragon:['Dragón','🐉','#6a6aff'],dark:['Siniestro','🌑','#7a6a60'],
+ steel:['Acero','⚙️','#b0c0d0'],fairy:['Hada','🧚','#ffa6e0']};
+/* atacante → [superefectivo, poco eficaz, inmune] */
+SV.CHART={normal:[[],['rock','steel'],['ghost']],fire:[['grass','ice','bug','steel'],['fire','water','rock','dragon'],[]],
+ water:[['fire','ground','rock'],['water','grass','dragon'],[]],electric:[['water','flying'],['electric','grass','dragon'],['ground']],
+ grass:[['water','ground','rock'],['fire','grass','poison','flying','bug','dragon','steel'],[]],ice:[['grass','ground','flying','dragon'],['fire','water','ice','steel'],[]],
+ fighting:[['normal','ice','rock','dark','steel'],['poison','flying','psychic','bug','fairy'],['ghost']],poison:[['grass','fairy'],['poison','ground','rock','ghost'],['steel']],
+ ground:[['fire','electric','poison','rock','steel'],['grass','bug'],['flying']],flying:[['grass','fighting','bug'],['electric','rock','steel'],[]],
+ psychic:[['fighting','poison'],['psychic','steel'],['dark']],bug:[['grass','psychic','dark'],['fire','fighting','poison','flying','ghost','steel','fairy'],[]],
+ rock:[['fire','ice','flying','bug'],['fighting','ground','steel'],[]],ghost:[['psychic','ghost'],['dark'],['normal']],dragon:[['dragon'],['steel'],['fairy']],
+ dark:[['psychic','ghost'],['fighting','dark','fairy'],[]],steel:[['ice','rock','fairy'],['fire','water','electric','steel'],[]],fairy:[['fighting','dragon','dark'],['fire','poison','steel'],[]]};
+/* multiplicador de un tipo de ataque contra los tipos del defensor (la inmunidad cuenta como 0,4 para no bloquear la partida) */
+SV.eff=function(at,def){const c=SV.CHART[at];if(!c)return 1;let m=1;for(const d of def){if(c[0].includes(d))m*=1.5;else if(c[1].includes(d))m*=.7;else if(c[2].includes(d))m*=.4}return Math.max(.4,Math.min(2.25,m))};
+
+/* ---------- movimientos ----------
+   k: shot|chain|slash|burst|beam|boom|zone|rain|orbit|aura|homing|guard
+   dmg, cd (s), n (proyectiles/objetivos), r (radio), p (perforación), sp (velocidad), aoe (explosión al impactar), dur
+   fx: [proyectil, impacto]   ev: id del movimiento al que evoluciona (requiere nivel 5 + objeto del tipo, o un cofre)   */
+const M={};SV.MOVES=M;
+function mv(id,n,t,k,o){M[id]=Object.assign({id,n,t,k,dmg:10,cd:1.2,nn:1,r:40,p:0,sp:320,aoe:0,dur:0,fx:['',''],ev:null,d:''},o)}
+/* --- base --- */
+mv('ember','Ascuas','fire','shot',{dmg:11,cd:1.0,nn:1,r:13,sp:340,aoe:34,fx:['Ember','Blast_Burn'],ev:'fireblast',d:'Dispara bolas de fuego al enemigo más cercano.'});
+mv('watergun','Pistola Agua','water','shot',{dmg:11,cd:1.0,nn:2,r:12,sp:360,fx:['Bubbles_Blue','Water_Spout_Splash'],ev:'surf',d:'Dos chorros de burbujas en abanico.'});
+mv('razorleaf','Hoja Afilada','grass','shot',{dmg:8,cd:0.95,nn:3,r:12,sp:380,p:1,fx:['Razor_Leaf','Leaf_Storm_Hit'],ev:'petal',d:'Tres hojas que atraviesan un enemigo.'});
+mv('thundershock','Impactrueno','electric','chain',{dmg:12,cd:1.3,nn:3,r:170,fx:['','Spark'],ev:'thunder',d:'Descarga que salta entre enemigos cercanos.'});
+mv('tackle','Placaje','normal','slash',{dmg:15,cd:0.85,nn:1,r:62,fx:['','Hit_Neutral'],ev:'gigaimpact',d:'Golpe cuerpo a cuerpo en arco frontal.'});
+mv('confusion','Confusión','psychic','homing',{dmg:11,cd:1.2,nn:2,r:15,sp:230,fx:['Light_Ball_Purple','Psycho_Cut'],ev:'psychic',d:'Orbes psíquicos que persiguen a los enemigos.'});
+mv('shadowball','Bola Sombra','ghost','shot',{dmg:16,cd:1.5,nn:1,r:15,sp:300,aoe:46,fx:['Shadow_Ball','Shadow_Force_Hit'],ev:'shadowclaw',d:'Esfera que explota al impactar.'});
+mv('dragonpulse','Pulso Dragón','dragon','shot',{dmg:13,cd:1.3,nn:1,r:16,sp:420,p:2,fx:['Dragon_Pulse_Ball','Hit_Neutral'],ev:'dracometeor',d:'Onda veloz que perfora a varios enemigos.'});
+mv('rockthrow','Lanzarrocas','rock','orbit',{dmg:9,cd:0.6,nn:2,r:80,sp:3.2,fx:['Rock_Piece_Rotating',''],ev:'stoneedge',d:'Rocas que giran a tu alrededor.'});
+mv('mudshot','Disparo Lodo','ground','shot',{dmg:10,cd:1.15,nn:2,r:13,sp:300,fx:['Mud_Shot_Ball','Mud_Bomb_Hit'],ev:'earthquake',slow:.35,d:'Barro que ralentiza a los enemigos.'});
+mv('darkpulse','Pulso Umbrío','dark','beam',{dmg:17,cd:1.9,nn:1,r:26,len:230,dur:.3,fx:['','Dark_Pulse_Front'],ev:'nightpulse',d:'Rayo oscuro en línea hacia el objetivo.'});
+mv('irontail','Cola Férrea','steel','slash',{dmg:17,cd:1.0,nn:1,r:68,fx:['','Iron_Head'],ev:'flashcannon',d:'Barrido metálico en arco frontal.'});
+mv('hail','Granizo','ice','rain',{dmg:11,cd:1.6,nn:3,r:44,fx:['Hail','Ice_Fang_Hit'],ev:'blizzard',slow:.3,d:'Granizo que cae sobre enemigos aleatorios.'});
+mv('bugbuzz','Zumbido','bug','aura',{dmg:7,cd:0.6,nn:1,r:92,fx:['','Bug_Buzz'],ev:'xscissor',d:'Onda sonora continua alrededor de ti.'});
+mv('sludge','Residuos','poison','zone',{dmg:6,cd:2.2,nn:1,r:56,dur:3.2,fx:['','Poison_Trap_Spike'],ev:'gunkshot',d:'Charcos tóxicos bajo los enemigos.'});
+mv('karatechop','Golpe Kárate','fighting','slash',{dmg:18,cd:0.8,nn:1,r:54,fx:['','Arm_Thrust'],ev:'closecombat',d:'Tajo rápido y fuerte, corto alcance.'});
+mv('gust','Viento Cortante','flying','boom',{dmg:11,cd:1.4,nn:1,r:18,sp:300,p:9,fx:['Razor_Wind','Hit_Neutral'],ev:'bravebird',dur:1.1,d:'Ráfaga que va y vuelve atravesando enemigos.'});
+mv('fairywind','Viento Feérico','fairy','homing',{dmg:10,cd:1.1,nn:2,r:15,sp:260,fx:['Light_Ball_Pink','Mirror_Shot_Hit'],ev:'triattack',d:'Destellos hada que buscan a su presa.'});
+mv('leechseed','Drenadoras','grass','zone',{dmg:5,cd:2.6,nn:1,r:62,dur:3.5,heal:.6,fx:['','Synthesis_Sparkle'],ev:null,d:'Semillas que roban vida y te curan.'});
+mv('protect','Protección','normal','guard',{dmg:0,cd:11,nn:1,r:34,dur:1.3,fx:['','Protect'],ev:null,d:'Escudo que te vuelve invulnerable un instante.'});
+mv('swift','Rapidez','normal','homing',{dmg:9,cd:0.9,nn:3,r:12,sp:300,fx:['Swift_Star','Hit_Neutral'],ev:'hyperbeam',d:'Estrellas que nunca fallan.'});
+/* --- evoluciones --- */
+mv('fireblast','Llamarada','fire','shot',{dmg:20,cd:1.0,nn:3,r:18,sp:340,aoe:78,p:1,fx:['Ember','Fire_Blast'],d:'Tres bolas gigantes con explosión enorme.',evo:1});
+mv('surf','Surf','water','burst',{dmg:30,cd:2.4,nn:1,r:190,fx:['','Aqua_Ring'],knock:70,d:'Ola que arrasa a tu alrededor y empuja.',evo:1});
+mv('petal','Danza Pétalo','grass','aura',{dmg:13,cd:0.45,nn:1,r:125,fx:['','Petal_Dance_Front'],d:'Torbellino de pétalos continuo.',evo:1});
+mv('thunder','Trueno','electric','rain',{dmg:34,cd:1.5,nn:5,r:74,stun:.5,fx:['','Discharge_Hit'],d:'Rayos del cielo con aturdimiento.',evo:1});
+mv('gigaimpact','Giga Impacto','normal','burst',{dmg:62,cd:3.6,nn:1,r:150,fx:['','Giga_Impact_Front'],knock:50,d:'Embestida devastadora en área.',evo:1});
+mv('psychic','Psíquico','psychic','burst',{dmg:28,cd:1.5,nn:1,r:150,fx:['','Psycho_Boost_Back'],knock:35,d:'Pulso mental que sacude a todos cerca.',evo:1});
+mv('shadowclaw','Garra Umbría','ghost','homing',{dmg:21,cd:1.0,nn:4,r:20,sp:280,aoe:52,fx:['Shadow_Ball','Shadow_Claw_Hit'],d:'Garras de sombra que explotan al encontrar presa.',evo:1});
+mv('dracometeor','Cometa Draco','dragon','rain',{dmg:32,cd:1.4,nn:8,r:66,fx:['','Eruption'],d:'Lluvia de meteoros draconianos.',evo:1});
+mv('stoneedge','Roca Afilada','rock','orbit',{dmg:19,cd:0.5,nn:6,r:104,sp:3.6,fx:['Stone_Edge_Rock',''],d:'Seis cuchillas de roca en órbita.',evo:1});
+mv('earthquake','Terremoto','ground','burst',{dmg:40,cd:2.8,nn:1,r:235,stun:.6,fx:['','Earthquake_Ranger'],d:'Sacude toda la zona y aturde.',evo:1});
+mv('nightpulse','Pulso Noche','dark','beam',{dmg:26,cd:1.5,nn:3,r:30,len:300,dur:.35,fx:['','Dark_Pulse_Front'],d:'Tres rayos oscuros en abanico.',evo:1});
+mv('flashcannon','Foco Resplandor','steel','beam',{dmg:42,cd:1.6,nn:1,r:40,len:380,dur:.35,fx:['','Flash_Cannon_Release'],d:'Cañón de luz que atraviesa todo.',evo:1});
+mv('blizzard','Ventisca','ice','aura',{dmg:14,cd:0.5,nn:1,r:135,slow:.55,fx:['','Sheer_Cold_Front'],d:'Tormenta helada que ralentiza y daña.',evo:1});
+mv('xscissor','Tijera X','bug','slash',{dmg:28,cd:0.7,nn:2,r:78,fx:['','X_Scissor'],d:'Doble corte cruzado de gran alcance.',evo:1});
+mv('gunkshot','Lanzamugre','poison','zone',{dmg:12,cd:1.8,nn:3,r:78,dur:3.6,fx:['','Gunk_Shot_Hit'],d:'Tres charcos enormes de veneno.',evo:1});
+mv('closecombat','Close Combat','fighting','burst',{dmg:26,cd:0.9,nn:1,r:92,fx:['','Close_Combat'],knock:20,d:'Lluvia de golpes alrededor de ti.',evo:1});
+mv('bravebird','Pájaro Osado','flying','boom',{dmg:21,cd:1.1,nn:3,r:24,sp:340,p:12,fx:['Razor_Wind','Brave_Bird_Hit'],dur:1.2,d:'Tres ráfagas que atraviesan todo.',evo:1});
+mv('triattack','Triataque','fairy','homing',{dmg:19,cd:0.8,nn:4,r:18,sp:300,aoe:56,fx:['Light_Ball_Pink','Tri_Attack_Hit'],d:'Cuatro orbes con explosión triple.',evo:1});
+mv('hyperbeam','Hiperrayo','normal','beam',{dmg:55,cd:2.4,nn:1,r:46,len:420,dur:.45,fx:['','Giga_Impact_Front'],d:'Rayo colosal que arrasa en línea.',evo:1});
+SV.MOVE_START={fire:'ember',water:'watergun',grass:'razorleaf',electric:'thundershock',normal:'tackle',psychic:'confusion',ghost:'shadowball',dragon:'dragonpulse',
+ rock:'rockthrow',ground:'mudshot',dark:'darkpulse',steel:'irontail',ice:'hail',bug:'bugbuzz',poison:'sludge',fighting:'karatechop',flying:'gust',fairy:'fairywind'};
+SV.PARTNER_MOVE={133:'swift'};/* movimiento inicial distinto al de su tipo */
+SV.MAXLV=5;
+/* estadísticas efectivas de un movimiento al nivel lv (1-5) */
+SV.moveStat=function(m,lv){const e=m.evo?SV.MAXLV:lv;const L=Math.max(1,Math.min(SV.MAXLV,lv));
+ return{dmg:m.dmg*(1+.25*(L-1)),cd:m.cd*(1-.06*(L-1)),nn:m.nn+(L>=3?1:0)+(L>=5?1:0),r:m.r*(1+.12*Math.floor((L-1)/2)),aoe:m.aoe?m.aoe*(1+.1*(L-1)):0}};
+SV.upText=function(m,lv){/* qué mejora el nivel lv (2-5) */
+ const cnt=({shot:'proyectil',homing:'proyectil',chain:'salto',slash:'golpe',beam:'rayo',boom:'ráfaga',zone:'charco',rain:'impacto',orbit:'roca',aura:'',burst:'',guard:''})[m.k];
+ if(lv===2||lv===4)return '+25% daño'+(lv===4?', −6% enfriamiento':'');
+ if(lv===3)return cnt?'+1 '+cnt+', +12% área':'+12% área';
+ if(lv===5)return cnt?'+1 '+cnt+', +12% área, MAX':'+12% área, MAX';return''};
+
+/* ---------- objetos equipados ---------- */
+const I={};SV.ITEMS=I;
+function it(id,n,ico,d,o){I[id]=Object.assign({id,n,ico,d,max:3},o)}
+/* de tipo: +dmg a movimientos de ese tipo; necesarios para evolucionar movimientos de ese tipo */
+const TI={fire:['Carbón','🪵'],water:['Agua Mística','🫧'],grass:['Semilla Milagro','🌱'],electric:['Imán','🧲'],normal:['Pañuelo Seda','🧣'],psychic:['Cuchara Torcida','🥄'],
+ ghost:['Hechizo','📿'],dragon:['Colmillo Dragón','🦷'],rock:['Piedra Dura','🪨'],ground:['Arena Fina','🏜️'],dark:['Gafas Negras','🕶️'],steel:['Revest. Metálico','🛡️'],
+ ice:['Polvo Eterno','🧊'],bug:['Polvo Plata','✨'],poison:['Flecha Venenosa','🏹'],fighting:['Cinta Negra','🥋'],flying:['Pico Afilado','🪶'],fairy:['Placa Duende','🌸']};
+for(const t in TI)it('t_'+t,TI[t][0],TI[t][1],'+15% daño de movimientos de tipo '+SV.TYPES[t][0]+' por nivel. Necesario para evolucionarlos.',{type:t});
+it('leftovers','Restos','🍙','Recuperas 0,6% de tu vida por segundo por nivel.',{regen:.006});
+it('band','Cinta Fuerte','🎀','+10% daño a todos los movimientos por nivel.',{dmg:.10});
+it('orb','Vidasfera','🔴','+18% daño por nivel, pero −6% de vida máxima.',{dmg:.18,hp:-.06});
+it('claw','Garra Rápida','🦅','−7% de enfriamiento por nivel.',{cd:.07});
+it('lens','Periscopio','🔍','+7% de golpe crítico por nivel.',{crit:.07});
+it('wide','Lupa','🔭','+12% de área por nivel.',{area:.12});
+it('amulet','Moneda Amuleto','🪙','+20% de monedas por nivel.',{coin:.2});
+it('egg','Huevo Suerte','🥚','+12% de experiencia por nivel.',{xp:.12});
+it('sash','Banda Focus','🧵','Sobrevives a un golpe mortal con 1 PS (1 vez por nivel y partida).',{sash:1});
+it('bell','Campana Concha','🔔','Recuperas 2% del daño que infliges por nivel.',{ls:.02});
+it('feather','Pluma Veloz','🕊️','+7% velocidad de movimiento por nivel.',{spd:.07});
+it('eviolite','Mineral Evolutivo','💎','+2 defensa por nivel.',{def:2});
+it('scarf','Pañuelo Imán','🧿','+25% de radio de recogida por nivel.',{mag:.25});
+SV.ITEM_MAX=6;
+
+/* ---------- mejoras permanentes (se compran con monedas en el menú) ---------- */
+SV.META=[
+ {id:'hp',n:'Vigor',ico:'❤️',d:'+8% vida máxima',max:6,base:60,f:l=>({hp:.08*l})},
+ {id:'atk',n:'Fuerza',ico:'💪',d:'+5% daño',max:6,base:80,f:l=>({dmg:.05*l})},
+ {id:'spd',n:'Zancada',ico:'👟',d:'+3% velocidad',max:5,base:70,f:l=>({spd:.03*l})},
+ {id:'cd',n:'Reflejos',ico:'⏱️',d:'−3% enfriamiento',max:5,base:100,f:l=>({cd:.03*l})},
+ {id:'mag',n:'Imanes',ico:'🧲',d:'+12% radio de recogida',max:5,base:50,f:l=>({mag:.12*l})},
+ {id:'xp',n:'Sabiduría',ico:'📘',d:'+5% experiencia',max:6,base:90,f:l=>({xp:.05*l})},
+ {id:'coin',n:'Avaricia',ico:'💰',d:'+6% monedas',max:6,base:70,f:l=>({coin:.06*l})},
+ {id:'def',n:'Armadura',ico:'🛡️',d:'+1 defensa',max:5,base:110,f:l=>({def:l})},
+ {id:'reg',n:'Regeneración',ico:'🌿',d:'+0,15 PS/s',max:5,base:90,f:l=>({regen:.15*l})},
+ {id:'rr',n:'Relanzar',ico:'🔄',d:'+1 relanzamiento de cartas',max:3,base:160,f:l=>({rr:l})},
+ {id:'rev',n:'Revivir',ico:'✨',d:'+1 vida extra por partida',max:2,base:500,f:l=>({rev:l})},
+ {id:'luck',n:'Suerte',ico:'🍀',d:'+6% cartas raras y drops',max:5,base:120,f:l=>({luck:.06*l})}];
+SV.metaCost=(m,l)=>Math.round(m.base*Math.pow(1.55,l));
+
+/* ---------- Pokémon compañero ---------- */
+/* id → [precio, rasgo] ; precio 0 = disponible. El tipo del primer movimiento sale del tipo de la especie. */
+SV.PARTNERS={4:[0,'Fogoso: +8% daño de fuego'],7:[0,'Tortuga: +10% vida'],1:[0,'Clorofila: regenera 0,2 PS/s'],25:[0,'Estático: +8% velocidad'],133:[0,'Adaptable: evoluciona según tus movimientos'],
+ 63:[300,'Mente aguda: −8% enfriamiento'],92:[300,'Flotante: +6% esquiva'],66:[250,'Fuerte: +8% daño'],74:[250,'Robusto: +2 defensa'],147:[600,'Dragón: +10% daño, +8% vida'],
+ 143:[700,'Glotón: +20% vida, regenera 0,3 PS/s'],123:[500,'Velocista: +12% velocidad'],54:[200,'Confuso: +10% experiencia'],129:[150,'Magikarp... ¡aguanta! +10% vida'],
+ 94:[900,'Sombra: +12% daño, −8% vida'],149:[1200,'Dragonite: +10% todo'],150:[2500,'Mewtwo: +15% daño, −10% enfriamiento']};
+SV.PARTNER_EVO_LV=[12,26];       /* niveles a los que el compañero evoluciona */
+SV.PARTNER_BONUS={hp:.12,dmg:.10};/* por evolución */
+
+/* ---------- escenarios y clima ---------- */
+SV.STAGES={
+ meadow:{n:'Pradera Kanto',ico:'🌾',bg:['#3f7d3a','#4a8c43','#37722f'],deco:'#2e6a2a',types:['normal','grass','bug','poison','flying','fairy'],weather:['clear','rain','sun'],unlock:0,desc:'Praderas abiertas. Bichos, aves y plantas.'},
+ cave:{n:'Cueva Roca',ico:'⛰️',bg:['#6a5a4a','#76654f','#5d4f40'],deco:'#4a3e32',types:['rock','ground','fighting','steel','normal','poison','fire'],weather:['clear','sand','sun'],unlock:240,desc:'Túneles sombríos. Roca, tierra y lucha.'},
+ coast:{n:'Costa Cian',ico:'🌊',bg:['#d8c488','#e2d095','#cdb97c'],deco:'#b8a46a',types:['water','ice','electric','flying','normal','bug','fairy'],weather:['clear','rain','hail'],unlock:420,desc:'Playas y mareas. Agua, hielo y rayos.'},
+ tower:{n:'Torre Espectral',ico:'🏚️',bg:['#4a3a66','#52426e','#42335c'],deco:'#33284a',types:['ghost','psychic','dark','poison','fairy','normal','dragon'],weather:['clear','fog','rain'],unlock:600,desc:'Un lugar encantado. Fantasmas y mentes.'}};
+SV.WEATHER={clear:['Despejado','☀️',{}],rain:['Lluvia','🌧️',{water:1.3,fire:.7,electric:1.1}],sun:['Sol intenso','🌞',{fire:1.3,water:.7,grass:1.1}],
+ sand:['Tormenta de arena','🌪️',{rock:1.25,ground:1.25,steel:1.2,fire:.9}],hail:['Granizo','🌨️',{ice:1.3,fire:.8,grass:.9}],fog:['Niebla','🌫️',{ghost:1.2,fairy:1.15,psychic:1.1}]};
+
+/* ---------- enemigos: arquetipos y especies destacadas ---------- */
+SV.ARCH_OVERRIDE={52:'thief',53:'thief',92:'summoner',93:'summoner',94:'summoner',113:'healer',242:'healer',35:'healer',36:'healer',39:'healer',40:'healer',173:'healer',174:'healer',
+ 90:'shield',91:'shield',128:'charger',111:'charger',112:'charger',78:'charger',77:'charger',59:'charger',115:'charger',143:'tank',95:'tank',208:'tank',
+ 12:'fast',15:'fast',123:'fast',142:'fast',18:'fast',21:'fast',22:'fast',41:'fast',42:'fast',169:'fast',129:'chase',130:'charger'};
+SV.ARCH_TYPE={flying:'fast',bug:'fast',electric:'fast',rock:'tank',steel:'tank',ground:'tank',psychic:'ranged',water:'ranged',fire:'ranged',dark:'ranged',ghost:'ranged',
+ fighting:'chase',poison:'ranged',normal:'chase',grass:'chase',ice:'ranged',fairy:'healer',dragon:'charger'};
+/* jefes: [dex, intervalo de aparición]. Cada 3 min. */
+SV.BOSSES=[95,76,143,130,149,68,94,112,115,6,9,3];
+/* legendarios de los portales: [dex, tipo del arena] */
+SV.RIFTS=[[144,'ice'],[145,'electric'],[146,'fire'],[150,'psychic'],[151,'psychic'],[149,'dragon'],[130,'water'],[94,'ghost']];
+
+/* ---------- pickups ---------- */
+SV.WIN_MIN=15;
+})();

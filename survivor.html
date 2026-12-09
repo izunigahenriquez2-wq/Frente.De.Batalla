@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Ecos: Supervivientes · Frente de Batalla</title><meta name="theme-color" content="#10212b">
+<style>
+:root{color-scheme:dark;--ink:#e8eee8;--gold:#e4c68b;--mint:#9bceb2;--bg:#10212b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:700 14px Nunito,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:fixed;inset:0;display:block;image-rendering:pixelated;touch-action:none}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:10px;z-index:5;overflow:auto}
+.ov{touch-action:pan-y;-webkit-overflow-scrolling:touch}.ov .panel .row{position:sticky;bottom:-16px;background:linear-gradient(transparent,#142630 30%);padding:10px 0 4px}
+.ov.dim{background:rgba(5,10,16,.72)}
+.ov.scroll{background:rgba(8,16,22,.88);align-items:flex-start}
+.panel{background:linear-gradient(#1b3440,#142630);border:2px solid #355a63;border-radius:14px;padding:16px;max-width:980px;width:100%;margin:auto;text-align:center;box-shadow:0 10px 40px #0008}
+.panel.title{max-width:430px}.panel h2{margin:0 0 6px;color:var(--gold);font-weight:900;letter-spacing:.02em}
+.logo{font:900 clamp(40px,9vw,64px)/1 Nunito,sans-serif;color:var(--gold);text-shadow:0 3px 0 #6b4a16,0 0 22px #e4c68b66;letter-spacing:.06em}
+.logo small{display:block;font-size:.34em;letter-spacing:.34em;color:var(--mint);text-shadow:none;margin-top:4px}.logo.s{font-size:clamp(28px,6vw,40px);margin-bottom:6px}
+.sub{color:#b8cdc6;margin:8px 0 12px;font-weight:600}
+.coins{color:#ffd34a;font-weight:800;margin:6px 0 10px}.coins small{color:#b8cdc6;font-weight:600}
+.stat{color:#cfe;margin:6px 0}.stat.big{font-size:18px;font-weight:900}
+.btn{display:block;width:100%;margin:8px 0 0;padding:11px 14px;border-radius:10px;border:2px solid #4b7d83;background:#2a5560;color:#fff;font:800 15px Nunito,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.15)}.btn.big{background:linear-gradient(#e4a43a,#c27a14);border-color:#ffd77a;color:#2a1a02;font-size:17px}
+.btn.ghost{background:transparent;border-color:#3d636a;color:#b8cdc6}.btn.dis{opacity:.45}
+.row{display:flex;gap:10px;margin-top:10px}.row .btn{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.card{background:#12262f;border:2px solid #355a63;border-radius:12px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;position:relative;min-height:120px}
+.card.on{border-color:#ffd77a;box-shadow:0 0 0 2px #ffd77a55,0 0 18px #ffd77a44}.card.lock{opacity:.8}
+.card .ico{font-size:34px;line-height:1}.card b{color:#fff;font-weight:900}.card small{color:#b8cdc6;font-weight:600;font-size:11.5px;line-height:1.25}.card small.tr{color:#9bceb2}
+.card .btn{padding:6px 8px;font-size:13px;margin-top:4px}.card.sm{min-height:100px}
+.card.pick{min-height:190px;justify-content:flex-start;padding-top:14px}.card.pick:hover{border-color:#ffd77a;transform:translateY(-3px)}
+.card.pick em{margin-top:auto;font:800 10px Nunito,sans-serif;color:#9bceb2;letter-spacing:.08em;font-style:normal}
+.card.pick.evo{border-color:#ffd34a;background:linear-gradient(#3a2e12,#1e1a0e);box-shadow:0 0 18px #ffd34a55}.card.pick.evo em{color:#ffd34a}
+.card.pick.item{border-color:#5a7fd0}.card.pick.new{border-color:#5ed16a}
+.pips{color:#ffd34a;letter-spacing:2px;font-size:11px}
+.chip{display:inline-block;font:800 10px Nunito,sans-serif;font-style:normal;color:#10151a;padding:2px 6px;border-radius:9px;margin:1px}.chip.s{font-size:13px;background:#22404a;padding:1px 4px}
+.th{display:inline-block;overflow:hidden;position:relative}
+.help ul{text-align:left;line-height:1.5;padding-left:20px;margin:8px 0}.help li{margin:6px 0;font-weight:600;color:#d4e2dd}
+.mv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;text-align:left;margin:10px 0}.mv div{background:#12262f;border-radius:8px;padding:6px 8px}.mv small{display:block;color:#a9c2ba;font-weight:600;font-size:11px}
+#pbtn,#fbtn{position:fixed;top:20px;z-index:4;width:38px;height:38px;border-radius:10px;border:2px solid #4b7d83;background:#1b3440cc;color:#fff;font-size:18px;cursor:pointer;display:none}
+#pbtn{right:8px}#fbtn{right:8px;top:62px;display:block;font-size:16px}
+#tt{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:10px;z-index:9;opacity:0;transition:opacity .25s;pointer-events:none;font-weight:800}
+@media (max-width:640px){.grid3{grid-template-columns:1fr}.card.pick{min-height:0;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;text-align:left;gap:8px}.card.pick small{flex-basis:100%}.card.pick em{margin:0;margin-left:auto}.grid{grid-template-columns:repeat(2,1fr)}.panel{padding:12px}}
+@media (max-height:480px){.panel{padding:10px}.logo{font-size:38px}.btn{padding:8px 10px;margin-top:6px}.card.pick{min-height:0}.grid3{gap:6px}.card.pick .ico{font-size:24px}.card.pick small{font-size:10.5px}.grid3 .card{padding:6px}.sub{margin:4px 0 6px}}
+</style></head><body>
+<canvas id="cv"></canvas>
+<button id="pbtn" onclick="SVUI.pause()" title="Pausa (Esc)">⏸</button><button id="fbtn" onclick="SVUI.full()" title="Pantalla completa">⛶</button>
+<div id="ov" class="ov"></div><div id="tt"></div>
+<script src="survivor-species.js"></script><script src="survivor-data.js"></script><script src="survivor-core.js"></script><script src="survivor-ui.js"></script>
+</body></html>
