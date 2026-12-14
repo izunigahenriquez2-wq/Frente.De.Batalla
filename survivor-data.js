@@ -136,7 +136,10 @@ SV.STAGES={
  meadow:{n:'Pradera Kanto',ico:'🌾',bg:['#3f7d3a','#4a8c43','#37722f'],deco:'#2e6a2a',types:['normal','grass','bug','poison','flying','fairy'],weather:['clear','rain','sun'],unlock:0,desc:'Praderas abiertas. Bichos, aves y plantas.'},
  cave:{n:'Cueva Roca',ico:'⛰️',bg:['#6a5a4a','#76654f','#5d4f40'],deco:'#4a3e32',types:['rock','ground','fighting','steel','normal','poison','fire'],weather:['clear','sand','sun'],unlock:240,desc:'Túneles sombríos. Roca, tierra y lucha.'},
  coast:{n:'Costa Cian',ico:'🌊',bg:['#d8c488','#e2d095','#cdb97c'],deco:'#b8a46a',types:['water','ice','electric','flying','normal','bug','fairy'],weather:['clear','rain','hail'],unlock:420,desc:'Playas y mareas. Agua, hielo y rayos.'},
- tower:{n:'Torre Espectral',ico:'🏚️',bg:['#4a3a66','#52426e','#42335c'],deco:'#33284a',types:['ghost','psychic','dark','poison','fairy','normal','dragon'],weather:['clear','fog','rain'],unlock:600,desc:'Un lugar encantado. Fantasmas y mentes.'}};
+ tower:{n:'Torre Espectral',ico:'🏚️',bg:['#4a3a66','#52426e','#42335c'],deco:'#33284a',types:['ghost','psychic','dark','poison','fairy','normal','dragon'],weather:['clear','fog','rain'],unlock:600,desc:'Un lugar encantado. Fantasmas y mentes.'},
+ forest:{n:'Bosque Vetusto',ico:'🌲',bg:['#2f5a33','#376a3a','#294f2d'],deco:'#1f4423',types:['bug','grass','poison','fairy','ghost','normal','flying'],weather:['clear','fog','rain'],unlock:300,hard:1.0,desc:'Árboles milenarios. Bichos, plantas y espíritus.'},
+ volcano:{n:'Isla Ascua',ico:'🌋',bg:['#4a2a24','#573229','#3d221d'],deco:'#2a1511',types:['fire','rock','ground','dragon','fighting','steel','normal'],weather:['clear','sun','sand'],unlock:540,hard:1.03,desc:'Lava y ceniza. Fuego, roca y dragones.'},
+ glacier:{n:'Cumbre Helada',ico:'🏔️',bg:['#c6dcea','#d3e6f1','#b9d2e2'],deco:'#9bb8cc',types:['ice','water','steel','psychic','flying','normal','fairy'],weather:['clear','hail','fog'],unlock:780,hard:1.06,desc:'Nieve eterna. Hielo, acero y psíquicos.'}};
 SV.WEATHER={clear:['Despejado','☀️',{}],rain:['Lluvia','🌧️',{water:1.3,fire:.7,electric:1.1}],sun:['Sol intenso','🌞',{fire:1.3,water:.7,grass:1.1}],
  sand:['Tormenta de arena','🌪️',{rock:1.25,ground:1.25,steel:1.2,fire:.9}],hail:['Granizo','🌨️',{ice:1.3,fire:.8,grass:.9}],fog:['Niebla','🌫️',{ghost:1.2,fairy:1.15,psychic:1.1}]};
 

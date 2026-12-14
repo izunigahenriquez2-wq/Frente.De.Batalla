@@ -112,10 +112,13 @@ function archOf(dex,sp){if(SV.ARCH_OVERRIDE[dex])return SV.ARCH_OVERRIDE[dex];fo
 const hpScale=m=>1+.28*m+.018*m*m;
 let POOL=null;
 function enemyPool(){if(POOL)return POOL;POOL=[];for(const k in SP){const d=+k;if(NOSPAWN.has(d))continue;POOL.push({dex:d,sp:SP[k],bst:SP[k][4],arch:archOf(d,SP[k]),min:Math.max(0,(SP[k][4]-250)/42)})}return POOL}
+const ARCH_MIN={chase:0,fast:.4,tank:1.5,ranged:1.6,charger:2.4,thief:2.2,healer:3,shield:3.4,summoner:4.5};
+function archGate(a,m){const t=ARCH_MIN[a]||0;return m<t?0:Math.min(1,(m-t)/1.2+.15)}
+const PHASES=[[0,'Calma inicial'],[2,'Fase 2: llegan los tiradores'],[4,'Fase 3: marea creciente'],[6,'Fase 4: ofensiva total'],[8,'Fase 5: tormenta de combate'],[10,'Fase 6: asedio'],[12,'Fase 7: caos absoluto'],[14,'Fase final: ¡resiste!']];
 function pickEnemy(){const m=G.t/60,L=enemyPool(),st=G.st.types;let tot=0;const ws=[];
- for(const e of L){let w=0;if(m>=e.min){w=1-Math.max(0,m-e.min-4.5)*.16;w=Math.max(.06,w);const match=e.sp[1].some(t=>st.includes(t));w*=match?4:.35;if(e.sp[6]==='épico')w*=.45}ws.push(w);tot+=w}
+ for(const e of L){let w=0;if(m>=e.min){w=1-Math.max(0,m-e.min-4.5)*.16;w=Math.max(.06,w);const match=e.sp[1].some(t=>st.includes(t));w*=match?4:.35;w*=archGate(e.arch,m);if(e.sp[6]==='épico')w*=.45}ws.push(w);tot+=w}
  let x=R()*tot;for(let i=0;i<L.length;i++){x-=ws[i];if(x<0)return L[i]}return L[0]}
-function mkEnemy(e,x,y,o){o=o||{};const m=G.t/60,sp=e.sp,bst=e.bst,k=hpScale(m);
+function mkEnemy(e,x,y,o){o=o||{};const m=G.t/60,sp=e.sp,bst=e.bst,k=hpScale(m)*(G.st.hard||1);
  const arch=o.arch||e.arch;let hp=bst*.085*k,spd=(34+(sp[3]-60)*.16)*(1+Math.min(.5,m*.02)),dmg=(2+bst/90)*(1+.09*m),r=9+bst/90,xp=bst<300?1.3:bst<400?2.5:bst<500?4:6;
  if(arch==='fast'){spd*=1.35;hp*=.7}else if(arch==='tank'){spd*=.72;hp*=1.8;dmg*=1.2}else if(arch==='ranged'){spd*=.85;hp*=.85}else if(arch==='charger'){hp*=1.25}else if(arch==='thief'){hp*=1.1;spd*=1.1}
  else if(arch==='healer'){hp*=.9;spd*=.85}else if(arch==='shield'){spd*=.7;hp*=1.4}else if(arch==='summoner'){spd*=.8;hp*=1.2}
@@ -124,12 +127,19 @@ function mkEnemy(e,x,y,o){o=o||{};const m=G.t/60,sp=e.sp,bst=e.bst,k=hpScale(m);
  const en={id:G.id++,x,y,dex:e.dex,sp,hp,mhp:hp,spd,dmg,r:r*sc,sc,arch,types:sp[1],t0:R()*10,atk:0,flash:0,kx:0,ky:0,slow:0,slowT:0,stun:0,shield:0,xp,elite:!!o.elite,boss:!!o.boss,
   st:'move',stT:0,act:R()*3+1,orb:0,carry:0,fx:0,face:0,dying:0,tag:o.tag||'',spawn:.4,anT:0,anK:'A',hurtT:0};
  if(arch==='shield'){en.shT=2+R()*3}return en}
+function formation(m){const tpl=pickEnemy(),a0=R()*TAU,P=G.P,rad=viewR()+40,n=Math.min(14,4+Math.round(m*.7)),kind=R();
+ const put=(ang,off,lat)=>{const cx_=P.x+Math.cos(ang)*rad,cy_=P.y+Math.sin(ang)*rad,px=-Math.sin(ang),py=Math.cos(ang);G.E.push(mkEnemy(tpl,cx_+px*lat+Math.cos(ang)*off,cy_+py*lat+Math.sin(ang)*off,{}))};
+ if(kind<.4){for(let i=0;i<n;i++)put(a0,(i%3)*14,(i-n/2)*17);toast('¡Muro de '+tpl.sp[0]+'!','warn')}
+ else if(kind<.75){for(let i=0;i<n;i++)put(a0+(i%2?Math.PI:0),Math.floor(i/2)*12,((i>>1)-n/4)*18);toast('¡Pinza de '+tpl.sp[0]+'!','warn')}
+ else{for(let i=0;i<n;i++)put(a0+(i/n)*Math.PI*1.2-.6,0,0);toast('¡Media luna de '+tpl.sp[0]+'!','warn')}}
 function spawnRing(n,rad,tpl){for(let i=0;i<n;i++){const a=TAU*i/n;const e=mkEnemy(tpl||pickEnemy(),G.P.x+Math.cos(a)*rad,G.P.y+Math.sin(a)*rad,{});G.E.push(e)}}
 function viewR(){return G.vr||360}
 SVG.setView=function(w,h){G.vr=Math.hypot(w,h)/2};
 function spawnDirector(dt){const m=G.t/60;
- const cap=Math.min(300,60+24*m),rate=1.0+.44*m;
+ const cap=Math.min(300,60+24*m),wave=1+Math.min(.2,.06+.02*m)*Math.sin(G.t*TAU/48-1.2),rate=(1.0+.44*m)*wave;
  G.spawnAcc+=rate*dt;
+ if(G.phase==null)G.phase=0;while(G.phase+1<PHASES.length&&m>=PHASES[G.phase+1][0]){G.phase++;toast(PHASES[G.phase][1],'warn');emit('phase',G.phase)}
+ G.formT=(G.formT==null?75:G.formT)-dt;if(G.formT<=0&&m>=1.2){G.formT=Math.max(55,85-m*2)+R()*15;formation(m)}
  while(G.spawnAcc>=1){G.spawnAcc-=1;if(G.E.length>=cap)continue;
   const a=R()*TAU,d=viewR()+50+R()*70,e=mkEnemy(pickEnemy(),G.P.x+Math.cos(a)*d,G.P.y+Math.sin(a)*d);G.E.push(e)}
  G.eliteT-=dt;if(G.eliteT<=0&&m>=1){G.eliteT=70+R()*20;let e=pickEnemy();for(let i=0;i<5&&e.bst<330;i++)e=pickEnemy();
