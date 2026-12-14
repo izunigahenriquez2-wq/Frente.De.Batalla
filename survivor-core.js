@@ -13,6 +13,7 @@ SVG.S=SVG.load();
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const TAU=Math.PI*2,dist2=(a,b)=>(a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y);
 let G=null;SVG.G=()=>G;
+function emit(){if(G.vis)G.ev.push(Array.prototype.slice.call(arguments))}
 const R=()=>G.rng();
 const pick=a=>a[(R()*a.length)|0];
 function metaMods(){const o={};for(const m of SV.META){const l=SVG.S.meta[m.id]||0;if(l){const f=m.f(l);for(const k in f)o[k]=(o[k]||0)+f[k]}}return o}
@@ -22,10 +23,10 @@ SVG.newRun=function(o){
  o=o||{};const dex=o.partner||4,st=SV.STAGES[o.stage]?o.stage:'meadow',seed=(o.seed!=null?o.seed:(Math.random()*1e9)|0)>>>0;
  const sp=SP[dex];if(!sp)throw new Error('Especie sin sprite '+dex);
  G={seed,rng:mulberry(seed),t:0,stage:st,st:SV.STAGES[st],weather:'clear',wT:0,over:false,won:false,paused:false,mode:'run',bot:!!o.bot,
-  P:{x:0,y:0,dex,vx:0,vy:0,face:0,hp:1,mhp:1,spd:90,lv:1,xp:0,evo:0,inv:0,guard:0,moves:[],items:{},def:0,sash:0,rev:0,regenT:0,hurt:0,coins:0},
+  P:{anT:0,anK:'A',x:0,y:0,dex,vx:0,vy:0,face:0,hp:1,mhp:1,spd:90,lv:1,xp:0,evo:0,inv:0,guard:0,moves:[],items:{},def:0,sash:0,rev:0,regenT:0,hurt:0,coins:0},
   E:[],pr:[],ep:[],pk:[],zones:[],strikes:[],fx:[],tele:[],beams:[],arcs:[],txt:[],chests:[],orbs:[],
   kills:0,coins:0,spawnAcc:0,eliteT:90,swarmT:100,bossIdx:0,bossT:180,riftT:150,portal:null,rift:null,stash:null,
-  pending:0,cards:null,rr:0,toasts:[],bonds:[],boss:null,shake:0,hitStop:0,id:1,tpick:null,sound:[],stats:{dmg:0,taken:0}};
+  pending:0,cards:null,rr:0,toasts:[],bonds:[],boss:null,shake:0,hitStop:0,id:1,tpick:null,sound:[],ev:[],vis:false,stats:{dmg:0,taken:0}};
  const P=G.P;const first=SV.PARTNER_MOVE[dex]||SV.MOVE_START[sp[1][0]]||'tackle';
  P.moves.push({id:first,lv:1,cd:.3,bond:null});
  G.mm=metaMods();G.rr=(G.mm.rr||0)+1;P.rev=G.mm.rev||0;
@@ -61,7 +62,7 @@ function recalc(first){
 /* ---------- XP y nivel ---------- */
 const xpNeed=L=>Math.round(4+L*2.6+L*L*.1);
 SVG.xpNeed=xpNeed;
-function addXp(v){const P=G.P;P.xp+=v*G.M.xp;while(P.xp>=xpNeed(P.lv)){P.xp-=xpNeed(P.lv);P.lv++;G.pending++;partnerEvolveCheck()}}
+function addXp(v){const P=G.P;P.xp+=v*G.M.xp;while(P.xp>=xpNeed(P.lv)){P.xp-=xpNeed(P.lv);P.lv++;G.pending++;emit('lvl',P.lv);partnerEvolveCheck()}}
 function partnerEvolveCheck(){const P=G.P,sp=SP[P.dex],lvs=SV.PARTNER_EVO_LV;
  if(P.evo<lvs.length&&P.lv>=lvs[P.evo]&&sp[5]&&sp[5].length){
   let nx=sp[5][0];if(sp[5].length>1){/* Eevee: la evolución afín a tus movimientos */
@@ -69,7 +70,7 @@ function partnerEvolveCheck(){const P=G.P,sp=SP[P.dex],lvs=SV.PARTNER_EVO_LV;
    for(const m of P.moves){const t=SV.MOVES[m.id].t;c[t]=(c[t]||0)+m.lv}
    for(const t in c)if(want[t]&&sp[5].includes(want[t])&&c[t]>bs){bs=c[t];best=want[t]}nx=best||pick(sp[5])}
   if(!SP[nx])return;const hpf=P.hp/P.mhp;P.dex=nx;P.evo++;P.evoFlash=1;
-  recalc();P.hp=Math.min(P.mhp,Math.max(P.hp,P.mhp*hpf)+P.mhp*.25);toast('¡Tu Pokémon evolucionó a '+SP[nx][0]+'!','evo');G.sound.push(['cry',nx])}}
+  recalc();P.hp=Math.min(P.mhp,Math.max(P.hp,P.mhp*hpf)+P.mhp*.25);toast('¡Tu Pokémon evolucionó a '+SP[nx][0]+'!','evo');emit('pevo');G.sound.push(['cry',nx])}}
 
 /* ---------- tarjetas de nivel ---------- */
 function ownedMove(id){return G.P.moves.find(m=>m.id===id)}
@@ -121,7 +122,7 @@ function mkEnemy(e,x,y,o){o=o||{};const m=G.t/60,sp=e.sp,bst=e.bst,k=hpScale(m);
  let sc=1;if(o.elite){hp*=6;dmg*=1.3;sc=1.3;xp*=6}if(o.boss){hp=bst*2.4*k*(o.bossK||1);dmg*=1.05;sc=2.4;xp=60;spd*=.8;r*=1.6}
  if(o.hpK)hp*=o.hpK;
  const en={id:G.id++,x,y,dex:e.dex,sp,hp,mhp:hp,spd,dmg,r:r*sc,sc,arch,types:sp[1],t0:R()*10,atk:0,flash:0,kx:0,ky:0,slow:0,slowT:0,stun:0,shield:0,xp,elite:!!o.elite,boss:!!o.boss,
-  st:'move',stT:0,act:R()*3+1,orb:0,carry:0,fx:0,face:0,dying:0,tag:o.tag||''};
+  st:'move',stT:0,act:R()*3+1,orb:0,carry:0,fx:0,face:0,dying:0,tag:o.tag||'',spawn:.4,anT:0,anK:'A',hurtT:0};
  if(arch==='shield'){en.shT=2+R()*3}return en}
 function spawnRing(n,rad,tpl){for(let i=0;i<n;i++){const a=TAU*i/n;const e=mkEnemy(tpl||pickEnemy(),G.P.x+Math.cos(a)*rad,G.P.y+Math.sin(a)*rad,{});G.E.push(e)}}
 function viewR(){return G.vr||360}
@@ -139,7 +140,7 @@ function spawnDirector(dt){const m=G.t/60;
  G.wT-=dt;if(G.wT<=0){G.wT=100+R()*40;const o=G.st.weather.filter(w=>w!==G.weather);G.weather=pick(o.length?o:G.st.weather);toast('El clima cambió: '+SV.WEATHER[G.weather][0],'')}}
 function spawnBoss(){const dex=SV.BOSSES[Math.min(G.bossIdx,SV.BOSSES.length-1)];G.bossIdx++;const sp=SP[dex];if(!sp)return;
  const a=R()*TAU,e=mkEnemy({dex,sp,bst:sp[4],arch:'boss'},G.P.x+Math.cos(a)*(viewR()*.7),G.P.y+Math.sin(a)*(viewR()*.7),{boss:1,arch:'boss',bossK:Math.min(1,.55+.15*G.bossIdx)});
- e.bAtk=0;e.bCd=2;e.bName=sp[0];G.E.push(e);G.boss=e;toast('¡JEFE! '+sp[0],'boss');G.sound.push(['cry',dex]);G.sound.push(['boss'])}
+ e.bAtk=0;e.bCd=2;e.bName=sp[0];G.E.push(e);G.boss=e;toast('¡JEFE! '+sp[0],'boss');emit('boss',e);G.sound.push(['cry',dex]);G.sound.push(['boss'])}
 function spawnPortal(){const a=R()*TAU,d=240+R()*80,r=SV.RIFTS[(G.rng()*SV.RIFTS.length)|0];G.portal={x:G.P.x+Math.cos(a)*d,y:G.P.y+Math.sin(a)*d,dex:r[0],type:r[1],t:0};toast('Se abrió un portal legendario. ¡Entra!','rift')}
 
 /* ---------- daño ---------- */
@@ -149,14 +150,14 @@ function addTxt(x,y,s,col,big){if(G.txt.length>70)G.txt.shift();G.txt.push({x,y,
 function hitEnemy(e,dmg,type,o){o=o||{};if(e.dying||e.hp<=0)return 0;
  let d=dmg*SV.eff(type,e.types)*weatherMod(type);let crit=false;if(!o.nocrit&&R()<G.M.crit){d*=2;crit=true}
  if(e.shield>0){const a=Math.min(e.shield,d);e.shield-=a;d-=a}
- e.hp-=d;e.flash=.12;G.stats.dmg+=d;
+ e.hp-=d;e.flash=.12;e.hurtT=.2;e.lastType=type;G.stats.dmg+=d;emit('hit',e,d,type,crit);
  if(o.kx||o.ky){const k=o.kb||0;e.kx+=o.kx*k;e.ky+=o.ky*k}
  if(o.slow){e.slow=Math.max(e.slow,o.slow);e.slowT=1.6}if(o.stun)e.stun=Math.max(e.stun,o.stun);
  if(G.M.ls>0&&d>0){G.P.hp=Math.min(G.P.mhp,G.P.hp+d*G.M.ls)}
  const eff=SV.eff(type,e.types);addTxt(e.x,e.y-e.r,String(Math.round(d)),crit?'#ffe14a':eff>1.2?'#ff9d5c':eff<.8?'#9ab':'#fff',crit||eff>1.2);
  if(e.hp<=0)killEnemy(e);return d}
 function dropPk(kind,x,y,v){if(G.pk.length>520){const i=G.pk.findIndex(p=>p.kind==='gem');if(i>=0)G.pk.splice(i,1)}G.pk.push({kind,x,y,v:v||1,t:0,pull:false})}
-function killEnemy(e){if(e.dying)return;e.dying=.25;e.hp=0;G.kills++;
+function killEnemy(e){if(e.dying)return;e.dying=.4;e.hp=0;G.kills++;emit('kill',e);
  const luck=1+G.M.luck;
  if(e.carry>0){dropPk('coin',e.x,e.y,Math.round(e.carry*1.5))}
  dropPk('gem',e.x+(R()-.5)*8,e.y+(R()-.5)*8,e.xp);
@@ -188,7 +189,7 @@ function fireMove(pm,bondParent){
    for(let k=0;k<(m.nn>1&&m.evo?2:1);k++){const a2=ang+(k?Math.PI:0);fxAdd(m.fx[1],P.x+Math.cos(a2)*rr*.55,P.y+Math.sin(a2)*rr*.55,rr*1.25,.35);
     for(const e of G.E){if(e.dying)continue;const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);if(d>rr+e.r)continue;let da=Math.abs(((Math.atan2(dy,dx)-a2+Math.PI*3)%TAU)-Math.PI);if(da<1.05||d<e.r+14)hitEnemy(e,dmg,m.t,{kx:dx/(d||1),ky:dy/(d||1),kb:50})}}
    break}
-  case'burst':{const rr=m.r*area;if(!G.E.some(e=>!e.dying&&dist2(e,P)<(rr*1.1+30)*(rr*1.1+30)))return false;fxAdd(m.fx[1],P.x,P.y,rr*2.1,.6);G.shake=Math.max(G.shake,.12);
+  case'burst':{const rr=m.r*area;if(!G.E.some(e=>!e.dying&&dist2(e,P)<(rr*1.1+30)*(rr*1.1+30)))return false;emit('burst',P.x,P.y,rr,m.t);fxAdd(m.fx[1],P.x,P.y,rr*2.1,.6);G.shake=Math.max(G.shake,.12);
    for(const e of G.E){if(e.dying)continue;const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);if(d<=rr+e.r)hitEnemy(e,dmg,m.t,{kx:dx/(d||1),ky:dy/(d||1),kb:m.knock||0,stun:m.stun})}break}
   case'aura':{const rr=m.r*area;if(!G.E.some(e=>!e.dying&&dist2(e,P)<(rr*1.1+30)*(rr*1.1+30)))return false;fxAdd(m.fx[1],P.x,P.y,rr*2.1,.5,{follow:1,al:.38});
    for(const e of G.E){if(e.dying)continue;if(dist2(e,P)<=(rr+e.r)*(rr+e.r))hitEnemy(e,dmg,m.t,{slow:m.slow,nocrit:1})}break}
@@ -204,6 +205,7 @@ function fireMove(pm,bondParent){
   case'orbit':break;
   case'guard':{if(!G.E.some(e=>!e.dying&&dist2(e,P)<160*160))return false;P.guard=Math.max(P.guard,m.dur*(1+.15*(pm.lv-1)));fxAdd('Protect',P.x,P.y,70,m.dur,{follow:1,al:.7})}break;
  }
+ if(!bondParent){P.anT=.32;P.anK=(m.k==='slash')?'A':(m.k==='shot'||m.k==='homing'||m.k==='beam'||m.k==='boom'||m.k==='chain')?'S':'C';P.anFace=dir;P.castAt=G.t;emit('cast',pm.id,dir,tgt)}
  if(pm.bond){const o=ownedMove(pm.bond);if(o&&!bondParent)fireMove(o,true)}
  return true}
 
@@ -223,7 +225,7 @@ function updMoves(dt){const P=G.P;
 }
 function hurtPlayer(d,src){const P=G.P;if(P.inv>0||P.guard>0||G.over)return;
  if(G.M.dodge&&R()<G.M.dodge){addTxt(P.x,P.y-24,'Esquiva','#9fe8ff');return}
- d=Math.max(1,d-P.def);P.hp-=d;G.stats.taken+=d;const sk=typeof src==='string'?src:src?(src.boss?'bossbody':src.arch):'proj';G.stats.by=G.stats.by||{};G.stats.by[sk]=(G.stats.by[sk]||0)+d;P.inv=.45;P.hurt=.25;addTxt(P.x,P.y-24,'-'+Math.round(d),'#ff6a6a');G.sound.push(['hurt']);G.shake=Math.max(G.shake,.08);
+ d=Math.max(1,d-P.def);P.hp-=d;G.stats.taken+=d;const sk=typeof src==='string'?src:src?(src.boss?'bossbody':src.arch):'proj';G.stats.by=G.stats.by||{};G.stats.by[sk]=(G.stats.by[sk]||0)+d;P.inv=.45;P.hurt=.25;addTxt(P.x,P.y-24,'-'+Math.round(d),'#ff6a6a');emit('phurt',d);G.sound.push(['hurt']);G.shake=Math.max(G.shake,.08);
  if(P.hp<=0){if(P.sash>0){P.sash--;P.hp=1;P.inv=1.5;toast('¡Banda Focus te salvó!','');return}
   if(G.rift){G.exitReq=1;P.hp=1;P.inv=3;return}
   if(P.rev>0){P.rev--;P.hp=P.mhp*.5;P.inv=2.5;toast('¡Revives!','evo');G.sound.push(['up']);for(const e of G.E)if(dist2(e,P)<260*260&&!e.boss){const dx=e.x-P.x,dy=e.y-P.y,dd=Math.hypot(dx,dy)||1;e.kx+=dx/dd*260;e.ky+=dy/dd*260;e.stun=1}fxAdd('Giga_Impact_Front',P.x,P.y,300,.7);return}
@@ -249,7 +251,7 @@ function bossAI(e,dt){const P=G.P;e.bCd-=dt;
  else{e.st='move'}
 }
 function enemyAI(e,dt){const P=G.P;
- e.flash=Math.max(0,e.flash-dt);if(e.stun>0){e.stun-=dt;return}
+ e.flash=Math.max(0,e.flash-dt);e.hurtT=Math.max(0,e.hurtT-dt);e.anT=Math.max(0,e.anT-dt);e.spawn=Math.max(0,e.spawn-dt);if(e.stun>0){e.stun-=dt;return}
  if(e.slowT>0){e.slowT-=dt;if(e.slowT<=0)e.slow=0}
  e.stT+=dt;
  /* empuje (retroceso) */
@@ -259,8 +261,8 @@ function enemyAI(e,dt){const P=G.P;
  const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1,sp=e.spd*(1-e.slow);
  let mx=dx/d,my=dy/d,k=1;
  switch(e.arch){
-  case'ranged':{if(d<200){k=-.6}else if(d<260)k=0;e.act-=dt;if(e.act<=0&&d<330){e.act=3.2+R()*1.4;const a=Math.atan2(dy,dx);G.ep.push({x:e.x,y:e.y,vx:Math.cos(a)*125,vy:Math.sin(a)*125,dmg:e.dmg*.6,r:7,life:3.2,type:e.types[0],id:G.id++})}break}
-  case'charger':{if(e.st==='move'){if(e.stT>e.act+2.2&&d<300){e.st='wind';e.stT=0;e.ca=Math.atan2(dy,dx)}}else if(e.st==='wind'){k=0;if(e.stT>.65){e.st='dash';e.stT=0}}else if(e.st==='dash'){mx=Math.cos(e.ca);my=Math.sin(e.ca);k=3.6;if(e.stT>.55){e.st='move';e.stT=0;e.act=R()*2}}break}
+  case'ranged':{if(d<200){k=-.6}else if(d<260)k=0;e.act-=dt;if(e.act<=0&&d<330){e.act=3.2+R()*1.4;const a=Math.atan2(dy,dx);e.anT=.3;e.anK='S';G.ep.push({x:e.x,y:e.y,vx:Math.cos(a)*125,vy:Math.sin(a)*125,dmg:e.dmg*.6,r:7,life:3.2,type:e.types[0],id:G.id++})}break}
+  case'charger':{if(e.st==='move'){if(e.stT>e.act+2.2&&d<300){e.st='wind';e.stT=0;e.ca=Math.atan2(dy,dx);e.anT=.65;e.anK='C'}}else if(e.st==='wind'){k=0;if(e.stT>.65){e.st='dash';e.stT=0}}else if(e.st==='dash'){mx=Math.cos(e.ca);my=Math.sin(e.ca);k=3.6;if(e.stT>.55){e.st='move';e.stT=0;e.act=R()*2}}break}
   case'fast':{break}
   case'healer':{e.act-=dt;if(e.act<=0){e.act=2.6;let n=0;for(const o of G.E){if(o!==e&&!o.dying&&o.hp<o.mhp&&dist2(o,e)<130*130){o.hp=Math.min(o.mhp,o.hp+o.mhp*.08);n++}}if(n)fxAdd('Heal_Bell_Bell',e.x,e.y-10,40,.6)}break}
   case'shield':{e.shT-=dt;if(e.shT<=0){e.shT=6;for(const o of G.E){if(!o.dying&&dist2(o,e)<150*150&&o.shield<o.mhp*.2)o.shield=o.mhp*.2}fxAdd('Protect',e.x,e.y,90,.7,{al:.6})}break}
@@ -270,7 +272,7 @@ function enemyAI(e,dt){const P=G.P;
  }
  e.x+=mx*sp*k*dt;e.y+=my*sp*k*dt;e.face=Math.atan2(my*k,mx*k);
  /* contacto */
- e.atk-=dt;const rr=e.r+12;if(d<rr&&e.atk<=0&&!e.fleeing){e.atk=.8;
+ e.atk-=dt;const rr=e.r+12;if(d<rr&&e.atk<=0&&!e.fleeing){e.atk=.8;e.anT=.3;e.anK='A';
   if(e.arch==='thief'&&G.coins>0){const st=Math.min(G.coins,Math.ceil(G.coins*.12)+4);G.coins-=st;e.carry=st;e.fleeing=true;toast('¡'+e.sp[0]+' te robó '+st+' monedas! Derrótalo.','warn');G.sound.push(['hurt'])}
   else hurtPlayer(e.dmg,e)}
  boundArena(e)}
@@ -283,7 +285,7 @@ function enterRift(){const pt=G.portal,sp=SP[pt.dex];if(!sp){G.portal=null;retur
  G.E=[];G.ep=[];G.pk=[];G.zones=[];G.strikes=[];G.tele=[];G.chests=[];G.pr=[];G.beams=[];G.boss=null;
  const c={x:3e5,y:3e5};G.rift={c,R:430,type:pt.type,dex:pt.dex,won:false,t:0,hpStart:G.P.hp};G.P.x=c.x;G.P.y=c.y+300;G.P.vx=G.P.vy=0;
  const e=mkEnemy({dex:pt.dex,sp,bst:sp[4],arch:'boss'},c.x,c.y-120,{boss:1,arch:'boss',bossK:1.1});e.rboss=true;e.bName=sp[0];e.bType=pt.type;e.bAtk=0;e.bCd=2.4;e.xp=0;G.E.push(e);G.boss=e;G.portal=null;
- G.mode='rift';toast('¡'+sp[0]+' te desafía!','boss');G.sound.push(['cry',pt.dex]);G.sound.push(['boss'])}
+ G.mode='rift';toast('¡'+sp[0]+' te desafía!','boss');emit('boss',e);emit('rift');G.sound.push(['cry',pt.dex]);G.sound.push(['boss'])}
 function exitRift(win){const s=G.stash,P=G.P;
  /* conservar lo recogido: monedas y gemas ya se sumaron directamente */
  G.E=s.E;G.ep=s.ep;G.pk=s.pk;G.zones=s.zones;G.strikes=s.strikes;G.tele=s.tele;G.chests=s.chests;G.pr=s.pr;G.beams=s.beams;G.boss=s.boss;
@@ -295,7 +297,7 @@ function makeBond(){const P=G.P,L=P.moves.filter(m=>!m.bond&&!m.isBondChild&&SV.
  if(L.length<2||G.bonds.length>=4)return;const a=L[0],b=L[1];a.bond=b.id;b.isBondChild=true;G.bonds.push([a.id,b.id]);toast('Vínculo: '+SV.MOVES[a.id].n+' + '+SV.MOVES[b.id].n+' se lanzan juntos (+30% daño).','rift')}
 
 /* ---------- cofres ---------- */
-function openChest(c){const P=G.P;let msg='';
+function openChest(c){const P=G.P;let msg='';emit('chest',c.x,c.y,c.kind);
  const ev=P.moves.find(m=>evoReady(m));
  if(ev){const d=SV.MOVES[ev.id],nd=SV.MOVES[d.ev];ev.id=nd.id;ev.lv=SV.MAXLV;msg='¡'+d.n+' evolucionó a '+nd.n+'!';G.sound.push(['evo'])}
  else{const evNoItem=P.moves.find(m=>SV.MOVES[m.id].ev&&m.lv>=SV.MAXLV);
@@ -326,7 +328,7 @@ SVG.step=function(dt,input){if(!G||G.over)return;
  const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}
  P.vx=ix*P.spd;P.vy=iy*P.spd;P.x+=P.vx*dt;P.y+=P.vy*dt;if(il>.1){P.face=Math.atan2(iy,ix);P.lastAng=P.face}
  if(G.rift){const c=G.rift.c,dx=P.x-c.x,dy=P.y-c.y,d=Math.hypot(dx,dy);if(d>G.rift.R-14){P.x=c.x+dx/d*(G.rift.R-14);P.y=c.y+dy/d*(G.rift.R-14)}}
- P.inv=Math.max(0,P.inv-dt);P.guard=Math.max(0,P.guard-dt);P.hurt=Math.max(0,P.hurt-dt);
+ P.anT=Math.max(0,(P.anT||0)-dt);P.inv=Math.max(0,P.inv-dt);P.guard=Math.max(0,P.guard-dt);P.hurt=Math.max(0,P.hurt-dt);
  if(G.M.regen>0&&P.hp<P.mhp)P.hp=Math.min(P.mhp,P.hp+G.M.regen*dt);
  if(!G.rift)spawnDirector(dt);else{G.rift.t+=dt;G.riftT=Math.max(G.riftT,60)}
  if(G.portal){G.portal.t+=dt;if(dist2(G.portal,P)<40*40)enterRift();else if(G.portal.t>75){G.portal=null;toast('El portal se cerró','')}}
@@ -364,7 +366,7 @@ function updProj(dt){const P=G.P;
   p.x+=p.vx*dt;p.y+=p.vy*dt;
   let dead=p.life<=0;
   if(!dead)for(const e of G.E){if(e.dying||e.hp<=0||p.hs.has(e.id))continue;const rr=p.r+e.r;if((e.x-p.x)*(e.x-p.x)+(e.y-p.y)*(e.y-p.y)<rr*rr){
-    const d=Math.hypot(p.vx,p.vy)||1;hitEnemy(e,p.dmg,p.type,{kx:p.vx/d,ky:p.vy/d,kb:25,slow:p.slow});p.hs.add(e.id);if(p.hit&&!p.aoe)fxAdd(p.hit,e.x,e.y,Math.max(34,p.r*3.2),.35);
+    const d=Math.hypot(p.vx,p.vy)||1;hitEnemy(e,p.dmg,p.type,{kx:p.vx/d,ky:p.vy/d,kb:25,slow:p.slow});p.hs.add(e.id);if(p.hit&&!p.aoe)fxAdd(p.hit,e.x,e.y,Math.max(34,p.r*3.2),.35);emit('pimp',e.x,e.y,p.type,p.aoe);
     if(p.aoe){fxAdd(p.hit,p.x,p.y,p.aoe*2,.5);for(const o of G.E){if(o!==e&&!o.dying&&dist2(o,p)<(p.aoe+o.r)*(p.aoe+o.r))hitEnemy(o,p.dmg*.6,p.type,{nocrit:1})}}
     if(p.p<=0){dead=true;break}p.p--}}
   if(dead)G.pr.splice(i,1)}}
@@ -376,11 +378,11 @@ function updZones(dt){for(let i=G.zones.length-1;i>=0;i--){const z=G.zones[i];z.
    if(z.heal&&dist2(G.P,z)<(z.r+10)*(z.r+10)){G.P.hp=Math.min(G.P.mhp,G.P.hp+G.P.mhp*.012*z.heal)}}
   if(z.t>=z.dur)G.zones.splice(i,1)}}
 function updStrikes(dt){for(let i=G.strikes.length-1;i>=0;i--){const s=G.strikes[i];s.t+=dt;if(s.t<s.delay)continue;
-  fxAdd(s.fx,s.x,s.y,s.r*2.2,.5);G.shake=Math.max(G.shake,.05);
+  fxAdd(s.fx,s.x,s.y,s.r*2.2,.5);emit('strike',s.x,s.y,s.r,s.type);G.shake=Math.max(G.shake,.05);
   for(const e of G.E){if(e.dying)continue;if(dist2(e,s)<(s.r+e.r)*(s.r+e.r))hitEnemy(e,s.dmg,s.type,{stun:s.stun,slow:s.slow})}
   G.strikes.splice(i,1)}}
 function updTele(dt){const P=G.P;for(let i=G.tele.length-1;i>=0;i--){const t=G.tele[i];t.t+=dt;if(t.t<t.dur)continue;
-  if(t.k==='circle'){fxAdd(t.fx||'Explosion',t.x,t.y,t.r*2.1,.55,{al:.8});G.shake=Math.max(G.shake,.15);if(dist2(P,t)<(t.r+10)*(t.r+10))hurtPlayer(t.dmg,t.own?'slam':'rainTele')}
+  if(t.k==='circle'){emit('slam',t.x,t.y,t.r,t.type);fxAdd(t.fx||'Explosion',t.x,t.y,t.r*2.1,.55,{al:.8});G.shake=Math.max(G.shake,.15);if(dist2(P,t)<(t.r+10)*(t.r+10))hurtPlayer(t.dmg,t.own?'slam':'rainTele')}
   else if(t.k==='line'){/* el jefe ya embiste; el daño lo aplica bossAI */}
   G.tele.splice(i,1)}}
 function updBeams(dt){const P=G.P;for(let i=G.beams.length-1;i>=0;i--){const b=G.beams[i];b.t+=dt;if(b.follow){b.x=P.x;b.y=P.y}
@@ -391,7 +393,7 @@ function updPickups(dt){const P=G.P,mg=70*G.M.mag;
  for(let i=G.pk.length-1;i>=0;i--){const p=G.pk[i];p.t+=dt;const dx=P.x-p.x,dy=P.y-p.y,d=Math.hypot(dx,dy)||1;
   if(p.pull||(p.kind!=='berry'&&p.kind!=='bomb'&&d<mg)){p.pull=true;const sp=(240+Math.max(0,300-d))*1.3;p.x+=dx/d*sp*dt;p.y+=dy/d*sp*dt}
   if(d<16){
-   if(p.kind==='gem')addXp(p.v);else if(p.kind==='coin'){G.coins+=p.v;G.sound.push(['coin'])}
+   emit('pick',p.kind,p.x,p.y,p.v);if(p.kind==='gem')addXp(p.v);else if(p.kind==='coin'){G.coins+=p.v;G.sound.push(['coin'])}
    else if(p.kind==='berry'){P.hp=Math.min(P.mhp,P.hp+P.mhp*.25);addTxt(P.x,P.y-24,'+Baya','#7dff9a')}
    else if(p.kind==='magnet'){for(const o of G.pk)o.pull=true;toast('¡Imán!','')}
    else if(p.kind==='bomb'){fxAdd('Explosion',P.x,P.y,420,.7);G.shake=.3;for(const e of G.E)if(!e.boss&&!e.dying&&dist2(e,P)<380*380)hitEnemy(e,80+G.t*.5,'fire',{nocrit:1});toast('¡Bomba!','')}
