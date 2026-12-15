@@ -1,0 +1,167 @@
+/* Frente de Batalla TCG — Fase 2: pantallas de la aventura roguelike (inicio, mapa, combate, recompensas, tienda, descanso, eventos, fin). */
+(function(){
+const T=window.TCG,RUN=window.TCGRUN,U=window.TCGUI,$=id=>document.getElementById(id);
+const {overlay,closeOv,cardEl,toast,ei,esc,nm,detail,sfx,SAVE,save}=U;
+SAVE.runs=SAVE.runs||0;SAVE.runWins=SAVE.runWins||0;SAVE.bestFloor=SAVE.bestFloor||0;SAVE.bestScore=SAVE.bestScore||0;SAVE.runDiff=SAVE.runDiff==null?1:SAVE.runDiff;SAVE.runDeck=SAVE.runDeck||'fuego';
+let R=null;
+const hearts=(l,m)=>'<span class="hearts">'+'♥'.repeat(l)+'<i>'+'♥'.repeat(Math.max(0,m-l))+'</i></span>';
+const pName=id=>(T.PRESETS.find(p=>p.id===id)||{}).name||id;
+const SK=s=>s<.55?'Novato':s<.75?'Hábil':s<.92?'Veterano':'Experto';
+const TIERN=['','◆','◆◆','◆◆◆','◆◆◆◆'];
+const tierOf=c=>RUN.tier(c);
+function persist(){RUN.save(R)}
+function resetBoard(){U.ui.G=null;U.ui.hook=null;$('board').innerHTML='';$('handwrap').style.display='none';$('turnTxt').textContent='Aventura · Frente de Batalla'}
+function statusBar(){return`<div class="rbar"><span title="Vidas">${hearts(R.lives,R.maxLives)}</span><span title="Monedas">🪙 <b>${R.coins}</b></span><button class="fb" id="rDeck">🃏 Mazo (${R.deck.length})</button></div>`}
+function bindStatus(back){const b=$('rDeck');if(b)b.onclick=()=>deckList(back)}
+function cardTag(c,extra){return`<div class="rc"><div class="cc" data-c="${c.id}"></div><div class="rt">${TIERN[tierOf(c)]}</div>${extra||''}</div>`}
+function fillCards(back){document.querySelectorAll('.cc').forEach(e=>{const c=T.DB[e.dataset.c];if(!c)return;const el=cardEl(c);el.onclick=ev=>{ev.stopPropagation();detail(c,back)};e.appendChild(el)})}
+function groups(){const g=[];const seen={};R.deck.forEach((id,i)=>{if(seen[id]!=null){g[seen[id]].n++}else{seen[id]=g.length;g.push({id,i,n:1})}});
+ return g.sort((a,b)=>{const A=T.DB[a.id],B=T.DB[b.id];return (A.cat===B.cat?0:A.cat==='Pokemon'?-1:1)||(A.tp||'').localeCompare(B.tp||'')||A.name.en.localeCompare(B.name.en)})}
+
+/* ---------- inicio ---------- */
+function home(){
+ const saved=RUN.load();
+ if(saved){R=saved;
+  if(R.over){RUN.clear();R=null;return newScreen()}
+  overlay(`<div class="logo">AVENTURA<small>ROGUELIKE TCG</small></div><p class="sub">Tienes una aventura en curso.<br>${esc(pName(R.preset))} · ${RUN.DIFF[R.diff].n} · piso ${R.stats.floor+1}/${RUN.FLOORS}<br>${hearts(R.lives,R.maxLives)} · 🪙 ${R.coins} · 🃏 ${R.deck.length}</p>
+  <div class="col"><button class="btn" id="rc">▶ Continuar aventura</button><button class="btn red" id="rn">Abandonar y empezar otra</button><button class="btn ghost" id="rb">Volver</button></div>`);
+  $('rc').onclick=()=>resume();$('rb').onclick=U.menu;
+  $('rn').onclick=()=>{overlay(`<h2>¿Abandonar la aventura?</h2><p class="sub">Perderás todo el progreso de esta aventura.</p><div class="col"><button class="btn red" id="y">Sí, abandonar</button><button class="btn ghost" id="n">Cancelar</button></div>`);$('y').onclick=()=>{R.over='lose';finishRun(true,true)};$('n').onclick=home};
+  return}
+ newScreen()}
+function newScreen(){let sel=SAVE.runDeck;let df=SAVE.runDiff;
+ const draw=()=>{const ds=T.PRESETS;overlay(`<h2>Nueva aventura</h2><p class="sub">Elige tu mazo inicial. Recorre ${RUN.FLOORS} pisos, mejora tu mazo con cartas reales y derrota al líder del gimnasio.</p>
+  <div class="decks">${ds.map(p=>{const d=T.buildPreset(p);const star=d.find(c=>c.cat==='Pokemon'&&c.ex)||d.find(c=>c.cat==='Pokemon'&&c.stg===2)||d[0];return`<div class="dk ${p.id===sel?'on':''}" data-id="${p.id}">${ei(p.type)}<div>${esc(p.name)}</div><div class="cardsm" data-c="${star.id}"></div></div>`}).join('')}</div>
+  <div class="seg">${RUN.DIFF.map((d,i)=>`<button class="btn alt ${df===i?'':'ghost'}" data-d="${i}">${d.n}<br><small>${d.lives} vidas</small></button>`).join('')}</div>
+  <p class="sub" style="margin:2px 0 8px">Aventuras ganadas ${SAVE.runWins}/${SAVE.runs} · mejor piso ${SAVE.bestFloor+(SAVE.bestFloor?1:0)||0}</p>
+  <div class="col"><button class="btn" id="go">🗺 ¡Comenzar!</button><button class="btn ghost" id="dv">Ver lista del mazo</button><button class="btn ghost" id="bk">Volver</button></div>`);
+  document.querySelectorAll('.cardsm').forEach(e=>e.appendChild(cardEl(T.DB[e.dataset.c])));
+  document.querySelectorAll('.dk').forEach(e=>e.onclick=()=>{sel=e.dataset.id;SAVE.runDeck=sel;save();draw()});
+  document.querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{df=+e.dataset.d;SAVE.runDiff=df;save();draw()});
+  $('go').onclick=()=>{R=RUN.newRun(sel,df);SAVE.runs++;save();persist();resume()};$('bk').onclick=U.menu;$('dv').onclick=()=>U.deckView(T.PRESETS.find(p=>p.id===sel),draw)};draw()}
+
+/* continúa según la etapa guardada */
+function resume(){closeOv();resetBoard();
+ switch(R.stage){case'battle':return enemyIntro();case'reward':return rewardScreen();case'shop':return shopScreen();case'rest':return restScreen();case'event':return eventScreen();case'end':return finishRun(false);default:return mapScreen()}}
+
+/* ---------- mapa ---------- */
+function mapScreen(){R.stage='map';persist();closeOv();resetBoard();
+ const H=RUN.FLOORS*64;const av=RUN.available(R);const avIds=new Set(av.map(n=>n.id));
+ let lines='';for(const fl of R.map)for(const n of fl)for(const o of n.out){const m=RUN.node(R,o);const x1=(n.l+.5)*100,y1=H-(n.f*64+32),x2=(m.l+.5)*100,y2=H-(m.f*64+32);
+  const hot=(R.pos===n.id||(R.pos==null&&false))&&avIds.has(o);const past=n.done&&m.done;lines+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${hot?'hot':past?'past':''}"/>`}
+ let nodes='';for(const fl of R.map)for(const n of fl){const d=RUN.NODE[n.t];const isAv=avIds.has(n.id);
+  const hint=n.enemy?`<span class="nt">${ei(n.enemy.type)}</span>`:'';
+  nodes+=`<button class="mn ${n.t} ${n.done?'done':''} ${isAv?'av':''}" data-id="${n.id}" style="left:${(n.l+.5)*25}%;bottom:${n.f*64+10}px" title="${d.n}">${d.ic}${hint}</button>`}
+ const cur=R.pos?RUN.node(R,R.pos).f+1:0;
+ overlay(`${statusBar()}<h2 style="text-align:center;margin:4px 0">Piso ${Math.min(cur+1,RUN.FLOORS)} de ${RUN.FLOORS}</h2>
+  <div class="mapw" id="mapw"><div class="map" style="height:${H}px"><svg viewBox="0 0 400 ${H}" preserveAspectRatio="none">${lines}</svg>${nodes}</div></div>
+  <div class="leg"><span>⚔️ Combate</span><span>👑 Élite</span><span>🛒 Tienda</span><span>🏕️ Descanso</span><span>❓ Misterio</span><span>🏆 Líder</span></div>
+  <div class="col" style="margin-top:8px"><button class="btn ghost" id="rx">Guardar y salir al menú</button></div>`,'mapov');
+ bindStatus(mapScreen);
+ const w=$('mapw');const tgt=document.querySelector('.mn.av');if(w&&tgt){w.scrollTop=Math.max(0,tgt.offsetTop-w.clientHeight/2)}else if(w)w.scrollTop=w.scrollHeight;
+ document.querySelectorAll('.mn').forEach(b=>b.onclick=()=>{const n=RUN.node(R,b.dataset.id);
+  if(!avIds.has(n.id)){toast(n.done?'Ya completado':'Aún no puedes ir allí',1100);return}
+  nodeConfirm(n)});
+ $('rx').onclick=()=>{persist();U.menu()}}
+function nodeConfirm(n){const d=RUN.NODE[n.t];
+ if(n.enemy){const e=n.enemy;overlay(`<h2>${d.ic} ${esc(d.n)}</h2><p class="sub"><b>${esc(e.name)}</b><br>Mazo ${ei(e.type)} ${esc(e.deck)}<br>Nivel: ${SK(e.skill)}${e.hpd?` · ${e.hpd>0?'+':''}${e.hpd} PS a sus Pokémon`:''}</p><div class="col"><button class="btn" id="go">Ir</button><button class="btn ghost" id="bk">Volver al mapa</button></div>`);
+  $('go').onclick=()=>{RUN.enter(R,n.id);persist();closeOv();enemyIntro()};$('bk').onclick=mapScreen;return}
+ RUN.enter(R,n.id);persist();closeOv();
+ ({shop:shopScreen,rest:restScreen,event:eventScreen})[n.t]()}
+
+/* ---------- combate ---------- */
+function enemyIntro(){closeOv();resetBoard();const nd=RUN.node(R,R.cur);const e=nd.enemy;
+ overlay(`<div class="logo" style="font-size:26px">${e.kind==='boss'?'🏆 ':e.kind==='elite'?'👑 ':'⚔️ '}${esc(e.name)}<small>${esc(e.deck)}</small></div>
+  <p class="sub">${ei(e.type)} Nivel ${SK(e.skill)}${e.hpd?` · ${e.hpd>0?'+':''}${e.hpd} PS a sus Pokémon`:''}<br>Tu mazo: ${R.deck.length} cartas · ${hearts(R.lives,R.maxLives)}${e.kind==='boss'?'<br><b>Si pierdes, repites el combate perdiendo 1 vida.</b>':''}</p>
+  <div class="col"><button class="btn" id="go">⚔ ¡Combatir!</button><button class="btn ghost" id="dk">Ver mi mazo</button></div>`);
+ $('go').onclick=()=>fight();$('dk').onclick=()=>deckList(enemyIntro)}
+function fight(){const spec=RUN.battleSpec(R);persist();
+ U.startBattle({mine:RUN.myDeck(R),opp:RUN.enemyDeck(spec),opName:spec.name+' · '+spec.deck,skill:spec.skill,deckId:R.preset,
+  hook:(G,abandon)=>battleEnd(G,spec,abandon)})}
+function battleEnd(G,spec,abandon){const w=G.winner;const res=RUN.battleDone(R,w,spec);persist();
+ const head=w===0?'¡VICTORIA!':w===1?'DERROTA':'EMPATE';
+ const info=`Puntos: tú ${G.p[0].pts} – ${G.p[1].pts} · ${G.turn} turnos`;
+ if(res.over==='win')return finishRun(false);
+ if(res.over==='lose')return finishRun(false);
+ if(res.reward)return rewardScreen(head,info);
+ overlay(`<div class="logo">${head}</div><p class="sub">${info}<br>${res.draw?(res.retry?'Empate contra el líder: repites el combate sin perder vidas.':'Empate: sin carta de recompensa. +'+res.coins+' 🪙'):res.retry?`Pierdes 1 vida. <b>El líder te espera: repites el combate.</b>`:'Pierdes 1 vida y sigues adelante sin recompensa.'}<br>${hearts(R.lives,R.maxLives)}</p><div class="col"><button class="btn" id="ct">Continuar</button></div>`);
+ $('ct').onclick=()=>{closeOv();res.retry?enemyIntro():mapScreen()}}
+
+/* ---------- recompensa ---------- */
+function rewardScreen(head,info){resetBoard();closeOv();const r=R.reward;if(!r){return mapScreen()}
+ const back=()=>rewardScreen();
+ overlay(`${head?`<div class="logo" style="font-size:28px">${head}</div><p class="sub">${info||''}</p>`:''}${statusBar()}<h2 style="text-align:center">Elige una carta</h2><p class="sub">+${r.coins} 🪙 ganadas. Toca una carta para verla.</p>
+  <div class="rgrid">${r.cards.map((id,i)=>`<div class="rcol">${cardTag(T.DB[id])}<button class="btn" data-i="${i}">Elegir</button></div>`).join('')}</div>
+  <div class="col" style="margin-top:8px"><button class="btn ghost" id="sk">Saltar (+10 🪙)</button></div>`);
+ fillCards(back);bindStatus(back);
+ document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{RUN.takeCard(R,+b.dataset.i);sfx.card();persist();toast('Carta añadida al mazo',1200);mapScreen()});
+ $('sk').onclick=()=>{RUN.takeCard(R,-1);persist();mapScreen()}}
+
+/* ---------- tienda ---------- */
+function shopScreen(){resetBoard();closeOv();const s=R.shop;
+ const redo=()=>shopScreen();
+ overlay(`${statusBar()}<h2 style="text-align:center">🛒 Tienda</h2><p class="sub">Compra cartas, cura una vida o quita cartas flojas.</p>
+  <div class="rgrid s5">${s.items.map((it,i)=>{const c=T.DB[it.id];return`<div class="rcol ${it.sold?'sold':''}">${cardTag(c)}<button class="btn ${it.sold||R.coins<it.price?'dis':''}" data-b="${i}">${it.sold?'Vendida':'🪙 '+it.price}</button></div>`}).join('')}</div>
+  <div class="col" style="margin-top:8px"><button class="btn alt ${s.healUsed||R.lives>=R.maxLives||R.coins<RUN.healPrice()?'dis':''}" id="sh">♥ Curar 1 vida · 🪙 ${RUN.healPrice()}</button>
+  <button class="btn alt ${s.removeUsed||R.coins<RUN.removePrice(R)||R.deck.length<=RUN.MINDECK?'dis':''}" id="sr">🗑 Quitar una carta · 🪙 ${RUN.removePrice(R)}</button><button class="btn" id="sl">Salir de la tienda</button></div>`);
+ fillCards(redo);bindStatus(redo);
+ document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const r=RUN.buy(R,+b.dataset.b);if(!r.ok)return toast(r.why,1200);sfx.coin();persist();redo()});
+ $('sh').onclick=()=>{const r=RUN.buyHeal(R);if(!r.ok)return toast(r.why,1200);sfx.heal();persist();redo()};
+ $('sr').onclick=()=>{if(s.removeUsed)return toast('Ya lo usaste',1100);if(R.coins<RUN.removePrice(R))return toast('Monedas insuficientes',1200);if(R.deck.length<=RUN.MINDECK)return toast('Mínimo '+RUN.MINDECK+' cartas',1300);
+  pickFromDeck('Quitar una carta del mazo',()=>true,redo,idx=>{const r=RUN.buyRemove(R,idx);if(!r.ok)toast(r.why,1200);else sfx.card();persist();redo()})};
+ $('sl').onclick=()=>{RUN.leave(R);persist();mapScreen()}}
+
+/* ---------- descanso ---------- */
+function restScreen(){resetBoard();closeOv();const evo=RUN.evolveOptions(R);const full=R.lives>=R.maxLives;
+ overlay(`${statusBar()}<h2 style="text-align:center">🏕️ Descanso</h2><p class="sub">Elige una opción para esta parada.</p>
+  <div class="col"><button class="btn" id="r1">♥ ${full?'Descansar (+20 🪙, vidas al máximo)':'Descansar: recuperas 1 vida'}</button>
+  <button class="btn alt ${R.deck.length<=RUN.MINDECK?'dis':''}" id="r2">🗑 Quitar una carta del mazo</button>
+  <button class="btn alt ${evo.length?'':'dis'}" id="r3">✨ Entrenar: evolucionar un Pokémon del mazo${evo.length?'':' (ninguno puede)'}</button></div>`);
+ bindStatus(restScreen);
+ $('r1').onclick=()=>{RUN.restHeal(R);sfx.heal();persist();mapScreen()};
+ $('r2').onclick=()=>pickFromDeck('Quitar una carta del mazo',()=>true,restScreen,idx=>{const r=RUN.restRemove(R,idx);if(!r.ok)return toast(r.why,1300);persist();mapScreen()});
+ $('r3').onclick=()=>{if(!evo.length)return;const ok=new Set(evo.map(o=>o.i));
+  pickFromDeck('¿Qué Pokémon entrenar?',(c,i)=>ok.has(i),restScreen,idx=>{const o=evo.find(x=>x.i===idx);
+   const choose=id=>{const r=RUN.restTrain(R,idx,id);if(!r.ok)return toast(r.why||'No válido',1300);sfx.win();persist();toast('¡Evolución!',1300);mapScreen()};
+   if(o.to.length===1)return choose(o.to[0]);
+   overlay(`<h2>Elige la evolución</h2><div class="rgrid">${o.to.map(id=>`<div class="rcol">${cardTag(T.DB[id])}<button class="btn" data-e="${id}">Elegir</button></div>`).join('')}</div><div class="col" style="margin-top:8px"><button class="btn ghost" id="bk">Volver</button></div>`);
+   fillCards(restScreen);document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>choose(b.dataset.e));$('bk').onclick=restScreen},true)}}
+
+/* ---------- eventos ---------- */
+function eventScreen(){resetBoard();closeOv();const e=R.evt,def=RUN.EVENTS[e.id];
+ if(e.res){overlay(`${statusBar()}<h2 style="text-align:center">${esc(def.t)}</h2><p class="sub">${esc(e.res)}</p>${e.card?`<div class="rgrid"><div class="rcol">${cardTag(T.DB[e.card])}</div></div>`:''}<div class="col" style="margin-top:8px"><button class="btn" id="ct">Continuar</button></div>`);
+  fillCards(eventScreen);bindStatus(eventScreen);$('ct').onclick=()=>{RUN.eventLeave(R);persist();mapScreen()};return}
+ overlay(`${statusBar()}<h2 style="text-align:center">❓ ${esc(def.t)}</h2><p class="sub">${esc(def.d)}</p><div class="col">${def.ch.map((c,i)=>`<button class="btn ${c.need&&R.coins<c.need?'dis':''}" data-k="${c.k}">${esc(c.t)}</button>`).join('')}</div>`);
+ bindStatus(eventScreen);
+ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+  const run=arg=>{const r=RUN.eventChoice(R,k,arg);persist();
+   if(!r.ok&&r.need==='deck'){return deckNeed(k)}
+   if(!r.ok){toast(r.why||'No se puede',1300);return eventScreen()}
+   if(r.battle){return enemyIntro()}
+   eventScreen()};
+  if(k==='remove'||k==='dup'||k==='trade')return deckNeed(k);
+  run()})}
+function deckNeed(k){const t={remove:'Quitar una carta',dup:'Copiar una carta',trade:'Intercambiar una carta'}[k];
+ const filt=k==='dup'?c=>RUN.copies(R,c)<RUN.MAXCOPY:()=>true;
+ pickFromDeck(t,filt,eventScreen,idx=>{const r=RUN.eventChoice(R,k,idx);persist();if(!r.ok)toast(r.why||'No se puede',1400);eventScreen()})}
+
+/* ---------- mazo ---------- */
+function deckList(back){const g=groups();
+ overlay(`<h2>Tu mazo · ${R.deck.length} cartas</h2><p class="sub">Máx. ${RUN.MAXCOPY} copias por nombre · mínimo ${RUN.MINDECK} cartas.</p><div class="coll">${g.map(x=>`<div style="position:relative"><div class="cc" data-c="${x.id}"></div><b class="cnt">×${x.n}</b></div>`).join('')}</div><div style="margin-top:10px"><button class="btn ghost" id="bk">Volver</button></div>`);
+ fillCards(()=>deckList(back));$('bk').onclick=back}
+function pickFromDeck(title,filt,back,cb,single){const g=groups().filter(x=>filt(T.DB[x.id],x.i));
+ overlay(`<h2>${esc(title)}</h2><p class="sub">(pulsa «Elegir» bajo la carta; toca la imagen para verla).</p><div class="rgrid s5">${g.map(x=>`<div class="rcol"><div style="position:relative">${cardTag(T.DB[x.id])}<b class="cnt">×${x.n}</b></div><button class="btn alt" data-p="${x.i}">Elegir</button></div>`).join('')}</div><div style="margin-top:10px"><button class="btn ghost" id="bk">Volver</button></div>`);
+ fillCards(()=>pickFromDeck(title,filt,back,cb,single));
+ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{closeOv();cb(+b.dataset.p)});$('bk').onclick=back}
+
+/* ---------- fin de la aventura ---------- */
+function finishRun(silent,abandon){closeOv();resetBoard();const won=R.over==='win';
+ const sc=RUN.score(R);if(!R.counted){R.counted=1;SAVE.bestFloor=Math.max(SAVE.bestFloor,R.stats.floor);SAVE.bestScore=Math.max(SAVE.bestScore,sc);if(won)SAVE.runWins++;save();RUN.clear()}
+ if(abandon){R=null;return U.menu()}
+ overlay(`<div class="logo">${won?'¡CAMPEÓN!':'FIN DE LA AVENTURA'}</div><p class="sub">${won?`Derrotaste al ${esc(RUN.node(R,R.map[RUN.FLOORS-1][0].id).enemy.name)}.`:'Te quedaste sin vidas.'}<br>Piso alcanzado: ${R.stats.floor+1}/${RUN.FLOORS} · victorias ${R.stats.wins} · élites ${R.stats.elites}<br>Cartas añadidas ${R.stats.cards} · mazo final ${R.deck.length} · 🪙 ${R.stats.gold} ganadas<br><b>Puntuación ${sc}</b> (récord ${SAVE.bestScore})</p>
+  <div class="col"><button class="btn" id="n1">🗺 Nueva aventura</button><button class="btn alt" id="n2">Ver mi mazo final</button><button class="btn ghost" id="n3">Menú</button></div>`);
+ won?sfx.win():sfx.ko();
+ $('n1').onclick=()=>{R=null;newScreen()};$('n2').onclick=()=>deckList(()=>finishRun(true));$('n3').onclick=()=>{R=null;U.menu()}}
+
+window.TCGRUNUI={home,resume,get run(){return R},set run(v){R=v}};
+})();

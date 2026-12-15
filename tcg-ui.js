@@ -44,11 +44,11 @@ function closeSheet(){const s=$('sheet');if(s)s.remove();ui.sel=null}
 
 /* ---------- menús ---------- */
 function menu(){ui.G=null;$('handwrap').style.display='none';root.innerHTML='';closeSheet();$('turnTxt').textContent='Frente de Batalla · TCG';
- overlay(`<div class="logo">TCG<small>FRENTE DE BATALLA</small></div><p class="sub">Combate de cartas estilo Pokémon TCG Pocket con cartas reales.<br>Fase 1 · prototipo de combate</p>
- <div class="col"><button class="btn" id="mPlay">▶ Jugar contra la IA</button><button class="btn alt" id="mColl">📚 Colección (${T.canonCards().filter(T.playable).length} cartas)</button><button class="btn alt" id="mHelp">❓ Cómo se juega</button><a class="btn ghost" href="index.html" style="text-align:center;text-decoration:none">← Volver al portal</a></div>
+ overlay(`<div class="logo">TCG<small>FRENTE DE BATALLA</small></div><p class="sub">Combate de cartas estilo Pokémon TCG Pocket con cartas reales.<br>Fase 2 · aventura roguelike</p>
+ <div class="col"><button class="btn" id="mRun" style="background:linear-gradient(#f0b429,#c47f0a);box-shadow:0 3px 0 #6b4300">🗺 Aventura roguelike${window.TCGRUN&&window.TCGRUN.load()?' (continuar)':''}</button><button class="btn" id="mPlay">⚔ Duelo rápido contra la IA</button><button class="btn alt" id="mColl">📚 Colección (${T.canonCards().filter(T.playable).length} cartas)</button><button class="btn alt" id="mHelp">❓ Cómo se juega</button><a class="btn ghost" href="index.html" style="text-align:center;text-decoration:none">← Volver al portal</a></div>
  <p class="sub">Victorias ${SAVE.wins} · Derrotas ${SAVE.losses} · Empates ${SAVE.draws}</p>
  <div class="foot">Proyecto de fans sin fines de lucro. Pokémon y las cartas del Juego de Cartas Coleccionables Pokémon son © Nintendo / Creatures Inc. / GAME FREAK inc.</div>`);
- $('mPlay').onclick=pickDeck;$('mColl').onclick=()=>collection();$('mHelp').onclick=help}
+ $('mRun').onclick=()=>window.TCGRUNUI.home();$('mPlay').onclick=pickDeck;$('mColl').onclick=()=>collection();$('mHelp').onclick=help}
 function help(){overlay(`<h2>Cómo se juega</h2><div class="rules"><ul>
  <li><b>Mazo de 20 cartas</b> (máx. 2 copias por nombre). Roba 1 carta al empezar tu turno. Mano máxima: 10.</li>
  <li><b>Gana quien consiga 3 puntos.</b> Derrotar a un Pokémon da 1 punto; si es ex, 2.</li>
@@ -92,8 +92,11 @@ function detail(c,back){const o=overlay(`<div style="display:flex;gap:12px;flex-
 /* ---------- partida ---------- */
 function start(deckId){closeOv();const p=T.PRESETS.find(x=>x.id===deckId)||T.PRESETS[0];const mine=T.buildPreset(p);
  const rng=T.mulberry32(Date.now()&0xffffff);const cand=T.PRESETS.filter(x=>x.id!==p.id);const op=cand[rng()*cand.length|0];
- ui.skill=[.55,.85,1][SAVE.diff];ui.over=false;
- const G=T.newGame({decks:[mine,T.buildPreset(op)],rec:true});ui.G=G;ui.opName=op.name;ui.deckId=deckId;ui.sel=null;ui.tm=null;ui.busy=false;
+ startBattle({mine,opp:T.buildPreset(op),opName:op.name,skill:[.55,.85,1][SAVE.diff],deckId})}
+/* combate genérico: o={mine,opp,opName,skill,deckId,hook(G,abandon)}; con hook (modo aventura) el resultado lo gestiona la aventura */
+function startBattle(o){closeOv();ui.hook=o.hook||null;
+ ui.skill=o.skill;ui.over=false;
+ const G=T.newGame({decks:[o.mine,o.opp],rec:true});ui.G=G;ui.opName=o.opName;ui.deckId=o.deckId;ui.sel=null;ui.tm=null;ui.busy=false;
  G.log.length=0;$('handwrap').style.display='';
  AI.autoSetup(G,OP);render();setupPhase()}
 function setupPhase(){const G=ui.G;const P=G.p[ME];const basics=P.hand.map((c,i)=>({c,i})).filter(x=>x.c.cat==='Pokemon'&&x.c.basic);
@@ -215,6 +218,7 @@ function pop(pi,s,t,cls){const w=$('s'+pi+'_'+s);if(!w)return;const d=document.c
 function hit(pi,s){const w=$('s'+pi+'_'+s);if(!w)return;w.classList.remove('hit');void w.offsetWidth;w.classList.add('hit')}
 function coin(h){sfx.coin();const c=document.createElement('div');c.className='coin';c.textContent=h?'★':'✖';document.body.appendChild(c);setTimeout(()=>c.remove(),950);toast(h?'¡Cara!':'¡Cruz!',900)}
 function finish(){const G=ui.G;if(ui.over)return;ui.over=true;render();
+ if(ui.hook){const h=ui.hook;ui.hook=null;sfx[G.winner===ME?'win':'ko']();setTimeout(()=>h(G,false),900);return}
  const w=G.winner;if(w===ME){SAVE.wins++;sfx.win()}else if(w===OP){SAVE.losses++;sfx.ko()}else SAVE.draws++;save();
  setTimeout(()=>{overlay(`<div class="logo">${w===ME?'¡VICTORIA!':w===OP?'DERROTA':'EMPATE'}</div><p class="sub">Puntos: tú ${G.p[ME].pts} – IA ${G.p[OP].pts} · ${G.turn} turnos · ${esc(G.why)}<br>Rival: ${esc(ui.opName)}</p>
   <div class="col"><button class="btn" id="rm">↻ Revancha</button><button class="btn alt" id="nd">Cambiar de mazo</button><button class="btn ghost" id="mm">Menú</button></div>`);
@@ -222,8 +226,8 @@ function finish(){const G=ui.G;if(ui.over)return;ui.over=true;render();
 
 /* ---------- barra superior ---------- */
 $('bMenu').onclick=()=>{if(ui.G&&!ui.G.over){const o=overlay(`<h2>Pausa</h2><div class="col"><button class="btn" id="pr">▶ Continuar</button><button class="btn ghost" id="ps">${SND?'🔊 Sonido: sí':'🔇 Sonido: no'}</button><button class="btn red" id="pq">Abandonar partida</button></div>`);
-  $('pr').onclick=closeOv;$('ps').onclick=()=>{SND=!SND;$('ps').textContent=SND?'🔊 Sonido: sí':'🔇 Sonido: no'};$('pq').onclick=()=>{SAVE.losses++;save();menu()}}else menu()};
+  $('pr').onclick=closeOv;$('ps').onclick=()=>{SND=!SND;$('ps').textContent=SND?'🔊 Sonido: sí':'🔇 Sonido: no'};$('pq').onclick=()=>{if(ui.hook){const h=ui.hook;ui.hook=null;const G=ui.G;G.over=true;G.winner=OP;G.why='abandono';ui.over=true;closeOv();h(G,true);return}SAVE.losses++;save();menu()}}else menu()};
 $('bLog').onclick=()=>{ui.logOpen=!ui.logOpen;renderLog()};
-window.TCGUI={ui,start,render,menu,doAct,afterAction,AI};
+window.TCGUI={ui,start,startBattle,render,menu,doAct,afterAction,AI,overlay,closeOv,cardEl,toast,ei,esc,nm,detail,cardInfoHTML,txt,sfx,SAVE,save,ELET,cost,deckView,collection};
 menu();
 })();

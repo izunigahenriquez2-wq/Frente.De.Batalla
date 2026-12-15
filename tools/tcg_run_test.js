@@ -1,0 +1,72 @@
+// Pruebas y simulación de la partida roguelike: node tools/tcg_run_test.js [partidas] [semilla]
+const path=require('path');global.window=global;const d=path.join(__dirname,'..');
+for(const f of ['tcg-cards.js','tcg-fx-parse.js','tcg-core.js','tcg-ai.js','tcg-run.js'])require(path.join(d,f));
+const T=window.TCG,AI=window.TCGAI,RUN=window.TCGRUN;T.prep(window.TCG_CARDS);
+const N=+process.argv[2]||60,S0=+process.argv[3]||1;
+let fails=0;const ok=(c,m)=>{if(!c){fails++;console.log('FALLA',m)}};
+/* --- estructura de mapas --- */
+for(let s=0;s<300;s++){const R=RUN.newRun(T.PRESETS[s%T.PRESETS.length].id,s%3,s*77+1);
+ ok(R.map.length===RUN.FLOORS,'pisos');
+ ok(R.map[0].length>=2,'piso0 con opciones');
+ ok(R.map[RUN.FLOORS-1].length===1&&R.map[RUN.FLOORS-1][0].t==='boss','jefe');
+ const all=R.map.flat();
+ for(const f of R.map.slice(1))for(const nd of f)ok(R.map[nd.f-1].some(a=>a.out.includes(nd.id)),'nodo sin entrada '+nd.id+' sem '+s);
+ for(const f of R.map.slice(0,-1))for(const nd of f)ok(nd.out.length>=1&&nd.out.every(i=>RUN.node(R,i).f===nd.f+1),'salidas '+nd.id);
+ ok(all.some(n=>n.t==='shop'),'tienda');ok(all.some(n=>n.t==='elite'),'élite');ok(all.some(n=>n.t==='rest'),'descanso');
+ ok(R.map[RUN.FLOORS-2].some(n=>n.t==='rest'),'descanso previo al jefe');
+ ok(R.deck.length===20,'mazo inicial 20');
+ for(const nd of all)if(['battle','elite','boss'].includes(nd.t))ok(nd.enemy&&nd.enemy.preset!==R.preset,'enemigo');
+ /* serialización */
+ const R2=JSON.parse(JSON.stringify(R));ok(RUN.available(R2).length===R.map[0].length,'available tras JSON')}
+/* --- ofertas --- */
+{const R=RUN.newRun('fuego',1,5);for(let i=0;i<200;i++){const o=RUN.offer(R,{n:3});ok(o.length===3&&new Set(o.map(i=>T.DB[i].name.en)).size===3,'oferta distinta');for(const id of o)ok(RUN.copies(R,T.DB[id])<RUN.MAXCOPY,'límite copias')}
+ for(let i=0;i<100;i++){const o=RUN.offer(R,{n:3,minTier:3,tiers:{3:.8,4:.2}});ok(o.every(id=>RUN.tier(T.DB[id])>=3),'tier mínimo')}}
+/* --- tienda/descanso/eventos --- */
+{const R=RUN.newRun('agua',1,9);const nd=R.map.flat().find(n=>n.t==='shop');R.pos=null;R.cur=null;
+ /* fuerza acceso */R.map[0][0].out=[nd.id];R.pos=R.map[0][0].id;R.map[0][0].done=true;
+ ok(RUN.enter(R,nd.id)&&R.stage==='shop'&&R.shop.items.length===5,'entra tienda');
+ R.coins=0;ok(!RUN.buy(R,0).ok,'sin monedas');R.coins=999;const n0=R.deck.length;ok(RUN.buy(R,0).ok&&R.deck.length===n0+1,'compra');ok(!RUN.buy(R,0).ok,'agotado');
+ R.lives=1;ok(RUN.buyHeal(R).ok&&R.lives===2,'cura');ok(!RUN.buyHeal(R).ok,'cura una vez');
+ const p=RUN.removePrice(R);const c0=R.coins;ok(RUN.buyRemove(R,0).ok&&R.coins===c0-p&&R.deck.length===n0,'quitar');
+ const sh=R.shop;RUN.leave(R);ok(R.stage==='map'&&R.pos===nd.id&&R.cur===null,'salir tienda')}
+{const R=RUN.newRun('rayo',1,11);const nd=R.map.flat().find(n=>n.t==='rest');R.map[0][0].out=[nd.id];R.pos=R.map[0][0].id;RUN.enter(R,nd.id);
+ R.lives=1;ok(RUN.restHeal(R)&&R.lives===2&&R.stage==='map','descanso cura')}
+{/* eventos: todos ejecutables */
+ for(const k of Object.keys(RUN.EVENTS)){for(let s=0;s<20;s++){const R=RUN.newRun('planta',1,s+100);const nd=R.map.flat().find(n=>n.t==='event')||R.map[1][0];R.map[0][0].out=[nd.id];R.pos=R.map[0][0].id;RUN.enter(R,nd.id);
+  R.stage='event';R.evt={node:nd.id,id:k,res:null};R.coins=100;
+  for(const ch of RUN.EVENTS[k].ch){const R2=JSON.parse(JSON.stringify(R));let r=RUN.eventChoice(R2,ch.k,ch.k==='remove'||ch.k==='dup'||ch.k==='trade'?0:undefined);
+   if(ch.k==='trade'&&!r.ok)r=RUN.eventChoice(R2,ch.k,3);
+   ok(r.ok||r.why,'evento '+k+'/'+ch.k+' '+JSON.stringify(r));
+   if(r.ok&&!r.battle){ok(RUN.eventLeave(R2)&&R2.stage==='map','salir evento '+k)}
+   if(r.battle){ok(R2.stage==='battle'&&RUN.battleSpec(R2),'combate sorpresa')}}}}}
+/* --- guardado / carga en combate cuenta como derrota --- */
+{const store={};global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>{store[k]=v},removeItem:k=>{delete store[k]}};
+ const R=RUN.newRun('fuego',1,3);RUN.enter(R,R.map[0][0].id);RUN.battleSpec(R);RUN.save(R);const L=RUN.load();ok(L&&L.lives===R.lives-1&&L.stage==='map','cargar en combate = derrota');
+ const R3=RUN.newRun('fuego',1,4);RUN.save(R3);const L3=RUN.load();ok(L3&&L3.deck.length===20&&L3.stage==='map','cargar normal')}
+/* --- partidas completas con bot --- */
+const wantSim=N>0;let res={win:0,lose:0},floors=0,byP={},deckEnd=0,coinEnd=0,tl=0,errs=0;
+function playBattle(R,spec){const mine=RUN.myDeck(R),opp=RUN.enemyDeck(spec);const G=T.newGame({decks:[mine,opp],seed:(Math.random()*4e9)|0});
+ AI.autoSetup(G,0);AI.autoSetup(G,1);let g=0;while(!G.over&&g++<500){const pi=G.pend?G.pend.p:G.cur;const sk=pi===0?.95:spec.skill;const n=AI.playTurn(G,pi,{skill:sk});if(n===0&&!G.over)throw new Error('IA sin acción')}
+ if(!G.over)throw new Error('no termina');return G.winner}
+const t0=Date.now();
+for(let g=0;g<N;g++){
+ try{const p=T.PRESETS[g%T.PRESETS.length];const diff=(g/T.PRESETS.length|0)%3;const R=RUN.newRun(p.id,diff,S0*1000+g);let guard=0;
+  while(!R.over&&guard++<200){
+   const av=RUN.available(R);if(!av.length){console.log("DBG",g,R.stage,R.cur,R.pos,R.over,JSON.stringify(R.evt),R.bonusFight)}ok(av.length>0,"sin nodos disponibles");
+   /* heurística: con pocas vidas prefiere descanso/tienda, si no combate/élite al azar */
+   let pick=av[0];const pref=R.lives<=1?['rest','shop','event','battle','elite','boss']:R.lives===R.maxLives?['battle','shop','event','elite','rest','boss']:['rest','battle','shop','event','elite','boss'];
+   for(const t of pref){const f=av.find(n=>n.t===t);if(f){pick=f;break}}
+   const nd=RUN.enter(R,pick.id);ok(nd,'enter');
+   if(R.stage==='battle'){let spec=RUN.battleSpec(R);const w=playBattle(R,spec);RUN.battleDone(R,w,spec);
+    if(R.stage==='reward'){const rel=R.reward.cards.map((id,i)=>({id,i,s:RUN.tier(T.DB[id])+(R.deck.some(x=>T.DB[x].name.en===T.DB[id].name.en||T.DB[x].name.en===T.DB[id].from)?2:0)})).sort((a,b)=>b.s-a.s)[0];RUN.takeCard(R,rel.i)}}
+   else if(R.stage==='shop'){const it=R.shop.items.map((x,i)=>({x,i})).filter(o=>!o.x.sold&&o.x.price<=R.coins).sort((a,b)=>RUN.tier(T.DB[b.x.id])-RUN.tier(T.DB[a.x.id]))[0];if(it)RUN.buy(R,it.i);if(R.lives<R.maxLives&&R.coins>=50)RUN.buyHeal(R);RUN.leave(R)}
+   else if(R.stage==='rest'){RUN.restHeal(R)}
+   else if(R.stage==='event'){const e=R.evt;const first=RUN.EVENTS[e.id].ch[0].k;let r=RUN.eventChoice(R,first,e.id==='prof'?0:undefined);if(!r.ok)r=RUN.eventChoice(R,'skip');
+    if(r.battle){const spec=RUN.battleSpec(R);const w=playBattle(R,spec);RUN.battleDone(R,w,spec);if(R.stage==='reward')RUN.takeCard(R,0)}else RUN.eventLeave(R)}
+   RUN.save&&0}
+  ok(R.over,'run termina');res[R.over]=(res[R.over]||0)+1;floors+=R.stats.floor;byP[p.id+'/'+['F','N','D'][diff]]=byP[p.id+'/'+['F','N','D'][diff]]||[0,0];byP[p.id+'/'+['F','N','D'][diff]][R.over==='win'?0:1]++;deckEnd+=R.deck.length;coinEnd+=R.coins}
+ catch(e){errs++;console.log('ERROR run',g,e.stack.split('\n').slice(0,4).join(' | '))}}
+console.log(fails?('FALLAS '+fails):'estructura/tienda/eventos OK');
+if(wantSim)console.log({runs:N,victorias:res.win||0,derrotas:res.lose||0,pisoMedio:(floors/N).toFixed(1),mazoMedio:(deckEnd/N).toFixed(1),monedasFinal:(coinEnd/N)|0,errores:errs,ms:Date.now()-t0});
+const dd={F:[0,0],N:[0,0],D:[0,0]};for(const k in byP){dd[k.slice(-1)][0]+=byP[k][0];dd[k.slice(-1)][1]+=byP[k][1]}console.log('por dificultad (gana/pierde)',JSON.stringify(dd));
+process.exitCode=fails||errs?1:0;

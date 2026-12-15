@@ -122,6 +122,25 @@ input.s{width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(255
  #hand .card{width:calc(var(--cw)*.62)}#hand{min-height:calc(var(--cw)*.62*1.4 + 14px);padding-top:8px}
  #acts{padding:2px 0 3px}#bar{min-height:32px;padding-top:2px}
 }
+
+/* ---- aventura roguelike ---- */
+.rbar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:900;font-size:14px;margin-bottom:4px}
+.hearts{color:#ff5d73;letter-spacing:1px}.hearts i{font-style:normal;color:rgba(255,255,255,.2)}
+.mapov .panel{max-width:520px}
+.mapw{height:min(58vh,520px);overflow-y:auto;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12);padding:6px 10px}
+.map{position:relative;width:100%}.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.map line{stroke:rgba(255,255,255,.18);stroke-width:2.5;vector-effect:non-scaling-stroke}.map line.past{stroke:rgba(255,211,74,.5)}.map line.hot{stroke:#ffd34a;stroke-width:3.5}
+.mn{position:absolute;transform:translateX(-50%);width:46px;height:46px;border-radius:50%;border:3px solid rgba(255,255,255,.25);background:#22464a;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;opacity:.55;color:#fff}
+.mn.elite{background:#6b2a55}.mn.boss{background:#8a5a00;width:54px;height:54px;font-size:28px}.mn.shop{background:#2a5a8a}.mn.rest{background:#2a6b3e}.mn.event{background:#5a4a8a}
+.mn.done{opacity:.3;filter:grayscale(.8)}
+.mn.av{opacity:1;border-color:#ffd34a;box-shadow:0 0 0 3px rgba(255,211,74,.3),0 0 14px #ffd34a;animation:pulse 1.2s infinite}
+.mn .nt{position:absolute;right:-6px;bottom:-6px;transform:scale(.7)}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,211,74,.15),0 0 20px #ffd34a}}
+.leg{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:11px;color:var(--mut);margin-top:6px}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:start}.rgrid.s5{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.rcol{display:flex;flex-direction:column;gap:5px;align-items:stretch}.rcol .btn{padding:7px 4px;font-size:12px}.rcol.sold{opacity:.45}
+.rc{position:relative}.rt{text-align:center;font-size:10px;color:var(--gold);font-weight:900;margin-top:1px;letter-spacing:1px}
+.cnt{position:absolute;right:2px;bottom:2px;background:#000c;border-radius:99px;padding:0 7px;font-size:12px}
 </style>
 </head>
 <body>
@@ -135,6 +154,8 @@ input.s{width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(255
 <script src="tcg-fx-parse.js"></script>
 <script src="tcg-core.js"></script>
 <script src="tcg-ai.js"></script>
+<script src="tcg-run.js"></script>
 <script src="tcg-ui.js"></script>
+<script src="tcg-run-ui.js"></script>
 </body>
 </html>
