@@ -37,6 +37,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .slot.hit .card{animation:shake .35s}
 .slot.ko .card{animation:ko .6s forwards}
 @keyframes pulse{50%{box-shadow:0 0 0 3px var(--gold),0 0 26px 8px rgba(255,211,74,.95)}}
+.slot.act .card.glow{animation:pulse 1s infinite}
 @keyframes shake{20%{transform:translateX(-6px) rotate(-2deg)}60%{transform:translateX(6px) rotate(2deg)}}
 @keyframes ko{to{opacity:0;transform:scale(.6) rotate(12deg);filter:grayscale(1)}}
 @keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
@@ -141,11 +142,82 @@ input.s{width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(255
 .rcol{display:flex;flex-direction:column;gap:5px;align-items:stretch}.rcol .btn{padding:7px 4px;font-size:12px}.rcol.sold{opacity:.45}
 .rc{position:relative}.rt{text-align:center;font-size:10px;color:var(--gold);font-weight:900;margin-top:1px;letter-spacing:1px}
 .cnt{position:absolute;right:2px;bottom:2px;background:#000c;border-radius:99px;padding:0 7px;font-size:12px}
+
+/* ---- animaciones y efectos (Fase 2b) ---- */
+#fx{position:fixed;inset:0;z-index:55;pointer-events:none;overflow:hidden}
+#runhud{display:flex;justify-content:center;gap:14px;align-items:center;font-weight:900;font-size:13px;padding:3px 10px;background:rgba(0,0,0,.28);flex-wrap:wrap;min-height:0}
+#runhud:empty{display:none}
+#runhud .hearts{font-size:15px}#runhud .rh b{color:var(--gold)}
+#runhud .bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.35);color:#fff}}
+.hearts.lose{animation:hlose .7s}
+@keyframes hlose{20%{transform:translateX(-4px) scale(1.2);filter:brightness(2)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}}
+/* cartas: brillo holográfico en ex / cuatro diamantes */
+.card.holo::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.38) 50%,transparent 62%);background-size:260% 100%;background-position:130% 0;animation:sheen 3.8s ease-in-out infinite;mix-blend-mode:overlay;pointer-events:none}
+@keyframes sheen{0%,55%{background-position:130% 0}100%{background-position:-60% 0}}
+/* Pokémon activo: respiración y aura del tipo */
+.slot.act::before{content:'';position:absolute;left:-12%;right:-12%;bottom:-4%;height:30%;border-radius:50%;background:radial-gradient(ellipse at center,var(--tc,#fff) 0%,transparent 70%);opacity:.55;filter:blur(7px);z-index:0;animation:aura 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes aura{50%{opacity:.85;transform:scale(1.08)}}
+.slot.act .card{animation:breathe 3.2s ease-in-out infinite;z-index:1}
+@keyframes breathe{50%{transform:translateY(-2px) scale(1.012)}}
+/* estados */
+.slot.st-poisoned .card{box-shadow:0 0 0 2px #b050d0,0 0 16px 3px rgba(176,80,208,.75);animation:stp 1.4s ease-in-out infinite}
+.slot.st-burned .card{box-shadow:0 0 0 2px #ff7a2a,0 0 16px 3px rgba(255,122,42,.8);animation:stb .5s ease-in-out infinite alternate}
+.slot.st-asleep .card{filter:saturate(.55) brightness(.85)}
+.slot.st-paralyzed .card{box-shadow:0 0 0 2px #ffe14a,0 0 14px 3px rgba(255,225,74,.8);animation:stz .25s steps(2) infinite}
+.slot.st-confused .card{animation:stc 1.6s ease-in-out infinite}
+.slot.st-asleep::after{content:'💤';position:absolute;right:-4px;top:-18px;font-size:18px;z-index:6;animation:zz 2s ease-in-out infinite}
+.slot.st-confused::after{content:'💫';position:absolute;left:50%;top:-16px;font-size:18px;z-index:6;animation:spin 1.6s linear infinite}
+@keyframes stp{50%{box-shadow:0 0 0 2px #b050d0,0 0 24px 7px rgba(176,80,208,.95)}}
+@keyframes stb{to{box-shadow:0 0 0 2px #ff9a4a,0 0 22px 6px rgba(255,160,60,.95);filter:brightness(1.12)}}
+@keyframes stz{50%{transform:translate(1px,-1px)}}
+@keyframes stc{25%{transform:rotate(-2.5deg)}75%{transform:rotate(2.5deg)}}
+@keyframes zz{50%{transform:translate(4px,-8px);opacity:.5}}
+@keyframes spin{to{transform:translateX(-50%) rotate(360deg)}}
+.hpbar.low{animation:lowhp 1s ease-in-out infinite}
+@keyframes lowhp{50%{box-shadow:0 0 8px 2px rgba(255,70,70,.9)}}
+.ens .ei{transition:transform .2s}
+/* mano en abanico */
+#hand{perspective:600px}
+#hand .card{transform:rotate(var(--r,0deg)) translateY(var(--y,0px));transform-origin:50% 120%;transition:transform .18s,box-shadow .2s}
+#hand .card:hover{transform:translateY(-12px) scale(1.06);z-index:3}
+#hand .card.sel{transform:translateY(-16px) scale(1.08)}
+#hand .card.pend{opacity:0;pointer-events:none}
+#hand .card.deal{animation:dealc .45s cubic-bezier(.3,1.3,.5,1)}
+@keyframes dealc{0%{transform:translateY(60px) scale(.4) rotate(-20deg);opacity:0}100%{opacity:1}}
+.ez.newen{animation:newen .9s ease-out}
+@keyframes newen{0%{transform:scale(.5);filter:brightness(3)}50%{transform:scale(1.25)}100%{transform:none;filter:none}}
+.ez.ready{animation:ezp 1.1s ease-in-out infinite}
+@keyframes ezp{50%{box-shadow:0 0 0 3px var(--gold),0 0 18px 4px rgba(255,211,74,.85)}}
+/* presentación VS */
+.ov.vs{z-index:70;background:radial-gradient(ellipse at center,rgba(10,30,40,.92),rgba(0,0,0,.96));display:flex;gap:6vw;align-items:center;justify-content:center;transition:opacity .38s,transform .38s}
+.ov.vs.out{opacity:0;transform:scale(1.15)}
+.vsl,.vsr{flex:1;max-width:240px;text-align:center;padding:16px 10px;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 55%,#000),#0a1a1e);border:2px solid var(--c);box-shadow:0 0 30px color-mix(in srgb,var(--c) 60%,transparent);position:relative}
+.vsl{animation:vsin-l .6s cubic-bezier(.2,1,.3,1)}.vsr{animation:vsin-r .6s cubic-bezier(.2,1,.3,1)}
+@keyframes vsin-l{from{transform:translateX(-120%) rotate(-6deg);opacity:0}}
+@keyframes vsin-r{from{transform:translateX(120%) rotate(6deg);opacity:0}}
+.vsx{font-size:44px;font-weight:900;color:#ffe27a;text-shadow:0 0 18px #ffb21a,3px 3px 0 #7a4a00;animation:vsx .7s .35s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes vsx{from{transform:scale(3) rotate(-20deg);opacity:0}}
+.vt{font-weight:900;font-size:17px;letter-spacing:1px}.vi{font-size:54px;margin:6px 0;filter:drop-shadow(0 0 10px var(--c))}.vs2{font-size:12px;color:#cfe6df;font-weight:800;line-height:1.4}
+.vk{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#e0a41a;color:#222;font-weight:900;font-size:11px;padding:2px 12px;border-radius:99px;letter-spacing:2px}
+@media (max-width:480px){.ov.vs{flex-direction:column;gap:10px}.vsl,.vsr{flex:none;max-width:300px;width:78%;padding:12px 8px}.vi{font-size:40px;margin:2px 0}}
+/* pantallas de aventura */
+.rgrid .rcol{animation:dealin .55s cubic-bezier(.3,1.3,.5,1) both;animation-delay:calc(var(--i,0)*.11s)}
+@keyframes dealin{from{transform:translateY(40px) scale(.6) rotate(-6deg);opacity:0}}
+.mapov .panel{animation:pop .35s}
+.map line.hot{stroke-dasharray:7 6;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-13}}
+.mn:not(.done):not(.av):hover{opacity:.8}
+.mn.av:active{transform:translateX(-50%) scale(.92)}
+.mn.boss.av{animation:pulse 1s infinite,bossb 2s ease-in-out infinite}
+@keyframes bossb{50%{transform:translateX(-50%) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.slot.act .card,.card.holo::after,.slot.act::before,.hpbar.low,.mn.av{animation:none}}
 </style>
 </head>
 <body>
 <div id="app">
  <div id="bar"><button class="ib" id="bMenu">☰ Menú</button><div class="t" id="turnTxt">Frente de Batalla · TCG</div><button class="ib" id="bLog">📜</button></div>
+ <div id="runhud"></div>
  <div id="board"></div>
  <div id="handwrap" style="display:none"><div id="acts"></div><div id="hand"></div></div>
 </div>
@@ -155,6 +227,7 @@ input.s{width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(255
 <script src="tcg-core.js"></script>
 <script src="tcg-ai.js"></script>
 <script src="tcg-run.js"></script>
+<script src="tcg-anim.js"></script>
 <script src="tcg-ui.js"></script>
 <script src="tcg-run-ui.js"></script>
 </body>

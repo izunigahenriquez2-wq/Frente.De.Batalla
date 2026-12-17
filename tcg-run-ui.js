@@ -1,7 +1,8 @@
 /* Frente de Batalla TCG — Fase 2: pantallas de la aventura roguelike (inicio, mapa, combate, recompensas, tienda, descanso, eventos, fin). */
 (function(){
 const T=window.TCG,RUN=window.TCGRUN,U=window.TCGUI,$=id=>document.getElementById(id);
-const {overlay,closeOv,cardEl,toast,ei,esc,nm,detail,sfx,SAVE,save}=U;
+const {overlay,closeOv,cardEl,toast,ei,esc,nm,detail,sfx,SAVE,save}=U;const A=window.TCGANIM;
+const LAST={lives:null,coins:null};
 SAVE.runs=SAVE.runs||0;SAVE.runWins=SAVE.runWins||0;SAVE.bestFloor=SAVE.bestFloor||0;SAVE.bestScore=SAVE.bestScore||0;SAVE.runDiff=SAVE.runDiff==null?1:SAVE.runDiff;SAVE.runDeck=SAVE.runDeck||'fuego';
 let R=null;
 const hearts=(l,m)=>'<span class="hearts">'+'♥'.repeat(l)+'<i>'+'♥'.repeat(Math.max(0,m-l))+'</i></span>';
@@ -11,8 +12,20 @@ const TIERN=['','◆','◆◆','◆◆◆','◆◆◆◆'];
 const tierOf=c=>RUN.tier(c);
 function persist(){RUN.save(R)}
 function resetBoard(){U.ui.G=null;U.ui.hook=null;$('board').innerHTML='';$('handwrap').style.display='none';$('turnTxt').textContent='Aventura · Frente de Batalla'}
-function statusBar(){return`<div class="rbar"><span title="Vidas">${hearts(R.lives,R.maxLives)}</span><span title="Monedas">🪙 <b>${R.coins}</b></span><button class="fb" id="rDeck">🃏 Mazo (${R.deck.length})</button></div>`}
-function bindStatus(back){const b=$('rDeck');if(b)b.onclick=()=>deckList(back)}
+function statusBar(){return`<div class="rbar"><span title="Vidas" id="rLives">${hearts(R.lives,R.maxLives)}</span><span title="Monedas">🪙 <b id="rCoins">${R.coins}</b></span><button class="fb" id="rDeck">🃏 Mazo (${R.deck.length})</button></div>`}
+/* anima cambios de vidas y monedas respecto a la última pantalla mostrada */
+function animStatus(){if(!R)return;const c=$('rCoins'),l=$('rLives');
+ if(LAST.coins!=null&&c&&R.coins!==LAST.coins){const from=LAST.coins;A.count(c,from,R.coins,700);c.classList.add('bump');if(R.coins>from)A.snd.gold()}
+ if(LAST.lives!=null&&l&&R.lives<LAST.lives){const h=l.querySelector('.hearts');if(h)h.classList.add('lose');A.snd.heartLoss()}
+ if(LAST.lives!=null&&l&&R.lives>LAST.lives){A.snd.heal();const h=l.querySelector('.hearts');if(h)h.classList.add('bump')}
+ LAST.coins=R.coins;LAST.lives=R.lives}
+function stagger(){document.querySelectorAll('.rgrid .rcol').forEach((e,i)=>e.style.setProperty('--i',i))}
+function bindStatus(back){const b=$('rDeck');if(b)b.onclick=()=>deckList(back);animStatus();stagger()}
+/* barra superior durante el combate */
+let HUDL={lives:null,coins:null};
+function hudHTML(){if(!R||R.stage!=='battle'||R.over)return'';const nd=RUN.node(R,R.cur);const e=nd&&nd.enemy;const bc=HUDL.coins!=null&&HUDL.coins!==R.coins?' bump':'',bl=HUDL.lives!=null&&HUDL.lives!==R.lives?' lose':'';HUDL={lives:R.lives,coins:R.coins};
+ return`<span class="rh">${hearts(R.lives,R.maxLives).replace('class="hearts"','class="hearts'+bl+'"')}</span><span class="rh${bc}">🪙 <b>${R.coins}</b></span><span class="rh">🃏 ${R.deck.length}</span><span class="rh">Piso <b>${nd?nd.f+1:'?'}</b>/${RUN.FLOORS}</span>${e?`<span class="rh">${e.kind==='boss'?'🏆':e.kind==='elite'?'👑':'⚔️'} ${esc(e.name)}</span>`:''}`}
+function livesHTML(){return R?hearts(R.lives,R.maxLives)+' &nbsp;🪙 '+R.coins:''}
 function cardTag(c,extra){return`<div class="rc"><div class="cc" data-c="${c.id}"></div><div class="rt">${TIERN[tierOf(c)]}</div>${extra||''}</div>`}
 function fillCards(back){document.querySelectorAll('.cc').forEach(e=>{const c=T.DB[e.dataset.c];if(!c)return;const el=cardEl(c);el.onclick=ev=>{ev.stopPropagation();detail(c,back)};e.appendChild(el)})}
 function groups(){const g=[];const seen={};R.deck.forEach((id,i)=>{if(seen[id]!=null){g[seen[id]].n++}else{seen[id]=g.length;g.push({id,i,n:1})}});
@@ -61,7 +74,7 @@ function mapScreen(){R.stage='map';persist();closeOv();resetBoard();
  const w=$('mapw');const tgt=document.querySelector('.mn.av');if(w&&tgt){w.scrollTop=Math.max(0,tgt.offsetTop-w.clientHeight/2)}else if(w)w.scrollTop=w.scrollHeight;
  document.querySelectorAll('.mn').forEach(b=>b.onclick=()=>{const n=RUN.node(R,b.dataset.id);
   if(!avIds.has(n.id)){toast(n.done?'Ya completado':'Aún no puedes ir allí',1100);return}
-  nodeConfirm(n)});
+  A.snd.map();nodeConfirm(n)});
  $('rx').onclick=()=>{persist();U.menu()}}
 function nodeConfirm(n){const d=RUN.NODE[n.t];
  if(n.enemy){const e=n.enemy;overlay(`<h2>${d.ic} ${esc(d.n)}</h2><p class="sub"><b>${esc(e.name)}</b><br>Mazo ${ei(e.type)} ${esc(e.deck)}<br>Nivel: ${SK(e.skill)}${e.hpd?` · ${e.hpd>0?'+':''}${e.hpd} PS a sus Pokémon`:''}</p><div class="col"><button class="btn" id="go">Ir</button><button class="btn ghost" id="bk">Volver al mapa</button></div>`);
@@ -76,7 +89,7 @@ function enemyIntro(){closeOv();resetBoard();const nd=RUN.node(R,R.cur);const e=
   <div class="col"><button class="btn" id="go">⚔ ¡Combatir!</button><button class="btn ghost" id="dk">Ver mi mazo</button></div>`);
  $('go').onclick=()=>fight();$('dk').onclick=()=>deckList(enemyIntro)}
 function fight(){const spec=RUN.battleSpec(R);persist();
- U.startBattle({mine:RUN.myDeck(R),opp:RUN.enemyDeck(spec),opName:spec.name+' · '+spec.deck,skill:spec.skill,deckId:R.preset,
+ HUDL={lives:R.lives,coins:R.coins};U.startBattle({mine:RUN.myDeck(R),opp:RUN.enemyDeck(spec),opName:spec.name+' · '+spec.deck,skill:spec.skill,deckId:R.preset,vs:{kind:spec.kind,type:spec.type,name:spec.name,deck:spec.deck,level:SK(spec.skill),hpd:spec.hpd},
   hook:(G,abandon)=>battleEnd(G,spec,abandon)})}
 function battleEnd(G,spec,abandon){const w=G.winner;const res=RUN.battleDone(R,w,spec);persist();
  const head=w===0?'¡VICTORIA!':w===1?'DERROTA':'EMPATE';
@@ -84,7 +97,7 @@ function battleEnd(G,spec,abandon){const w=G.winner;const res=RUN.battleDone(R,w
  if(res.over==='win')return finishRun(false);
  if(res.over==='lose')return finishRun(false);
  if(res.reward)return rewardScreen(head,info);
- overlay(`<div class="logo">${head}</div><p class="sub">${info}<br>${res.draw?(res.retry?'Empate contra el líder: repites el combate sin perder vidas.':'Empate: sin carta de recompensa. +'+res.coins+' 🪙'):res.retry?`Pierdes 1 vida. <b>El líder te espera: repites el combate.</b>`:'Pierdes 1 vida y sigues adelante sin recompensa.'}<br>${hearts(R.lives,R.maxLives)}</p><div class="col"><button class="btn" id="ct">Continuar</button></div>`);
+ if(w===1)A.snd.heartLoss();overlay(`<div class="logo">${head}</div><p class="sub">${info}<br>${res.draw?(res.retry?'Empate contra el líder: repites el combate sin perder vidas.':'Empate: sin carta de recompensa. +'+res.coins+' 🪙'):res.retry?`Pierdes 1 vida. <b>El líder te espera: repites el combate.</b>`:'Pierdes 1 vida y sigues adelante sin recompensa.'}<br>${hearts(R.lives,R.maxLives)}</p><div class="col"><button class="btn" id="ct">Continuar</button></div>`);
  $('ct').onclick=()=>{closeOv();res.retry?enemyIntro():mapScreen()}}
 
 /* ---------- recompensa ---------- */
@@ -94,7 +107,9 @@ function rewardScreen(head,info){resetBoard();closeOv();const r=R.reward;if(!r){
   <div class="rgrid">${r.cards.map((id,i)=>`<div class="rcol">${cardTag(T.DB[id])}<button class="btn" data-i="${i}">Elegir</button></div>`).join('')}</div>
   <div class="col" style="margin-top:8px"><button class="btn ghost" id="sk">Saltar (+10 🪙)</button></div>`);
  fillCards(back);bindStatus(back);
- document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{RUN.takeCard(R,+b.dataset.i);sfx.card();persist();toast('Carta añadida al mazo',1200);mapScreen()});
+ document.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.i;document.querySelectorAll('[data-i]').forEach(x=>x.style.pointerEvents='none');const src=b.parentElement.querySelector('.card');const fromR=A.rc(src),toR=A.rc($('rDeck'));
+  if(src)src.style.visibility='hidden';A.snd.buy();if(fromR&&toR)await A.fly({from:fromR,to:toR,w:fromR.width*.6,h:fromR.height*.6,html:'<div style="width:100%;height:100%;border-radius:6px;background:linear-gradient(135deg,#ffd34a,#c98a00);box-shadow:0 0 18px #ffd34a"></div>',dur:600,arc:90,trail:'#ffd34a',endScale:.3,rot:20});
+  RUN.takeCard(R,i);persist();toast('Carta añadida al mazo',1200);mapScreen()});
  $('sk').onclick=()=>{RUN.takeCard(R,-1);persist();mapScreen()}}
 
 /* ---------- tienda ---------- */
@@ -105,7 +120,9 @@ function shopScreen(){resetBoard();closeOv();const s=R.shop;
   <div class="col" style="margin-top:8px"><button class="btn alt ${s.healUsed||R.lives>=R.maxLives||R.coins<RUN.healPrice()?'dis':''}" id="sh">♥ Curar 1 vida · 🪙 ${RUN.healPrice()}</button>
   <button class="btn alt ${s.removeUsed||R.coins<RUN.removePrice(R)||R.deck.length<=RUN.MINDECK?'dis':''}" id="sr">🗑 Quitar una carta · 🪙 ${RUN.removePrice(R)}</button><button class="btn" id="sl">Salir de la tienda</button></div>`);
  fillCards(redo);bindStatus(redo);
- document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const r=RUN.buy(R,+b.dataset.b);if(!r.ok)return toast(r.why,1200);sfx.coin();persist();redo()});
+ document.querySelectorAll('[data-b]').forEach(b=>b.onclick=async()=>{const src=b.parentElement.querySelector('.card');const fromR=A.rc(src),toR=A.rc($('rDeck'));const r=RUN.buy(R,+b.dataset.b);if(!r.ok)return toast(r.why,1200);A.snd.buy();persist();
+  if(fromR&&toR){document.querySelectorAll('[data-b]').forEach(x=>x.style.pointerEvents='none');await A.fly({from:fromR,to:toR,w:fromR.width*.6,h:fromR.height*.6,html:'<div style="width:100%;height:100%;border-radius:6px;background:linear-gradient(135deg,#ffd34a,#c98a00);box-shadow:0 0 18px #ffd34a"></div>',dur:560,arc:80,trail:'#ffd34a',endScale:.3,rot:15})}
+  redo()});
  $('sh').onclick=()=>{const r=RUN.buyHeal(R);if(!r.ok)return toast(r.why,1200);sfx.heal();persist();redo()};
  $('sr').onclick=()=>{if(s.removeUsed)return toast('Ya lo usaste',1100);if(R.coins<RUN.removePrice(R))return toast('Monedas insuficientes',1200);if(R.deck.length<=RUN.MINDECK)return toast('Mínimo '+RUN.MINDECK+' cartas',1300);
   pickFromDeck('Quitar una carta del mazo',()=>true,redo,idx=>{const r=RUN.buyRemove(R,idx);if(!r.ok)toast(r.why,1200);else sfx.card();persist();redo()})};
@@ -160,8 +177,8 @@ function finishRun(silent,abandon){closeOv();resetBoard();const won=R.over==='wi
  if(abandon){R=null;return U.menu()}
  overlay(`<div class="logo">${won?'¡CAMPEÓN!':'FIN DE LA AVENTURA'}</div><p class="sub">${won?`Derrotaste al ${esc(RUN.node(R,R.map[RUN.FLOORS-1][0].id).enemy.name)}.`:'Te quedaste sin vidas.'}<br>Piso alcanzado: ${R.stats.floor+1}/${RUN.FLOORS} · victorias ${R.stats.wins} · élites ${R.stats.elites}<br>Cartas añadidas ${R.stats.cards} · mazo final ${R.deck.length} · 🪙 ${R.stats.gold} ganadas<br><b>Puntuación ${sc}</b> (récord ${SAVE.bestScore})</p>
   <div class="col"><button class="btn" id="n1">🗺 Nueva aventura</button><button class="btn alt" id="n2">Ver mi mazo final</button><button class="btn ghost" id="n3">Menú</button></div>`);
- won?sfx.win():sfx.ko();
+ if(won){A.snd.win();A.confetti()}else A.snd.lose();
  $('n1').onclick=()=>{R=null;newScreen()};$('n2').onclick=()=>deckList(()=>finishRun(true));$('n3').onclick=()=>{R=null;U.menu()}}
 
-window.TCGRUNUI={home,resume,get run(){return R},set run(v){R=v}};
+window.TCGRUNUI={hudHTML,livesHTML,home,resume,get run(){return R},set run(v){R=v}};
 })();

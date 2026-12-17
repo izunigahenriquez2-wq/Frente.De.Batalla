@@ -7,12 +7,12 @@ const KEY='fbTcgRun1';
 const MAXCOPY=3,MINDECK=12,FLOORS=10;      /* pisos 0..9, el 9 es el jefe */
 RUN.MAXCOPY=MAXCOPY;RUN.MINDECK=MINDECK;RUN.FLOORS=FLOORS;
 RUN.DIFF=[
- {n:'Fácil',lives:4,skill:-.15,hp:-10,coin:1.25},
- {n:'Normal',lives:3,skill:0,hp:0,coin:1},
- {n:'Difícil',lives:3,skill:.08,hp:10,coin:.85}];
+ {n:'Fácil',lives:4,skill:-.2,hp:-15,coin:1.25},
+ {n:'Normal',lives:3,skill:-.1,hp:-10,coin:1},
+ {n:'Difícil',lives:3,skill:0,hp:0,coin:.85}];
 RUN.NODE={battle:{ic:'⚔️',n:'Combate'},elite:{ic:'👑',n:'Élite'},shop:{ic:'🛒',n:'Tienda'},rest:{ic:'🏕️',n:'Descanso'},event:{ic:'❓',n:'Misterio'},boss:{ic:'🏆',n:'Líder'}};
 /* líder de gimnasio (Entrenador real del juego) que lidera cada mazo */
-RUN.LEADER={fuego:'Blaine',agua:'Misty',planta:'Erika',rayo:'Lt. Surge',psiquico:'Sabrina',lucha:'Brock',oscuro:'Koga',metal:'Giovanni',mew:'Sabrina'};
+RUN.LEADER={fuego:'Blaine',agua:'Misty',planta:'Erika',rayo:'Lt. Surge',psiquico:'Sabrina',lucha:'Brock',oscuro:'Koga',metal:'Giovanni',normal:'Blue'};
 const CLASES=['Entrenador','Aficionado','Excursionista','Pescador','Joven','Cazabichos','Karateka','Campista'];
 
 /* ---------- aleatoriedad con estado guardable ---------- */

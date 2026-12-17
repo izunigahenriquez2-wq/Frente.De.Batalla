@@ -124,19 +124,19 @@ T.lineOf=lineOf;
 const TRAIN=n=>pick(n);
 /* mazos iniciales de ejemplo: [nombre visible, cartas final de líneas, entrenadores] */
 const PRESETS=[
- {id:'fuego',name:'Llamarada de Charizard',type:'R',lines:[['Charizard ex',2],['Growlithe',2],['Moltres ex',1]],trainers:[['Blaine',1]]},
- {id:'agua',name:'Marea de Blastoise',type:'W',lines:[['Blastoise ex',2],['Staryu',2],['Articuno ex',1]],trainers:[['Misty',2]]},
- {id:'planta',name:'Jardín de Venusaur',type:'G',lines:[['Venusaur ex',2],['Butterfree',2],['Exeggutor',1]],trainers:[['Erika',2]]},
- {id:'rayo',name:'Tormenta de Pikachu',type:'L',lines:[['Pikachu ex',2],['Zapdos ex',1],['Electabuzz',2]],trainers:[['Lt. Surge',1]]},
- {id:'psiquico',name:'Mente de Mewtwo',type:'P',lines:[['Mewtwo ex',2],['Gardevoir',2],['Alakazam',1]],trainers:[['Sabrina',1],['Giovanni',1]]},
- {id:'lucha',name:'Fuerza de Machamp',type:'F',lines:[['Machamp',2],['Golem',2],['Mankey',1]],trainers:[['Brock',2]]},
- {id:'oscuro',name:'Sombras de Gengar',type:'P',lines:[['Gengar ex',2],['Weezing',2],['Hypno',1]],trainers:[['Koga',1],['Sabrina',1]]},
- {id:'metal',name:'Coraza Metálica',type:'M',lines:[['Melmetal',2],['Bisharp',2],['Dusk Mane Necrozma',1],['Skarmory',1]],trainers:[['Giovanni',2]]},
- {id:'mew',name:'Misterio de Mew',type:'P',lines:[['Mew ex',2],['Mewtwo ex',2],['Alakazam',2]],trainers:[['Sabrina',1],['Giovanni',1]]}
+ {id:'fuego',list:[["Growlithe", 2], ["Arcanine ex", 2], ["Vulpix", 2], ["Ninetales", 2], ["Magmar", 1], ["Blaine", 2], ["Professor's Research", 2], ["Poké Ball", 2], ["Potion", 2], ["Giovanni", 2], ["Blacephalon", 1]],name:'Llamarada de Charizard',type:'R',lines:[['Charizard ex',2],['Growlithe',2],['Moltres ex',1]],trainers:[['Blaine',1]]},
+ {id:'agua',list:[["Squirtle", 2], ["Wartortle", 2], ["Blastoise ex", 1], ["Staryu", 1], ["Articuno ex", 1], ["Golduck", 1], ["Psyduck", 1], ["Misty", 2], ["Professor's Research", 1], ["Poké Ball", 1], ["Potion", 2], ["Giovanni", 1], ["Marill", 1], ["Cramorant", 1], ["Ducklett", 1], ["Manaphy", 1]],name:'Marea de Blastoise',type:'W',lines:[['Blastoise ex',2],['Staryu',2],['Articuno ex',1]],trainers:[['Misty',2]]},
+ {id:'planta',list:[["Bulbasaur", 2], ["Ivysaur", 2], ["Venusaur ex", 1], ["Exeggcute", 2], ["Exeggutor", 1], ["Scyther", 2], ["Erika", 2], ["Professor's Research", 2], ["Poké Ball", 2], ["Potion", 2], ["Giovanni", 1], ["Caterpie", 1]],name:'Jardín de Venusaur',type:'G',lines:[['Venusaur ex',2],['Butterfree',2],['Exeggutor',1]],trainers:[['Erika',2]]},
+ {id:'rayo',list:[["Pikachu ex", 2], ["Zapdos ex", 1], ["Electabuzz", 1], ["Zapdos", 1], ["Pincurchin", 1], ["Lt. Surge", 1], ["Professor's Research", 2], ["Poké Ball", 2], ["Potion", 3], ["Giovanni", 2], ["Pachirisu", 1], ["Tynamo", 1], ["Dedenne", 1], ["Magnemite", 1]],name:'Tormenta de Pikachu',type:'L',lines:[['Pikachu ex',2],['Zapdos ex',1],['Electabuzz',2]],trainers:[['Lt. Surge',1]]},
+ {id:'psiquico',list:[["Ralts", 2], ["Kirlia", 2], ["Gardevoir", 2], ["Abra", 1], ["Kadabra", 1], ["Alakazam", 1], ["Mewtwo", 1], ["Sabrina", 1], ["Professor's Research", 2], ["Poké Ball", 2], ["Potion", 2], ["Giovanni", 1], ["Jynx", 2]],name:'Mente de Mewtwo',type:'P',lines:[['Mewtwo ex',2],['Gardevoir',2],['Alakazam',1]],trainers:[['Sabrina',1],['Giovanni',1]]},
+ {id:'lucha',list:[["Machop", 2], ["Machoke", 2], ["Machamp", 1], ["Geodude", 2], ["Graveler", 2], ["Golem", 1], ["Brock", 2], ["Professor's Research", 2], ["Poké Ball", 2], ["Potion", 2], ["Mankey", 1], ["Primeape", 1]],name:'Fuerza de Machamp',type:'F',lines:[['Machamp',2],['Golem',2],['Mankey',1]],trainers:[['Brock',2]]},
+ {id:'oscuro',list:[["Gastly", 2], ["Haunter", 2], ["Gengar ex", 1], ["Gengar", 1], ["Drowzee", 2], ["Hypno", 2], ["Mr. Mime", 2], ["Professor's Research", 1], ["Poké Ball", 2], ["Potion", 5]],name:'Sombras de Gengar',type:'P',lines:[['Gengar ex',2],['Weezing',2],['Hypno',1]],trainers:[['Koga',1],['Sabrina',1]]},
+ {id:'metal',list:[["Pawniard", 2], ["Bisharp", 2], ["Stakataka", 2], ["Mawile", 1], ["Meltan", 1], ["Melmetal", 2], ["Giovanni", 2], ["Professor's Research", 2], ["Poké Ball", 3], ["Potion", 2], ["Sabrina", 1]],name:'Coraza Metálica',type:'M',lines:[['Melmetal',2],['Bisharp',2],['Dusk Mane Necrozma',1],['Skarmory',1]],trainers:[['Giovanni',2]]},
+ {id:'normal',list:[["Jigglypuff", 1], ["Wigglytuff ex", 1], ["Tauros", 1], ["Kangaskhan", 2], ["Chansey", 1], ["Blue", 1], ["Stufful", 1], ["Potion", 2], ["Rayquaza", 1], ["Snorlax", 2], ["Wigglytuff", 1], ["Giovanni", 1], ["Doduo", 1], ["Farfetch'd", 1], ["Dodrio", 1], ["Rayquaza ex", 2]],name:'Fuerza Bruta',type:'C',lines:[['Wigglytuff ex',2],['Tauros',2],['Kangaskhan',2]],trainers:[['Blue',2]]}
 ];
 T.PRESETS=PRESETS;
 /* arma un mazo de 20 cartas */
-T.buildPreset=function(p){buildIndex();const deck=[];const add=(c,n)=>{if(!c)return;for(let i=0;i<n;i++)if(deck.filter(x=>x.name.en===c.name.en).length<2&&deck.length<20)deck.push(c)};
+T.buildPreset=function(p){buildIndex();if(p.list){const out=[];for(const [n,k] of p.list){const c=pick(n);if(!c)throw new Error('carta no encontrada: '+n);for(let i=0;i<k;i++)out.push(c)}return out}const deck=[];const add=(c,n)=>{if(!c)return;for(let i=0;i<n;i++)if(deck.filter(x=>x.name.en===c.name.en).length<2&&deck.length<20)deck.push(c)};
  for(const [n,k] of p.lines){let c=pick(n);if(!c)continue;const ch=lineOf(c);for(const x of ch)add(x,k===1&&x===c?1:2>=ch.length?2:(x.stg===0?2:x===c?k:2))}
  for(const [n,k] of p.trainers||[])add(TRAIN(n),k);
  for(const n of ['Professor\'s Research','Poké Ball','Potion','Sabrina','Giovanni'])if(deck.length<20)add(TRAIN(n),2);
