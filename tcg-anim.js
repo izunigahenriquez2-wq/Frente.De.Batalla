@@ -1,7 +1,7 @@
 /* Frente de Batalla TCG — motor de efectos visuales y sonido (partículas, vuelos de carta, impactos, banners).
    Todo se dibuja en una capa fija (#fx) con la Web Animations API; no toca el estado del juego. */
 (function(){
-const A={muted:false,speed:/[?&]fast=1/.test(location.search)?6:1,colors:{},icons:{}};
+const A={muted:false,speed:(/[?&]fast=(\d+)/.exec(location.search)||[0,1])[1]*1||1,colors:{},icons:{}};
 A.reduced=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const D=ms=>Math.max(1,ms/A.speed*(A.reduced?.5:1));
 A.dur=D;
