@@ -45,12 +45,29 @@ RUN.PERKS={
  afortunado:{n:'Afortunado',ic:'🍀',mod:{luck:.15},d:'Sus monedas salen cara más a menudo.'},
  vengador:{n:'Vengador',ic:'🎗️',mod:{koHeal:20},d:'Al dejarte un KO, su Activo se cura 20.'},
  coloso:{n:'Coloso',ic:'🪨',hp:20,d:'Sus Pokémon tienen +20 PS.'}};
+/* ---------- Fase 4: metaprogresión (estrellas, mejoras permanentes) y ascensiones ---------- */
+RUN.MAXASC=5;
+RUN.ASC=[
+ 'Sin ascensión.',
+ 'Ascensión 1: los rivales tienen +10 PS.',
+ 'Ascensión 2: ganas un 20% menos de monedas.',
+ 'Ascensión 3: élites y jefes tienen un rasgo extra.',
+ 'Ascensión 4: empiezas con 1 vida menos.',
+ 'Ascensión 5: rivales más hábiles y el cambio de acto solo cura 2 vidas.'];
+RUN.UPS={
+ purse:{n:'Monedero',ic:'👛',max:3,cost:[8,16,28],d:l=>'Empiezas cada aventura con +'+10*l+' monedas.'},
+ life:{n:'Corazón extra',ic:'💗',max:2,cost:[30,60],d:l=>'Empiezas con +'+l+' vida'+(l>1?'s':'')+'.'},
+ relic:{n:'Equipo inicial',ic:'🎁',max:2,cost:[25,50],d:l=>l===1?'Empiezas con una reliquia común al azar.':'Empiezas con una reliquia común o rara al azar.'},
+ shop:{n:'Carnet de cliente',ic:'🏷️',max:2,cost:[15,30],d:l=>'Las tiendas cuestan un '+10*l+'% menos.'}};
+RUN.ALBUM_MS=[[.1,5],[.25,10],[.5,20],[.75,30],[1,60]];
+/* estrellas ganadas al terminar una aventura */
+RUN.starsFor=function(R){const sc=RUN.score(R);return Math.max(1,Math.round(sc/15)+(R.over==='win'?10+5*(R.asc||0):0))};
 const has=(R,k)=>(R.relics||[]).some(id=>RUN.RELICS[id]&&RUN.RELICS[id].run===k);
 RUN.has=has;
 function sumMods(list){const m={};for(const x of list)for(const k in x)m[k]=(m[k]||0)+x[k];return m}
 RUN.mods=R=>sumMods((R.relics||[]).map(id=>RUN.RELICS[id]).filter(r=>r&&r.mod).map(r=>r.mod));
 RUN.perkMods=spec=>sumMods((spec.perks||[]).map(k=>RUN.PERKS[k]).filter(p=>p&&p.mod).map(p=>p.mod));
-RUN.sp=(R,p)=>has(R,'disc')?Math.max(1,Math.round(p*.75)):p;
+RUN.sp=(R,p)=>Math.max(1,Math.round(p*(has(R,'disc')?.75:1)*(1-.1*(R.shopDisc||0))));
 
 /* ---------- aleatoriedad con estado guardable ---------- */
 function rnd(R){R.rs=(R.rs+0x6D2B79F5)|0;let t=Math.imul(R.rs^R.rs>>>15,1|R.rs);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
@@ -130,12 +147,13 @@ function enemySpec(R,nd){
  const act=R.act||1,f=nd.f,ef=f+FLOORS*(act-1),kind=nd.t==='boss'?'boss':nd.t==='elite'?'elite':'battle';const D=RUN.DIFF[R.diff];
  const mine=R.preset;const presets=T.PRESETS.filter(p=>p.id!==mine);
  const p=pickOne(R,presets);
- let skill=.5+Math.min(ef,14)*.04+D.skill+(kind==='elite'?.1:0);if(kind==='boss')skill=1;skill=Math.max(.3,Math.min(1,skill));
- let hpd=ef<2?-10:ef<5?0:ef<10?10:12;if(kind==='elite')hpd+=10;if(kind==='boss')hpd=25;hpd+=D.hp;hpd=Math.max(-20,hpd);
+ let skill=.5+Math.min(ef,14)*.04+D.skill+(kind==='elite'?.1:0);if(kind==='boss')skill=1;if((R.asc||0)>=5)skill+=.1;skill=Math.max(.3,Math.min(1,skill));
+ let hpd=ef<2?-10:ef<5?0:ef<10?10:12;if(kind==='elite')hpd+=10;if(kind==='boss')hpd=25;hpd+=D.hp+((R.asc||0)>=1?10:0);hpd=Math.max(-20,hpd);
  /* rasgos: élites y jefes 1 por acto, combates normales avanzados 30% */
  const np=kind==='boss'?(act>1?1:0):kind==='elite'?1:(ef>=12&&rnd(R)<.25?1:0);
  const mild=['curandero','veloz','estratega','afortunado','vengador'];
- const perks=shuffled(R,act>1?Object.keys(RUN.PERKS):mild).slice(0,np);
+ const extra=(R.asc||0)>=3&&(kind==='boss'||kind==='elite')?1:0;
+ const perks=shuffled(R,act>1||extra&&kind==='boss'?Object.keys(RUN.PERKS):mild).slice(0,np+extra);
  const name=kind==='boss'?(act>1?'Campeón ':'Líder ')+(RUN.LEADER[p.id]||'del gimnasio'):(kind==='elite'?'Entrenador Élite':pickOne(R,CLASES));
  return{kind,preset:p.id,deck:p.name,name,skill:+skill.toFixed(2),hpd,type:p.type,floor:f,act,perks}}
 /* mazo enemigo ya armado (clones de Pokémon con PS ajustados) */
@@ -145,11 +163,14 @@ RUN.enemyDeck=function(spec){const p=T.PRESETS.find(x=>x.id===spec.preset);const
 RUN.myDeck=function(R){return R.deck.map(id=>T.DB[id])};
 
 /* ---------- inicio y estado ---------- */
-RUN.newRun=function(presetId,diff,seed){const p=T.PRESETS.find(x=>x.id===presetId)||T.PRESETS[0];
+RUN.newRun=function(presetId,diff,seed,opt){opt=opt||{};const up=opt.up||{},asc=Math.max(0,Math.min(RUN.MAXASC,opt.asc|0));const p=T.PRESETS.find(x=>x.id===presetId)||T.PRESETS[0];
  const D=RUN.DIFF[diff==null?1:diff];
- const R={v:1,seed:seed==null?(Math.random()*4e9|0):seed,preset:p.id,diff:diff==null?1:diff,lives:D.lives,maxLives:D.lives,coins:40,relics:[],act:1,deck:T.buildPreset(p).map(c=>c.id),
+ const lv=Math.max(1,D.lives+(up.life|0)-(asc>=4?1:0));
+ const R={v:1,seed:seed==null?(Math.random()*4e9|0):seed,preset:p.id,diff:diff==null?1:diff,lives:lv,maxLives:lv,coins:40+10*(up.purse|0),asc,shopDisc:up.shop|0,relics:[],act:1,deck:T.buildPreset(p).map(c=>c.id),
   map:null,pos:null,cur:null,stage:'map',inBattle:false,shop:null,evt:null,reward:null,over:null,removed:0,stats:{wins:0,losses:0,draws:0,elites:0,floor:0,gold:0,cards:0},log:[]};
  R.rs=R.seed|0;R.map=genMap(R);
+ if(up.relic){const pool2=Object.keys(RUN.RELICS).filter(k=>RUN.RELICS[k].r<=(up.relic>1?2:1));if(pool2.length)RUN.giveRelic(R,pickOne(R,pool2))}
+
  for(const fl of R.map)for(const nd of fl)if(nd.t==='battle'||nd.t==='elite'||nd.t==='boss')nd.enemy=enemySpec(R,nd);
  return R};
 
@@ -169,7 +190,7 @@ RUN.canLeaveNow=R=>!R.inBattle;
 /* ---------- combate ---------- */
 RUN.battleSpec=function(R){const nd=RUN.node(R,R.cur);if(!nd||!nd.enemy)return null;R.inBattle=true;return Object.assign({node:nd.id},nd.enemy,{bonus:!!R.bonusFight,mods:[RUN.mods(R),RUN.perkMods(nd.enemy)]})};
 function coinsFor(R,spec,mult){const D=RUN.DIFF[R.diff];const f=spec.floor;
- let g=spec.kind==='elite'?30+f*3+ri(R,10):spec.kind==='boss'?0:14+f*2+ri(R,7);return Math.round(g*D.coin*(mult||1))+(has(R,'coin')?8:0)}
+ let g=spec.kind==='elite'?30+f*3+ri(R,10):spec.kind==='boss'?0:14+f*2+ri(R,7);return Math.round(g*D.coin*((R.asc||0)>=2?.8:1)*(mult||1))+(has(R,'coin')?8:0)}
 /* resultado: w = 0 gana el jugador, 1 pierde, -1 empate. Devuelve {reward?, over?} */
 RUN.battleDone=function(R,w,spec){R.inBattle=false;const nd=RUN.node(R,R.cur);spec=spec||nd.enemy;
  if(R.bonusFight){R.bonusFight=false}
@@ -192,7 +213,7 @@ RUN.takeRelic=function(R,id){const r=R.reward;if(!r||r.relicTaken||!r.relics||(i
 /* fin del acto I: elige una reliquia y pasa al acto II con un mapa nuevo */
 RUN.nextAct=function(R,relicId){const a=R.actInfo;if(R.stage!=='act'||!a||a.taken)return false;
  if(relicId!=null){if(!a.relics.includes(relicId))return false;RUN.giveRelic(R,relicId)}
- a.taken=true;R.act=(R.act||1)+1;R.lives=R.maxLives;
+ a.taken=true;R.act=(R.act||1)+1;R.lives=(R.asc||0)>=5?Math.min(R.maxLives,R.lives+2):R.maxLives;
  R.map=genMap(R);for(const fl of R.map)for(const nd of fl)if(nd.t==='battle'||nd.t==='elite'||nd.t==='boss')nd.enemy=enemySpec(R,nd);
  R.pos=null;R.cur=null;R.stage='map';R.shop=null;R.evt=null;R.reward=null;R.actInfo=null;return true};
 RUN.takeCard=function(R,idx){const r=R.reward;if(!r||r.taken)return false;if(r.relics&&r.relics.length&&!r.relicTaken)return false;
@@ -273,7 +294,7 @@ RUN.eventLeave=function(R){if(R.stage==='event'&&R.evt&&R.evt.res){leave(R);retu
 /* ---------- guardado ---------- */
 RUN.save=function(R){try{if(R&&!R.over)localStorage.setItem(KEY,JSON.stringify(R));else localStorage.removeItem(KEY)}catch(e){}};
 RUN.load=function(){try{const s=localStorage.getItem(KEY);if(!s)return null;const R=JSON.parse(s);if(!R||R.v!==1||!Array.isArray(R.deck)||!R.map)return null;
- R.deck=R.deck.filter(id=>T.DB[id]);R.relics=(R.relics||[]).filter(id=>RUN.RELICS[id]);R.act=R.act||1;
+ R.deck=R.deck.filter(id=>T.DB[id]);R.relics=(R.relics||[]).filter(id=>RUN.RELICS[id]);R.act=R.act||1;R.asc=R.asc||0;R.shopDisc=R.shopDisc||0;
  /* si se cerró en pleno combate, cuenta como derrota */
  if(R.inBattle){R.inBattle=false;R.bonusFight=false;R.stats.losses++;R.lives--;
   if(R.lives<=0){R.lives=0;R.over='lose';R.stage='end'}else{const nd=RUN.node(R,R.cur);if(nd&&nd.t!=='boss'){nd.done=true;R.pos=nd.id;R.cur=null;R.stage='map';R.shop=null;R.evt=null}else R.stage='battle'}}

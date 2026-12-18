@@ -4,13 +4,18 @@ const T=window.TCG,RUN=window.TCGRUN,U=window.TCGUI,$=id=>document.getElementByI
 const {overlay,closeOv,cardEl,toast,ei,esc,nm,detail,sfx,SAVE,save}=U;const A=window.TCGANIM;
 const LAST={lives:null,coins:null};
 SAVE.runs=SAVE.runs||0;SAVE.runWins=SAVE.runWins||0;SAVE.bestFloor=SAVE.bestFloor||0;SAVE.bestScore=SAVE.bestScore||0;SAVE.runDiff=SAVE.runDiff==null?1:SAVE.runDiff;SAVE.runDeck=SAVE.runDeck||'fuego';
+SAVE.stars=SAVE.stars||0;SAVE.up=SAVE.up||{};SAVE.ascMax=SAVE.ascMax||0;SAVE.runAsc=SAVE.runAsc||0;SAVE.album=SAVE.album||{o:{},s:{}};SAVE.album.o=SAVE.album.o||{};SAVE.album.s=SAVE.album.s||{};SAVE.albumClaim=SAVE.albumClaim||[];
 let R=null;
+/* ---------- álbum: cartas vistas y obtenidas ---------- */
+const canonId=c=>T.canon[c.canon][0].id;
+function mark(kind,ids){let ch=false;for(const id of ids){const c=T.DB[id];if(!c)continue;const k=canonId(c);if(kind==='o'&&!SAVE.album.o[k]){SAVE.album.o[k]=1;SAVE.album.s[k]=1;ch=true}else if(kind==='s'&&!SAVE.album.s[k]){SAVE.album.s[k]=1;ch=true}}if(ch)save()}
+function scanAlbum(){if(!R)return;mark('o',R.deck);if(R.reward&&R.reward.cards)mark('s',R.reward.cards);if(R.shop&&R.shop.items)mark('s',R.shop.items.map(i=>i.id))}
 const hearts=(l,m)=>'<span class="hearts">'+'♥'.repeat(l)+'<i>'+'♥'.repeat(Math.max(0,m-l))+'</i></span>';
 const pName=id=>(T.PRESETS.find(p=>p.id===id)||{}).name||id;
 const SK=s=>s<.55?'Novato':s<.75?'Hábil':s<.92?'Veterano':'Experto';
 const TIERN=['','◆','◆◆','◆◆◆','◆◆◆◆'];
 const tierOf=c=>RUN.tier(c);
-function persist(){RUN.save(R)}
+function persist(){RUN.save(R);scanAlbum()}
 const RL=id=>RUN.RELICS[id];
 function relicInfo(id){const r=RL(id);if(r)toast(r.ic+' '+r.n+': '+r.d,3600)}
 function perkInfo(k){const p=RUN.PERKS[k];if(p)toast(p.ic+' '+p.n+': '+p.d,3600)}
@@ -50,16 +55,19 @@ function home(){
   $('rn').onclick=()=>{overlay(`<h2>¿Abandonar la aventura?</h2><p class="sub">Perderás todo el progreso de esta aventura.</p><div class="col"><button class="btn red" id="y">Sí, abandonar</button><button class="btn ghost" id="n">Cancelar</button></div>`);$('y').onclick=()=>{R.over='lose';finishRun(true,true)};$('n').onclick=home};
   return}
  newScreen()}
-function newScreen(){let sel=SAVE.runDeck;let df=SAVE.runDiff;
+function newScreen(){let sel=SAVE.runDeck;let df=SAVE.runDiff;let asc=Math.min(SAVE.runAsc||0,SAVE.ascMax||0);
  const draw=()=>{const ds=T.PRESETS;overlay(`<h2>Nueva aventura</h2><p class="sub">Elige tu mazo inicial. Recorre 2 actos de ${RUN.FLOORS} pisos, mejora tu mazo con cartas reales y reliquias, y derrota al líder y al campeón.</p>
   <div class="decks">${ds.map(p=>{const d=T.buildPreset(p);const star=d.find(c=>c.cat==='Pokemon'&&c.ex)||d.find(c=>c.cat==='Pokemon'&&c.stg===2)||d[0];return`<div class="dk ${p.id===sel?'on':''}" data-id="${p.id}">${ei(p.type)}<div>${esc(p.name)}</div><div class="cardsm" data-c="${star.id}"></div></div>`}).join('')}</div>
   <div class="seg">${RUN.DIFF.map((d,i)=>`<button class="btn alt ${df===i?'':'ghost'}" data-d="${i}">${d.n}<br><small>${d.lives} vidas</small></button>`).join('')}</div>
-  <p class="sub" style="margin:2px 0 8px">Aventuras ganadas ${SAVE.runWins}/${SAVE.runs} · mejor piso ${SAVE.bestFloor+(SAVE.bestFloor?1:0)||0}</p>
-  <div class="col"><button class="btn" id="go">🗺 ¡Comenzar!</button><button class="btn ghost" id="dv">Ver lista del mazo</button><button class="btn ghost" id="bk">Volver</button></div>`);
+  ${SAVE.ascMax>0?`<div class="seg" style="align-items:center"><button class="btn alt ghost" id="am">−</button><div class="sub" style="flex:3;margin:0;text-align:center"><b>Ascensión ${asc}</b><br><small>${esc(RUN.ASC[asc])}</small></div><button class="btn alt ghost" id="ap">+</button></div>`:''}
+  <p class="sub" style="margin:2px 0 8px">⭐ ${SAVE.stars} · Aventuras ganadas ${SAVE.runWins}/${SAVE.runs} · mejor piso ${SAVE.bestFloor+(SAVE.bestFloor?1:0)||0}</p>
+  <div class="col"><button class="btn" id="go">🗺 ¡Comenzar!</button><button class="btn alt" id="up">⭐ Mejoras permanentes</button><button class="btn ghost" id="dv">Ver lista del mazo</button><button class="btn ghost" id="bk">Volver</button></div>`);
   document.querySelectorAll('.cardsm').forEach(e=>e.appendChild(cardEl(T.DB[e.dataset.c])));
   document.querySelectorAll('.dk').forEach(e=>e.onclick=()=>{sel=e.dataset.id;SAVE.runDeck=sel;save();draw()});
   document.querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{df=+e.dataset.d;SAVE.runDiff=df;save();draw()});
-  $('go').onclick=()=>{R=RUN.newRun(sel,df);SAVE.runs++;save();persist();resume()};$('bk').onclick=U.menu;$('dv').onclick=()=>U.deckView(T.PRESETS.find(p=>p.id===sel),draw)};draw()}
+  const am=$('am'),ap=$('ap');if(am)am.onclick=()=>{asc=Math.max(0,asc-1);SAVE.runAsc=asc;save();draw()};if(ap)ap.onclick=()=>{asc=Math.min(SAVE.ascMax,asc+1);SAVE.runAsc=asc;save();draw()};
+  $('up').onclick=()=>upgrades(draw);
+  $('go').onclick=()=>{R=RUN.newRun(sel,df,undefined,{up:SAVE.up,asc});SAVE.runs++;save();persist();resume()};$('bk').onclick=U.menu;$('dv').onclick=()=>U.deckView(T.PRESETS.find(p=>p.id===sel),draw)};draw()}
 
 /* continúa según la etapa guardada */
 function resume(){closeOv();resetBoard();
@@ -74,7 +82,7 @@ function mapScreen(){R.stage='map';persist();closeOv();resetBoard();
   const hint=n.enemy?`<span class="nt">${ei(n.enemy.type)}</span>`:'';
   nodes+=`<button class="mn ${n.t} ${n.done?'done':''} ${isAv?'av':''}" data-id="${n.id}" style="left:${(n.l+.5)*25}%;bottom:${n.f*64+10}px" title="${d.n}">${d.ic}${hint}</button>`}
  const cur=R.pos?RUN.node(R,R.pos).f+1:0;
- overlay(`${statusBar()}<h2 style="text-align:center;margin:4px 0">${actTxt()} · Piso ${Math.min(cur+1,RUN.FLOORS)} de ${RUN.FLOORS}</h2>
+ overlay(`${statusBar()}<h2 style="text-align:center;margin:4px 0">${actTxt()} · Piso ${Math.min(cur+1,RUN.FLOORS)} de ${RUN.FLOORS}${R.asc?` · <small>Asc ${R.asc}</small>`:''}</h2>
   <div class="mapw" id="mapw"><div class="map" style="height:${H}px"><svg viewBox="0 0 400 ${H}" preserveAspectRatio="none">${lines}</svg>${nodes}</div></div>
   <div class="leg"><span>⚔️ Combate</span><span>👑 Élite</span><span>🛒 Tienda</span><span>🏕️ Descanso</span><span>❓ Misterio</span><span>🏆 Líder</span></div>
   <div class="col" style="margin-top:8px"><button class="btn ghost" id="rx">Guardar y salir al menú</button></div>`,'mapov');
@@ -96,7 +104,7 @@ function enemyIntro(){closeOv();resetBoard();const nd=RUN.node(R,R.cur);const e=
   <p class="sub">${ei(e.type)} Nivel ${SK(e.skill)}${e.hpd?` · ${e.hpd>0?'+':''}${e.hpd} PS a sus Pokémon`:''}${(e.perks||[]).length?'<br>'+perkText(e.perks):''}<br>Tu mazo: ${R.deck.length} cartas · ${hearts(R.lives,R.maxLives)}${(R.relics||[]).length?'<div class="relrow">'+relChips(R.relics)+'</div>':''}${e.kind==='boss'?'<br><b>Si pierdes, repites el combate perdiendo 1 vida.</b>':''}</p>
   <div class="col"><button class="btn" id="go">⚔ ¡Combatir!</button><button class="btn ghost" id="dk">Ver mi mazo</button></div>`);
  $('go').onclick=()=>fight();$('dk').onclick=()=>deckList(enemyIntro)}
-function fight(){const spec=RUN.battleSpec(R);persist();
+function fight(){const spec=RUN.battleSpec(R);persist();mark('s',RUN.enemyDeck(spec).map(c=>c.id));
  HUDL={lives:R.lives,coins:R.coins};U.startBattle({mine:RUN.myDeck(R),opp:RUN.enemyDeck(spec),mods:spec.mods,opName:spec.name+' · '+spec.deck,skill:spec.skill,deckId:R.preset,vs:{kind:spec.kind,type:spec.type,name:spec.name,deck:spec.deck,level:SK(spec.skill),hpd:spec.hpd,perks:spec.perks||[],relics:R.relics||[]},
   hook:(G,abandon)=>battleEnd(G,spec,abandon)})}
 function battleEnd(G,spec,abandon){const w=G.winner;const res=RUN.battleDone(R,w,spec);persist();
@@ -204,14 +212,46 @@ function pickFromDeck(title,filt,back,cb,single){const g=groups().filter(x=>filt
  fillCards(()=>pickFromDeck(title,filt,back,cb,single));
  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{closeOv();cb(+b.dataset.p)});$('bk').onclick=back}
 
+/* ---------- mejoras permanentes (estrellas) ---------- */
+function upgrades(back){const draw=()=>{overlay(`<h2>⭐ Mejoras permanentes</h2><p class="sub">Ganas estrellas al terminar cada aventura (más si ganas o subes de ascensión). Tienes <b>${SAVE.stars} ⭐</b>.</p>
+  <div class="ups">${Object.keys(RUN.UPS).map(k=>{const u=RUN.UPS[k],l=SAVE.up[k]||0,mx=l>=u.max,c=u.cost[l];return`<div class="upr"><div class="upi">${u.ic}</div><div class="upd"><b>${esc(u.n)}</b> <span class="pips">${'●'.repeat(l)}${'○'.repeat(u.max-l)}</span><br><small>${esc(l?u.d(l):u.d(1))}${!mx&&l?'<br>Siguiente: '+esc(u.d(l+1)):''}</small></div><button class="btn ${mx||SAVE.stars<c?'dis':''}" data-u="${k}">${mx?'Máx.':c+' ⭐'}</button></div>`}).join('')}</div>
+  <div class="col" style="margin-top:8px"><button class="btn ghost" id="bk">Volver</button></div>`);
+  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const k=b.dataset.u,u=RUN.UPS[k],l=SAVE.up[k]||0;if(l>=u.max)return;const c=u.cost[l];if(SAVE.stars<c)return toast('Te faltan estrellas',1200);
+   SAVE.stars-=c;SAVE.up[k]=l+1;save();A.snd.buy();draw()});
+  $('bk').onclick=back||U.menu};draw()}
+
+/* ---------- álbum de cartas ---------- */
+const ALB={all:null,page:1};
+function albumStats(){const all=T.canonCards().filter(T.playable);let o=0,sn=0;for(const c of all){if(SAVE.album.o[c.canon&&canonId(c)])o++;else if(SAVE.album.s[canonId(c)])sn++}return{all,o,sn,total:all.length}}
+function album(filt){filt=filt||{st:'all',t:'all',k:'all',q:'',n:60};const S=albumStats();const pct=S.o/S.total;
+ const ms=RUN.ALBUM_MS.map(([p,st])=>({p,st,ok:pct>=p-1e-9,got:SAVE.albumClaim.includes(p)}));const claim=ms.filter(m=>m.ok&&!m.got);
+ const state=c=>SAVE.album.o[canonId(c)]?'o':SAVE.album.s[canonId(c)]?'s':'u';
+ const list=S.all.filter(c=>{const s=state(c);return(filt.st==='all'||filt.st===s)&&(filt.t==='all'||c.tp===filt.t)&&(filt.k==='all'||(filt.k==='pk'?c.cat==='Pokemon':c.cat==='Trainer'))&&(!filt.q||(s!=='u'&&(nm(c).toLowerCase().includes(filt.q.toLowerCase())||c.name.en.toLowerCase().includes(filt.q.toLowerCase()))))}).sort((a,b)=>a.set.localeCompare(b.set)||a.n-b.n);
+ const show=list.slice(0,filt.n);
+ overlay(`<h2>📚 Álbum · ${S.o}/${S.total}</h2><div class="albbar"><i style="width:${(pct*100).toFixed(1)}%"></i></div>
+  <p class="sub" style="margin:4px 0">Descubre cartas al tenerlas en tu mazo (✔), verlas en ofertas o en mazos rivales (👁). Metas: ${ms.map(m=>`<span class="ms ${m.got?'got':m.ok?'ok':''}">${Math.round(m.p*100)}% → ${m.st}⭐</span>`).join(' ')}</p>
+  ${claim.length?`<div class="col"><button class="btn" id="cl">🎁 Reclamar ${claim.reduce((a,m)=>a+m.st,0)} ⭐</button></div>`:''}
+  <input class="s" id="q" placeholder="Buscar por nombre…" value="${esc(filt.q)}"><div class="filters">${[['all','Todas'],['o','✔ Obtenidas'],['s','👁 Vistas'],['u','? Por descubrir']].map(([k,n])=>`<button class="fb ${filt.st===k?'on':''}" data-st="${k}">${n}</button>`).join('')}</div>
+  <div class="filters">${['all','G','R','W','L','P','F','D','M','N','C'].map(t=>`<button class="fb ${filt.t===t?'on':''}" data-t="${t}">${t==='all'?'Todos':ei(t)}</button>`).join('')}<button class="fb ${filt.k==='pk'?'on':''}" data-k="pk">Pokémon</button><button class="fb ${filt.k==='tr'?'on':''}" data-k="tr">Entrenador</button></div>
+  <div class="coll">${show.map(c=>{const s=state(c);return s==='u'?`<div class="cc unk"><span>?</span></div>`:`<div class="cc ${s==='s'?'seen':''}" data-c="${c.id}"></div>`}).join('')}</div>
+  ${list.length>show.length?`<div class="col" style="margin-top:6px"><button class="btn alt" id="mo">Ver más (${show.length}/${list.length})</button></div>`:`<div class="sub">${list.length} cartas</div>`}<div style="margin-top:10px"><button class="btn ghost" id="b3">Volver</button></div>`);
+ document.querySelectorAll('.cc[data-c]').forEach(e=>{const c=T.DB[e.dataset.c];const el=cardEl(c);el.onclick=()=>detail(c,()=>album(filt));e.appendChild(el)});
+ document.querySelectorAll('[data-st]').forEach(e=>e.onclick=()=>{filt.st=e.dataset.st;filt.n=60;album(filt)});
+ document.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{filt.t=e.dataset.t;filt.n=60;album(filt)});
+ document.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{filt.k=filt.k===e.dataset.k?'all':e.dataset.k;filt.n=60;album(filt)});
+ const cl=$('cl');if(cl)cl.onclick=()=>{for(const m of claim){SAVE.albumClaim.push(m.p);SAVE.stars+=m.st}save();A.snd.win();toast('+'+claim.reduce((a,m)=>a+m.st,0)+' ⭐',1500);album(filt)};
+ const mo=$('mo');if(mo)mo.onclick=()=>{filt.n+=60;album(filt)};
+ $('q').oninput=e=>{filt.q=e.target.value;clearTimeout(album.h);album.h=setTimeout(()=>{album(filt);const q=$('q');q.focus();q.setSelectionRange(99,99)},250)};$('b3').onclick=U.menu}
+
 /* ---------- fin de la aventura ---------- */
 function finishRun(silent,abandon){closeOv();resetBoard();const won=R.over==='win';
- const sc=RUN.score(R);if(!R.counted){R.counted=1;SAVE.bestFloor=Math.max(SAVE.bestFloor,R.stats.floor);SAVE.bestScore=Math.max(SAVE.bestScore,sc);if(won)SAVE.runWins++;save();RUN.clear()}
+ const sc=RUN.score(R);if(!R.counted){R.counted=1;R.starsGot=RUN.starsFor(R);SAVE.stars+=R.starsGot;if(won)SAVE.ascMax=Math.max(SAVE.ascMax,Math.min(RUN.MAXASC,(R.asc||0)+1));SAVE.bestFloor=Math.max(SAVE.bestFloor,R.stats.floor);SAVE.bestScore=Math.max(SAVE.bestScore,sc);if(won)SAVE.runWins++;save();RUN.clear()}
  if(abandon){R=null;return U.menu()}
- overlay(`<div class="logo">${won?'¡CAMPEÓN!':'FIN DE LA AVENTURA'}</div><p class="sub">${won?`Derrotaste al ${esc(RUN.node(R,R.map[RUN.FLOORS-1][0].id).enemy.name)} y completaste los 2 actos.`:'Te quedaste sin vidas.'}<br>Acto ${R.act||1} · piso ${R.stats.floor%RUN.FLOORS+1}/${RUN.FLOORS} · ${(R.relics||[]).length} reliquias · victorias ${R.stats.wins} · élites ${R.stats.elites}<br>Cartas añadidas ${R.stats.cards} · mazo final ${R.deck.length} · 🪙 ${R.stats.gold} ganadas<br><b>Puntuación ${sc}</b> (récord ${SAVE.bestScore})</p>
+ overlay(`<div class="logo">${won?'¡CAMPEÓN!':'FIN DE LA AVENTURA'}</div><p class="sub">${won?`Derrotaste al ${esc(RUN.node(R,R.map[RUN.FLOORS-1][0].id).enemy.name)} y completaste los 2 actos.`:'Te quedaste sin vidas.'}<br>Acto ${R.act||1} · piso ${R.stats.floor%RUN.FLOORS+1}/${RUN.FLOORS} · ${(R.relics||[]).length} reliquias · victorias ${R.stats.wins} · élites ${R.stats.elites}<br>Cartas añadidas ${R.stats.cards} · mazo final ${R.deck.length} · 🪙 ${R.stats.gold} ganadas<br><b>Puntuación ${sc}</b> (récord ${SAVE.bestScore})<br><b>+${R.starsGot||0} ⭐</b> (total ${SAVE.stars})${won&&(R.asc||0)<RUN.MAXASC?`<br>🔓 ¡Ascensión ${Math.min(RUN.MAXASC,(R.asc||0)+1)} desbloqueada!`:''}</p>
   <div class="col"><button class="btn" id="n1">🗺 Nueva aventura</button><button class="btn alt" id="n2">Ver mi mazo final</button><button class="btn ghost" id="n3">Menú</button></div>`);
  if(won){A.snd.win();A.confetti()}else A.snd.lose();
  $('n1').onclick=()=>{R=null;newScreen()};$('n2').onclick=()=>deckList(()=>finishRun(true));$('n3').onclick=()=>{R=null;U.menu()}}
 
-window.TCGRUNUI={relicInfo,perkInfo,relChips,perkChips,hudHTML,livesHTML,home,resume,get run(){return R},set run(v){R=v}};
+window.TCGRUNUI={album,upgrades,albumStats,mark,relicInfo,perkInfo,relChips,perkChips,hudHTML,livesHTML,home,resume,get run(){return R},set run(v){R=v}};
+if(U.menu&&!U.ui.G&&document.getElementById('mColl'))U.menu();
 })();

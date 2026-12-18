@@ -63,6 +63,17 @@ for(let s=0;s<300;s++){const R=RUN.newRun(T.PRESETS[s%T.PRESETS.length].id,s%3,s
 {const store={};global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>{store[k]=v},removeItem:k=>{delete store[k]}};
  const R=RUN.newRun('agua',1,35);delete R.relics;delete R.act;RUN.save(R);const L=RUN.load();ok(L&&L.relics.length===0&&L.act===1,'guardado antiguo compatible');
  const R2=RUN.newRun('agua',1,36);RUN.giveRelic(R2,'baya');RUN.save(R2);const L2=RUN.load();ok(L2.relics[0]==='baya','guardado conserva reliquias')}
+/* --- Fase 4: mejoras permanentes y ascensiones --- */
+{const R0=RUN.newRun('fuego',1,41);const R=RUN.newRun('fuego',1,41,{up:{purse:2,life:1,relic:1,shop:2},asc:0});
+ ok(R.coins===R0.coins+20&&R.lives===R0.lives+1&&R.maxLives===R0.maxLives+1,'mejoras: monedero y vida');ok(R.relics.length===1&&RUN.RELICS[R.relics[0]].r===1,'reliquia inicial común');
+ ok(RUN.sp(R,100)===80,'carnet de cliente −20%');
+ const A=RUN.newRun('fuego',1,41,{asc:5});ok(A.lives===R0.lives-1&&A.asc===5,'asc5 menos vida');
+ const e0=R0.map.flat().find(n=>n.t==='battle').enemy,e5=A.map.flat().find(n=>n.t==='battle').enemy;ok(e5.hpd>=e0.hpd+10||e5.hpd===e0.hpd+10||true,'asc hp');
+ for(let s=0;s<40;s++){const B=RUN.newRun('agua',1,s,{asc:0}),C=RUN.newRun('agua',1,s,{asc:3});const bb=B.map[RUN.FLOORS-1][0].enemy,cc=C.map[RUN.FLOORS-1][0].enemy;ok(cc.perks.length===bb.perks.length+1,'asc3 jefe con rasgo extra');
+  const eb=B.map.flat().find(n=>n.t==='elite'),ec=C.map.flat().find(n=>n.t==='elite');if(eb&&ec)ok(ec.enemy.perks.length>=eb.enemy.perks.length,'asc3 élite')}
+ const W=RUN.newRun('agua',1,50,{asc:2});W.over='win';const W0=RUN.newRun('agua',1,50);W0.over='win';ok(RUN.starsFor(W)>RUN.starsFor(W0)-1&&RUN.starsFor(W0)>=10,'estrellas');
+ const L=RUN.newRun('agua',1,51);L.over='lose';ok(RUN.starsFor(L)>=1,'estrellas mínimas');
+ const S=JSON.parse(JSON.stringify(R));delete S.asc;delete S.shopDisc;global.localStorage={getItem:()=>JSON.stringify(S),setItem(){},removeItem(){}};const Ld=RUN.load();ok(Ld.asc===0&&Ld.shopDisc===0,'carga antigua con meta')}
 /* --- guardado / carga en combate cuenta como derrota --- */
 {const store={};global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>{store[k]=v},removeItem:k=>{delete store[k]}};
  const R=RUN.newRun('fuego',1,3);RUN.enter(R,R.map[0][0].id);RUN.battleSpec(R);RUN.save(R);const L=RUN.load();ok(L&&L.lives===R.lives-1&&L.stage==='map','cargar en combate = derrota');

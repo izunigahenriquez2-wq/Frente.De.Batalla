@@ -20,7 +20,7 @@ const A=window.TCGANIM;A.colors=TC;let SND=true;
 const sfx={hit:()=>A.snd.hit(40),weak:()=>A.snd.weak(),heal:()=>A.snd.heal(),ko:()=>A.snd.ko(),card:()=>A.snd.click(),coin:()=>A.snd.coin(),en:()=>A.snd.energy('C'),win:()=>A.snd.win(),lose:()=>A.snd.lose()};
 const RUNTIER=c=>/Four Diamond|Star|Crown/.test(c.rar||'')?4:0;
 /* ---------- imágenes de cartas ---------- */
-const SETID={A1:'A1',A1a:'A1a',PA:'P-A'};
+const SETID={PA:'P-A'};
 function imgUrls(c){const s=SETID[c.set]||c.set,n=String(c.n).padStart(3,'0');return['https://assets.tcgdex.net/es/tcgp/'+s+'/'+n+'/high.webp','https://assets.tcgdex.net/en/tcgp/'+s+'/'+n+'/high.webp']}
 function fallbackCard(c){
  const t=c.tp||'C',col=TC[t]||'#ccc';const d=document.createElement('div');d.className='cf';d.style.setProperty('--c1',col);d.style.setProperty('--c2','#f4efe0');
@@ -45,10 +45,10 @@ function closeSheet(){const s=$('sheet');if(s)s.remove();ui.sel=null}
 function menu(){ui.G=null;ui.hook=null;$('handwrap').style.display='none';root.innerHTML='';closeSheet();$('turnTxt').textContent='Frente de Batalla · TCG';$('runhud').innerHTML='';
  const run=window.TCGRUN.load();
  overlay(`<div class="logo">TCG<small>AVENTURA ROGUELIKE</small></div><p class="sub">Recorre el mapa, mejora tu mazo con cartas reales de Pokémon TCG Pocket y derrota al líder del gimnasio.</p>
- <div class="col"><button class="btn" id="mRun" style="background:linear-gradient(#f0b429,#c47f0a);box-shadow:0 3px 0 #6b4300;font-size:16px;padding:12px">${run?'▶ Continuar aventura':'🗺 Nueva aventura'}</button><button class="btn alt" id="mColl">📚 Colección (${T.canonCards().filter(T.playable).length} cartas)</button><button class="btn alt" id="mHelp">❓ Cómo se juega</button><a class="btn ghost" href="index.html" style="text-align:center;text-decoration:none">← Volver al portal</a></div>
+ <div class="col"><button class="btn" id="mRun" style="background:linear-gradient(#f0b429,#c47f0a);box-shadow:0 3px 0 #6b4300;font-size:16px;padding:12px">${run?'▶ Continuar aventura':'🗺 Nueva aventura'}</button><button class="btn alt" id="mColl">📚 Álbum (${window.TCGRUNUI?window.TCGRUNUI.albumStats().o:'…'}/${T.canonCards().filter(T.playable).length})</button><button class="btn alt" id="mUp">⭐ Mejoras (${SAVE.stars||0})</button><button class="btn alt" id="mHelp">❓ Cómo se juega</button><a class="btn ghost" href="index.html" style="text-align:center;text-decoration:none">← Volver al portal</a></div>
  <p class="sub">Aventuras ganadas ${SAVE.runWins||0}/${SAVE.runs||0} · Mejor piso ${(SAVE.bestFloor||0)?SAVE.bestFloor+1:0} · Récord ${SAVE.bestScore||0}</p>
  <div class="foot">Proyecto de fans sin fines de lucro. Pokémon y las cartas del Juego de Cartas Coleccionables Pokémon son © Nintendo / Creatures Inc. / GAME FREAK inc.</div>`);
- $('mRun').onclick=()=>window.TCGRUNUI.home();$('mColl').onclick=()=>collection();$('mHelp').onclick=help}
+ $('mRun').onclick=()=>window.TCGRUNUI.home();$('mColl').onclick=()=>window.TCGRUNUI.album();$('mUp').onclick=()=>window.TCGRUNUI.upgrades();$('mHelp').onclick=help}
 function help(){overlay(`<h2>Cómo se juega</h2><div class="rules"><ul>
  <li><b>La aventura:</b> elige un mazo de 20 cartas y recorre un mapa de ${window.TCGRUN.FLOORS} pisos. Cada nodo es un combate ⚔️, una élite 👑, una tienda 🛒, un descanso 🏕️ o un misterio ❓. El último es un <b>líder de gimnasio</b>; al vencerlo pasas al <b>Acto II</b> (otro mapa, rivales más duros) y el final es el <b>Campeón</b>.</li>
  <li><b>Reliquias 🎁:</b> objetos permanentes con poderes (+daño, escudo, curación, energía inicial, descuentos…). Las ganas al vencer élites 👑 y jefes, o las compras en tienda y misterios. Toca sus iconos para leerlas. Las élites y campeones tienen <b>rasgos</b> (iconos rojos) que cambian cómo luchan.</li>
