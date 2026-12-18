@@ -50,7 +50,8 @@ function menu(){ui.G=null;ui.hook=null;$('handwrap').style.display='none';root.i
  <div class="foot">Proyecto de fans sin fines de lucro. Pokémon y las cartas del Juego de Cartas Coleccionables Pokémon son © Nintendo / Creatures Inc. / GAME FREAK inc.</div>`);
  $('mRun').onclick=()=>window.TCGRUNUI.home();$('mColl').onclick=()=>collection();$('mHelp').onclick=help}
 function help(){overlay(`<h2>Cómo se juega</h2><div class="rules"><ul>
- <li><b>La aventura:</b> elige un mazo de 20 cartas y recorre un mapa de ${window.TCGRUN.FLOORS} pisos. Cada nodo es un combate ⚔️, una élite 👑, una tienda 🛒, un descanso 🏕️ o un misterio ❓. El último es un <b>líder de gimnasio</b>.</li>
+ <li><b>La aventura:</b> elige un mazo de 20 cartas y recorre un mapa de ${window.TCGRUN.FLOORS} pisos. Cada nodo es un combate ⚔️, una élite 👑, una tienda 🛒, un descanso 🏕️ o un misterio ❓. El último es un <b>líder de gimnasio</b>; al vencerlo pasas al <b>Acto II</b> (otro mapa, rivales más duros) y el final es el <b>Campeón</b>.</li>
+ <li><b>Reliquias 🎁:</b> objetos permanentes con poderes (+daño, escudo, curación, energía inicial, descuentos…). Las ganas al vencer élites 👑 y jefes, o las compras en tienda y misterios. Toca sus iconos para leerlas. Las élites y campeones tienen <b>rasgos</b> (iconos rojos) que cambian cómo luchan.</li>
  <li><b>Vidas ♥:</b> si pierdes un combate pierdes una vida; sin vidas, la aventura termina. Las <b>monedas 🪙</b> sirven en la tienda.</li>
  <li><b>Tu mazo crece:</b> tras cada victoria eliges 1 de 3 cartas. Quita cartas flojas, evoluciona Pokémon en los descansos y ten ojo con los tipos de energía de tu mazo.</li>
  <li><b>En combate</b> ganas con <b>3 puntos</b>: derrotar a un Pokémon da 1 punto; si es ex, 2.</li>
@@ -87,7 +88,7 @@ function detail(c,back){const o=overlay(`<div style="display:flex;gap:12px;flex-
 /* combate genérico: o={mine,opp,opName,skill,deckId,hook(G,abandon)}; con hook (modo aventura) el resultado lo gestiona la aventura */
 function startBattle(o){closeOv();ui.hook=o.hook||null;
  ui.skill=o.skill;ui.over=false;ui.D=null;ui.pend=null;
- const G=T.newGame({decks:[o.mine,o.opp],rec:true});ui.G=G;ui.opName=o.opName;ui.deckId=o.deckId;ui.sel=null;ui.tm=null;ui.busy=true;
+ const G=T.newGame({decks:[o.mine,o.opp],mods:o.mods,rec:true});ui.G=G;ui.opName=o.opName;ui.deckId=o.deckId;ui.sel=null;ui.tm=null;ui.busy=true;
  G.log.length=0;$('handwrap').style.display='';
  AI.autoSetup(G,OP);G.ev.length=0;
  /* tablero vacío mientras suena la presentación */
@@ -97,7 +98,7 @@ function emptyD(){const G=ui.G;return{p:[0,1].map(pi=>({act:null,limbo:null,benc
 function vsSplash(o){return new Promise(res=>{const v=o.vs||{};const tc=v.type?TC[v.type]:'#c33';
  const mineType=(o.mine.find(c=>c.cat==='Pokemon'&&c.tp&&c.tp!=='C')||{}).tp||'C';
  const ov=document.createElement('div');ov.className='ov vs';ov.id='vs';
- ov.innerHTML=`<div class="vsl" style="--c:${TC[mineType]}"><div class="vt">TÚ</div><div class="vi">${ELET[mineType]}</div><div class="vs2">${window.TCGRUNUI&&TCGRUNUI.livesHTML?TCGRUNUI.livesHTML():''}</div></div><div class="vsx">VS</div><div class="vsr" style="--c:${tc}"><div class="vt">${esc(v.name||o.opName)}</div><div class="vi">${v.type?ELET[v.type]:'❓'}</div><div class="vs2">${esc(v.deck||'')}${v.level?'<br>Nivel '+esc(v.level):''}${v.hpd?` · ${v.hpd>0?'+':''}${v.hpd} PS`:''}</div>${v.kind==='boss'?'<div class="vk">LÍDER</div>':v.kind==='elite'?'<div class="vk">ÉLITE</div>':''}</div>`;
+ ov.innerHTML=`<div class="vsl" style="--c:${TC[mineType]}"><div class="vt">TÚ</div><div class="vi">${ELET[mineType]}</div><div class="vs2">${window.TCGRUNUI&&TCGRUNUI.livesHTML?TCGRUNUI.livesHTML():''}</div></div><div class="vsx">VS</div><div class="vsr" style="--c:${tc}"><div class="vt">${esc(v.name||o.opName)}</div><div class="vi">${v.type?ELET[v.type]:'❓'}</div><div class="vs2">${esc(v.deck||'')}${v.level?'<br>Nivel '+esc(v.level):''}${v.hpd?` · ${v.hpd>0?'+':''}${v.hpd} PS`:''}</div>${(v.perks||[]).length&&window.TCGRUNUI?'<div class="relrow">'+TCGRUNUI.perkChips(v.perks)+'</div>':''}${v.kind==='boss'?'<div class="vk">LÍDER</div>':v.kind==='elite'?'<div class="vk">ÉLITE</div>':''}</div>`;
  document.body.appendChild(ov);A.snd.turn(false);
  setTimeout(()=>{A.snd.ko&&0;A.flash('#fff',.35,260)},A.dur(650));
  setTimeout(()=>{ov.classList.add('out');setTimeout(()=>{ov.remove();res()},A.dur(380))},A.dur(1500))})}
