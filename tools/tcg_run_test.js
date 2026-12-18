@@ -33,21 +33,46 @@ for(let s=0;s<300;s++){const R=RUN.newRun(T.PRESETS[s%T.PRESETS.length].id,s%3,s
  R.lives=1;ok(RUN.restHeal(R)&&R.lives===2&&R.stage==='map','descanso cura')}
 {/* eventos: todos ejecutables */
  for(const k of Object.keys(RUN.EVENTS)){for(let s=0;s<20;s++){const R=RUN.newRun('planta',1,s+100);const nd=R.map.flat().find(n=>n.t==='event')||R.map[1][0];R.map[0][0].out=[nd.id];R.pos=R.map[0][0].id;RUN.enter(R,nd.id);
-  R.stage='event';R.evt={node:nd.id,id:k,res:null};R.coins=100;
+  R.stage='event';R.evt={node:nd.id,id:k,res:null,relic:'garra'};R.coins=100;
   for(const ch of RUN.EVENTS[k].ch){const R2=JSON.parse(JSON.stringify(R));let r=RUN.eventChoice(R2,ch.k,ch.k==='remove'||ch.k==='dup'||ch.k==='trade'?0:undefined);
    if(ch.k==='trade'&&!r.ok)r=RUN.eventChoice(R2,ch.k,3);
+   if(ch.k==='train'&&!r.ok&&r.need==='evo'){const o=RUN.evolveOptions(R2);r=o.length?RUN.eventChoice(R2,'train',o[0].i):{ok:true}}
+   if(['blood','pay','buy'].includes(ch.k))ok(r.ok&&R2.relics.includes('garra'),'evento da reliquia '+k);
    ok(r.ok||r.why,'evento '+k+'/'+ch.k+' '+JSON.stringify(r));
    if(r.ok&&!r.battle){ok(RUN.eventLeave(R2)&&R2.stage==='map','salir evento '+k)}
    if(r.battle){ok(R2.stage==='battle'&&RUN.battleSpec(R2),'combate sorpresa')}}}}}
+/* --- Fase 3: reliquias, rasgos, actos --- */
+{const R=RUN.newRun('fuego',1,21);ok(Array.isArray(R.relics)&&R.act===1,'estado inicial fase 3');
+ ok(RUN.giveRelic(R,'garra')&&RUN.giveRelic(R,'escudo')&&!RUN.giveRelic(R,'garra'),'dar reliquia sin duplicar');
+ let m=RUN.mods(R);ok(m.dmg===10&&m.guard===10,'mods agregados');
+ RUN.giveRelic(R,'corazon');ok(R.maxLives===4&&R.lives===4,'corazón');
+ RUN.giveRelic(R,'socio');ok(RUN.sp(R,100)===75&&RUN.removePrice(R)===19&&RUN.healPrice(R)===38,'descuento');
+ RUN.giveRelic(R,'lupa');
+ const nd=R.map[0][0];R.cur=nd.id;R.stage='battle';nd.enemy=Object.assign({},nd.enemy,{kind:'battle',floor:0,act:1});const spec=RUN.battleSpec(R);ok(spec.mods[0].dmg===10,'spec lleva mods');
+ const r=RUN.battleDone(R,0,spec);ok(r.reward&&R.reward.cards.length===4,'lupa: 4 cartas');ok(R.reward.relics.length===0,'combate normal sin reliquia');
+ const nd2=R.map[1][0];R.cur=nd2.id;R.stage='battle';const sp2={kind:'elite',floor:4,act:1,perks:['cazador'],preset:'agua',hpd:10,type:'W'};RUN.battleDone(R,0,sp2);
+ ok(R.reward.relics.length===2&&!RUN.takeCard(R,0),'élite: reliquia antes que carta');ok(RUN.takeRelic(R,R.reward.relics[0])&&RUN.takeCard(R,0),'tomar reliquia y carta');
+ ok(RUN.perkMods({perks:['cazador','acorazado']}).dmg===10,'perk mods');
+ const d=RUN.enemyDeck({preset:'agua',hpd:0,perks:['coloso']}),d0=RUN.enemyDeck({preset:'agua',hpd:0});ok(d.find(c=>c.cat==='Pokemon'&&!c.fossil).hp===d0.find(c=>c.cat==='Pokemon'&&!c.fossil).hp+20,'coloso +20 PS')}
+{const R=RUN.newRun('agua',1,33);const boss=R.map[RUN.FLOORS-1][0];ok((boss.enemy.perks||[]).length===0,'jefe acto 1 sin rasgo');R.cur=boss.id;R.stage='battle';
+ const r=RUN.battleDone(R,0,boss.enemy);ok(r.act&&R.stage==='act'&&R.actInfo.relics.length===3&&!R.over,'jefe 1 abre transición');
+ ok(!RUN.nextAct(R,'noexiste'),'reliquia inválida');R.lives=1;const mp=R.map;ok(RUN.nextAct(R,R.actInfo.relics[0])&&R.act===2&&R.lives===R.maxLives&&R.map!==mp&&R.pos==null&&R.stage==='map','acto 2 empieza');
+ const b2=R.map[RUN.FLOORS-1][0];ok(/Campeón/.test(b2.enemy.name)&&b2.enemy.perks.length===1,'campeón más fuerte');
+ R.cur=b2.id;R.stage='battle';const r2=RUN.battleDone(R,0,b2.enemy);ok(r2.over==='win'&&R.over==='win','victoria final tras acto 2');
+ const R3=JSON.parse(JSON.stringify(RUN.newRun('agua',1,34)));delete R3.relics;delete R3.act;global.localStorage=global.localStorage||{};}
+{const store={};global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>{store[k]=v},removeItem:k=>{delete store[k]}};
+ const R=RUN.newRun('agua',1,35);delete R.relics;delete R.act;RUN.save(R);const L=RUN.load();ok(L&&L.relics.length===0&&L.act===1,'guardado antiguo compatible');
+ const R2=RUN.newRun('agua',1,36);RUN.giveRelic(R2,'baya');RUN.save(R2);const L2=RUN.load();ok(L2.relics[0]==='baya','guardado conserva reliquias')}
 /* --- guardado / carga en combate cuenta como derrota --- */
 {const store={};global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>{store[k]=v},removeItem:k=>{delete store[k]}};
  const R=RUN.newRun('fuego',1,3);RUN.enter(R,R.map[0][0].id);RUN.battleSpec(R);RUN.save(R);const L=RUN.load();ok(L&&L.lives===R.lives-1&&L.stage==='map','cargar en combate = derrota');
  const R3=RUN.newRun('fuego',1,4);RUN.save(R3);const L3=RUN.load();ok(L3&&L3.deck.length===20&&L3.stage==='map','cargar normal')}
 /* --- partidas completas con bot --- */
 const wantSim=N>0;let res={win:0,lose:0},floors=0,byP={},deckEnd=0,coinEnd=0,tl=0,errs=0;
-function playBattle(R,spec){const mine=RUN.myDeck(R),opp=RUN.enemyDeck(spec);const G=T.newGame({decks:[mine,opp],seed:(Math.random()*4e9)|0});
+function playBattle(R,spec){const mine=RUN.myDeck(R),opp=RUN.enemyDeck(spec);const G=T.newGame({decks:[mine,opp],mods:spec.mods,seed:(Math.random()*4e9)|0});
  AI.autoSetup(G,0);AI.autoSetup(G,1);let g=0;while(!G.over&&g++<500){const pi=G.pend?G.pend.p:G.cur;const sk=pi===0?.95:spec.skill;const n=AI.playTurn(G,pi,{skill:sk});if(n===0&&!G.over)throw new Error('IA sin acción')}
  if(!G.over)throw new Error('no termina');return G.winner}
+const PREF=['garra','escudo','corazon','banda','baya','cinta','moneda','iman','mochila','botas','cristal','lupa','brillo','bolsa','socio'];const bestRelic=l=>l.slice().sort((a,b)=>PREF.indexOf(a)-PREF.indexOf(b))[0];
 const t0=Date.now();
 for(let g=0;g<N;g++){
  try{const p=T.PRESETS[g%T.PRESETS.length];const diff=(g/T.PRESETS.length|0)%3;const R=RUN.newRun(p.id,diff,S0*1000+g);let guard=0;
@@ -58,15 +83,17 @@ for(let g=0;g<N;g++){
    for(const t of pref){const f=av.find(n=>n.t===t);if(f){pick=f;break}}
    const nd=RUN.enter(R,pick.id);ok(nd,'enter');
    if(R.stage==='battle'){let spec=RUN.battleSpec(R);const w=playBattle(R,spec);RUN.battleDone(R,w,spec);
-    if(R.stage==='reward'){const rel=R.reward.cards.map((id,i)=>({id,i,s:RUN.tier(T.DB[id])+(R.deck.some(x=>T.DB[x].name.en===T.DB[id].name.en||T.DB[x].name.en===T.DB[id].from)?2:0)})).sort((a,b)=>b.s-a.s)[0];RUN.takeCard(R,rel.i)}}
-   else if(R.stage==='shop'){const it=R.shop.items.map((x,i)=>({x,i})).filter(o=>!o.x.sold&&o.x.price<=R.coins).sort((a,b)=>RUN.tier(T.DB[b.x.id])-RUN.tier(T.DB[a.x.id]))[0];if(it)RUN.buy(R,it.i);if(R.lives<R.maxLives&&R.coins>=50)RUN.buyHeal(R);RUN.leave(R)}
+    if(R.stage==='act'){ok(R.actInfo.relics.length===3,'3 reliquias acto');ok(RUN.nextAct(R,R.actInfo.relics[0]),'siguiente acto');ok(R.act===2&&R.stage==='map'&&R.map.length===RUN.FLOORS,'acto 2')}
+    if(R.stage==='reward'){if(R.reward.relics.length)ok(RUN.takeRelic(R,bestRelic(R.reward.relics)),'reliquia');const rel=R.reward.cards.map((id,i)=>({id,i,s:RUN.tier(T.DB[id])+(R.deck.some(x=>T.DB[x].name.en===T.DB[id].name.en||T.DB[x].name.en===T.DB[id].from)?2:0)})).sort((a,b)=>b.s-a.s)[0];RUN.takeCard(R,rel.i)}}
+   else if(R.stage==='shop'){const it=R.shop.items.map((x,i)=>({x,i})).filter(o=>!o.x.sold&&o.x.price<=R.coins).sort((a,b)=>RUN.tier(T.DB[b.x.id])-RUN.tier(T.DB[a.x.id]))[0];if(it)RUN.buy(R,it.i);if(R.shop.relic)RUN.buyRelic(R);if(R.lives<R.maxLives&&R.coins>=50)RUN.buyHeal(R);RUN.leave(R)}
    else if(R.stage==='rest'){RUN.restHeal(R)}
-   else if(R.stage==='event'){const e=R.evt;const first=RUN.EVENTS[e.id].ch[0].k;let r=RUN.eventChoice(R,first,e.id==='prof'?0:undefined);if(!r.ok)r=RUN.eventChoice(R,'skip');
-    if(r.battle){const spec=RUN.battleSpec(R);const w=playBattle(R,spec);RUN.battleDone(R,w,spec);if(R.stage==='reward')RUN.takeCard(R,0)}else RUN.eventLeave(R)}
+   else if(R.stage==='event'){const e=R.evt;const first=RUN.EVENTS[e.id].ch[0].k;let r=RUN.eventChoice(R,first,e.id==='prof'?0:undefined);if(!r.ok&&r.need==='evo')r=RUN.eventChoice(R,first,RUN.evolveOptions(R)[0].i);if(!r.ok)r=RUN.eventChoice(R,'skip');
+    if(r.battle){const spec=RUN.battleSpec(R);const w=playBattle(R,spec);RUN.battleDone(R,w,spec);if(R.stage==='reward'){if(R.reward.relics.length)RUN.takeRelic(R,bestRelic(R.reward.relics));RUN.takeCard(R,0)}}else RUN.eventLeave(R)}
    RUN.save&&0}
-  ok(R.over,'run termina');res[R.over]=(res[R.over]||0)+1;floors+=R.stats.floor;byP[p.id+'/'+['F','N','D'][diff]]=byP[p.id+'/'+['F','N','D'][diff]]||[0,0];byP[p.id+'/'+['F','N','D'][diff]][R.over==='win'?0:1]++;deckEnd+=R.deck.length;coinEnd+=R.coins}
+  ok(R.over,'run termina');if(R.act===2){global.A2=(global.A2||0)+1}(global.DF=global.DF||{})[R.stats.floor]=(global.DF[R.stats.floor]||0)+(R.over==='lose'?1:0);res[R.over]=(res[R.over]||0)+1;floors+=R.stats.floor;byP[p.id+'/'+['F','N','D'][diff]]=byP[p.id+'/'+['F','N','D'][diff]]||[0,0];byP[p.id+'/'+['F','N','D'][diff]][R.over==='win'?0:1]++;deckEnd+=R.deck.length;coinEnd+=R.coins}
  catch(e){errs++;console.log('ERROR run',g,e.stack.split('\n').slice(0,4).join(' | '))}}
 console.log(fails?('FALLAS '+fails):'estructura/tienda/eventos OK');
 if(wantSim)console.log({runs:N,victorias:res.win||0,derrotas:res.lose||0,pisoMedio:(floors/N).toFixed(1),mazoMedio:(deckEnd/N).toFixed(1),monedasFinal:(coinEnd/N)|0,errores:errs,ms:Date.now()-t0});
 const dd={F:[0,0],N:[0,0],D:[0,0]};for(const k in byP){dd[k.slice(-1)][0]+=byP[k][0];dd[k.slice(-1)][1]+=byP[k][1]}console.log('por dificultad (gana/pierde)',JSON.stringify(dd));
+if(wantSim)console.log('llegan al acto 2',global.A2);if(wantSim)console.log('muertes por piso efectivo',JSON.stringify(global.DF));
 process.exitCode=fails||errs?1:0;
