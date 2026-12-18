@@ -12,7 +12,7 @@ const nm=c=>c.name.es||c.name.en;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const SYMN={'{G}':'G','{R}':'R','{W}':'W','{L}':'L','{P}':'P','{F}':'F','{D}':'D','{M}':'M','{N}':'N','{C}':'C'};
 const ELET={G:'🌿',R:'🔥',W:'💧',L:'⚡',P:'🔮',F:'👊',D:'🌙',M:'⚙️',N:'🐉',C:'⭐'};
-const ei=(t,x)=>`<span class="ei" style="background:${TC[t]||'#999'}${x?';'+x:''}" title="${TN[t]||''}">${ELET[t]||'?'}</span>`;
+const ei=(t,x)=>`<svg class="ei" viewBox="0 0 24 24" role="img" aria-label="${TN[t]||''}"${x?` style="${x}"`:''}><title>${TN[t]||''}</title><use href="#e-${TC[t]?t:'C'}"/></svg>`;
 const cost=a=>`<span class="cost">${a.map(t=>ei(t)).join('')}</span>`;
 const txt=s=>esc(s||'').replace(/\{(\w)\}/g,(m,t)=>ei(t)).replace(/\n/g,'<br>');
 /* ---------- sonido ---------- */
@@ -123,7 +123,7 @@ function slotHTML(pi,s,sl){const id=`s${pi}_${s}`;const w=document.createElement
  const el=cardEl(sl.c);w.appendChild(el);w.style.setProperty('--tc',TC[sl.c.tp]||'#fff');for(const k of Object.keys(sl.st))w.classList.add('st-'+k);
  if(ui.tm&&ui.tm.targets.some(t=>t.p===pi&&t.s===s))el.classList.add('glow');
  const b=document.createElement('div');b.className='badges';
- b.innerHTML=`<div class="hpbar ${hpClass(sl)}"><i style="width:${Math.max(0,100*(sl.c.hp-sl.dmg)/sl.c.hp)}%"></i><span class="hptxt">${Math.max(0,sl.c.hp-sl.dmg)}/${sl.c.hp}</span></div><div class="ens">${sl.en.map(t=>ei(t)).join('')}</div>`;w.appendChild(b);
+ b.innerHTML=`<div class="hpbar ${hpClass(sl)}"><i style="width:${Math.max(0,100*(sl.c.hp-sl.dmg)/sl.c.hp)}%"></i><span class="hptxt">${Math.max(0,sl.c.hp-sl.dmg)}/${sl.c.hp}</span></div>`;w.appendChild(b);if(sl.en.length){const ep=document.createElement('div');ep.className='enpill';ep.innerHTML=sl.en.map(t=>ei(t)).join('');w.appendChild(ep)}
  const stt=Object.keys(sl.st);if(stt.length){const d=document.createElement('div');d.className='stat';d.innerHTML=stt.map(k=>`<span title="${k}">${{asleep:'💤',poisoned:'☠️',burned:'🔥',confused:'😵',paralyzed:'⚡'}[k]}</span>`).join('');w.appendChild(d)}
  if(sl.stack.length>1){const t=document.createElement('div');t.className='tag';t.textContent=['','Fase 1','Fase 2'][sl.c.stg]||'';if(t.textContent)w.appendChild(t)}
  w.onclick=()=>onSlot(pi,s);return w}
@@ -254,7 +254,7 @@ async function playEv(e,ctx){const G=ui.G,k=e[0];
  case'energy':{const [,pi,s,t]=e;const d=dSlot(pi,s);if(!d)break;
   if(typeof t==='string'){const src=pi===ME?(A.rc($('ezb'))||A.rc($('hand'))):(A.rc($('hn1'))||A.rc($('dk1')));const w=el$(pi,s);const to=A.rc(w);const col=TC[t]||'#fff';
    A.snd.energy(t);await A.fly({from:src,to,w:26,html:ei(t,'width:26px;height:26px;font-size:15px;line-height:24px;display:block;box-shadow:0 0 12px '+col),dur:480,arc:40,trail:col,css:'z-index:6',endScale:1});
-   d.en.push(t);renderBoard();const w2=el$(pi,s);const chip=w2&&w2.querySelector('.ens .ei:last-child');if(chip)A.run(chip,[{transform:'scale(2.4)',filter:'brightness(2.5)'},{transform:'scale(1)',filter:'none'}],{duration:380,fill:'none',easing:'ease-out'});
+   d.en.push(t);renderBoard();const w2=el$(pi,s);const chip=w2&&w2.querySelector('.enpill .ei:last-child');if(chip)A.run(chip,[{transform:'scale(2.4)',filter:'brightness(2.5)'},{transform:'scale(1)',filter:'none'}],{duration:380,fill:'none',easing:'ease-out'});
    A.ring(A.mid(A.rc(w2)),col,80,450);A.burst(A.mid(A.rc(w2)),{n:8,color:col,spread:40,dur:450,size:6});await A.wait(260)}
   else if(typeof t==='number'&&t<0){const n=-t;const w=el$(pi,s);const m=A.mid(A.rc(w));A.snd.unenergy();for(let i=0;i<n&&d.en.length;i++){const x=d.en.pop();A.fly({from:A.rc(w),to:{left:m.x-10,top:m.y-110,width:20,height:20},w:22,html:ei(x,'width:22px;height:22px;font-size:13px;line-height:20px;display:block'),dur:620,arc:10,fadeOut:true,delay:i*90,css:'z-index:6'})}renderBoard();await A.wait(420+n*60)}
   break}

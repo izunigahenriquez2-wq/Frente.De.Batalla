@@ -46,7 +46,7 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
 function emit(G,...e){if(G.rec)G.ev.push(e)}
 function log(G,pi,msg){G.log.push([G.turn,pi,msg]);if(G.log.length>200)G.log.shift();emit(G,'log',pi,msg)}
 function shuffle(G,a){for(let i=a.length-1;i>0;i--){const j=G.rng()*(i+1)|0;const x=a[i];a[i]=a[j];a[j]=x}return a}
-function flip(G){const h=G.rng()<.5;emit(G,'coin',h);return h}
+function flip(G){const m=(G.mods&&G.mods[G.cur]&&G.mods[G.cur].luck)||0;const h=G.rng()<.5+m;emit(G,'coin',h);return h}
 function nm(c){return c.name.es||c.name.en}
 function mkPlayer(deck){const P={deck:deck.slice(),hand:[],disc:[],act:null,bench:[null,null,null],pts:0,att:false,supp:false,ret:false,buf:{plus:0,names:null,retMinus:0},nt:{},shield:0,used:{},usedLast:{},usedNow:{},koTurn:-9,ez:{cur:null},evoNow:null};
  P.slots=function(){const r=[];if(this.act)r.push({s:-1,slot:this.act});for(let i=0;i<3;i++)if(this.bench[i])r.push({s:i,slot:this.bench[i]});return r};
@@ -58,7 +58,7 @@ const hp=s=>s.c.hp;
 function nameOf(s){return s.c.name.en}
 function enList(G,pi,slot){const P=G.p[pi];let dbl=false;for(const x of P.slots())if(x.slot.c.ab&&x.slot.c.ab.includes('Jungle Totem'))dbl=true;if(!dbl)return slot.en;const r=[];for(const e of slot.en){r.push(e);if(e==='G'&&slot.c.tp==='G')r.push(e)}return r}
 function canPay(cost,ens){const h={};for(const e of ens)h[e]=(h[e]||0)+1;let c=0;for(const t of cost){if(t==='C'){c++;continue}if(h[t]>0)h[t]--;else return false}let rest=0;for(const k in h)rest+=h[k];return rest>=c}
-function retreatCost(G,pi){const P=G.p[pi];if(!P.act)return 0;return Math.max(0,P.act.c.retreat-P.buf.retMinus)}
+function retreatCost(G,pi){const P=G.p[pi];if(!P.act)return 0;return Math.max(0,P.act.c.retreat-P.buf.retMinus-((G.mods&&G.mods[pi]&&G.mods[pi].ret)||0))}
 function draw(G,pi,n){const P=G.p[pi];let d=0;for(let i=0;i<n;i++){if(!P.deck.length||P.hand.length>=10)break;P.hand.push(P.deck.pop());d++}if(d)emit(G,'draw',pi,d);return d}
 function heal(G,pi,slot,n){const h=Math.min(n,slot.dmg);if(h>0){slot.dmg-=h;emit(G,'heal',pi,slotIdx(G,pi,slot),h)}return h}
 const healSlot=heal;
@@ -76,9 +76,10 @@ function oppHas(G,pi,passive){const a=G.p[pi].act;return !!(a&&a.c.ab&&a.c.ab.so
 function hitSlot(G,src,tp,s,amount,o){o=o||{};const sl=slotAt(G,tp,s);if(!sl)return 0;const P=G.p[tp];let d=amount;
  if(d<=0)return 0;
  const atkT=o.type;
- if(o.weak&&s===-1&&atkT&&sl.c.wk===atkT)d+=20;
+ if(o.weak&&s===-1&&atkT&&sl.c.wk===atkT&&!(G.mods&&G.mods[tp]&&G.mods[tp].noWeak))d+=20;
+ if(o.attack&&G.mods&&G.mods[src]&&G.mods[src].dmg&&tp!==src)d+=G.mods[src].dmg;
  if(o.weak&&s===-1)d+=o.plus||0;
- if(o.attack){d-=P.shield;d-=sl.shield;for(const n of sl.c.ab||[]){const a=ABIL[n];if(a&&a.passive==='minus')d-=a.n}
+ if(o.attack){d-=P.shield;d-=sl.shield;if(G.mods&&G.mods[tp]&&G.mods[tp].guard)d-=G.mods[tp].guard;for(const n of sl.c.ab||[]){const a=ABIL[n];if(a&&a.passive==='minus')d-=a.n}
   if(o.atkMinus)d-=o.atkMinus;
   if(sl.prevent&&sl.prevent.dmg!==false&&sl.prevent.until>=G.turn)d=0}
  d=Math.max(0,d);if(d<=0)return 0;
@@ -92,7 +93,8 @@ function hitSlot(G,src,tp,s,amount,o){o=o||{};const sl=slotAt(G,tp,s);if(!sl)ret
 function koSlot(G,pi,s){const P=G.p[pi],sl=slotAt(G,pi,s);const val=sl.c.ex?2:1;
  for(const c of sl.stack)P.disc.push(c);emit(G,'ko',pi,s,nm(sl.c));log(G,pi,nm(sl.c)+' fue derrotado');
  if(s===-1)P.act=null;else P.bench[s]=null;
- G.p[1-pi].pts+=val;emit(G,'pts',1-pi,G.p[1-pi].pts);P.koTurn=G.turn}
+ G.p[1-pi].pts+=val;emit(G,'pts',1-pi,G.p[1-pi].pts);P.koTurn=G.turn;
+ const kh=G.mods&&G.mods[1-pi]&&G.mods[1-pi].koHeal;if(kh){const a=G.p[1-pi].act;if(a)heal(G,1-pi,a,kh)}}
 function checkKO(G){const order=[1-G.cur,G.cur];
  for(let k=0;k<4;k++){let any=false;for(const pi of order){const P=G.p[pi];for(const x of P.slots()){if(x.slot.dmg>=x.slot.c.hp){koSlot(G,pi,x.s);any=true}}}if(!any)break}
  const a=G.p[0].pts>=3,b=G.p[1].pts>=3;
@@ -121,12 +123,13 @@ function gustSlot(G,pi,s){const P=G.p[pi];const sl=P.bench[s];if(!sl||!P.act)ret
 T.newGame=function(o){
  const seed=o.seed==null?(Math.random()*4e9|0):o.seed;const rng=mulberry32(seed);
  const G={seed,rng,turn:0,cur:0,first:0,p:[null,null],phase:'setup',pend:null,over:false,winner:null,why:'',log:[],ev:[],rec:!!o.rec,counterQ:[],endReq:false,startReq:false,setupDone:[false,false],bot:o.bot||[0,1]};
+ G.mods=[Object.assign({},o.mods&&o.mods[0]),Object.assign({},o.mods&&o.mods[1])];
  G.p[0]=mkPlayer(o.decks[0]);G.p[1]=mkPlayer(o.decks[1]);
  for(const P of G.p){shuffle(G,P.deck);
   /* mano inicial de 5 con al menos 1 Básico garantizado */
   const bi=P.deck.findIndex(c=>c.cat==='Pokemon'&&c.basic);
   if(bi>=0){P.hand.push(P.deck.splice(bi,1)[0])}
-  while(P.hand.length<5&&P.deck.length)P.hand.push(P.deck.shift());
+  while(P.hand.length<5+((G.mods[G.p.indexOf(P)]&&G.mods[G.p.indexOf(P)].extraCards)||0)&&P.deck.length)P.hand.push(P.deck.shift());
   shuffle(G,P.hand)}
  G.first=o.first!=null?o.first:(rng()<.5?0:1);G.cur=G.first;return G};
 /* colocar Pokémon iniciales: act = índice de mano (Básico), bench = índices de mano */
@@ -135,13 +138,15 @@ T.setup=function(G,pi,act,bench){if(G.phase!=='setup'||G.setupDone[pi])return fa
  for(const i of picks){const c=P.hand[i];if(!c||!(c.cat==='Pokemon'&&c.basic))return false}
  const cards=picks.map(i=>P.hand[i]);const sorted=picks.slice().sort((a,b)=>b-a);for(const i of sorted)P.hand.splice(i,1);
  P.act=mkSlot(G,cards[0]);for(let k=1;k<cards.length;k++)P.bench[k-1]=mkSlot(G,cards[k]);G.setupDone[pi]=true;
- if(G.setupDone[0]&&G.setupDone[1]){G.phase='play';G.turn=0;G.cur=G.first;G.startReq=false;startTurn(G)}return true};
+ if(G.setupDone[0]&&G.setupDone[1]){for(const q of [0,1]){const n=G.mods[q].startEnergy||0,Q=G.p[q];for(let i=0;i<n&&Q.act;i++)attachEn(G,q,Q.act,Q.types[G.rng()*Q.types.length|0])}G.phase='play';G.turn=0;G.cur=G.first;G.startReq=false;startTurn(G)}return true};
 function startTurn(G){
  G.turn++;if(G.turn>60){const a=G.p[0].pts,b=G.p[1].pts;endGame(G,a===b?-1:a>b?0:1,'límite de turnos');return}
  const P=G.p[G.cur];P.att=false;P.supp=false;P.ret=false;P.buf={plus:0,names:null,retMinus:0};P.usedNow={};P.evoNow=null;
  for(const x of P.slots()){/* efectos "hasta tu próximo turno" ya se limpian al final */}
  draw(G,G.cur,1);
- P.ez.cur=G.turn===1?null:P.types[G.rng()*P.types.length|0];
+ const M=(G.mods&&G.mods[G.cur])||{};
+ if(M.regen&&P.act&&P.act.dmg>0)heal(G,G.cur,P.act,M.regen);
+ P.ez.cur=(G.turn===1&&!M.firstEnergy)?null:P.types[G.rng()*P.types.length|0];
  emit(G,'turn',G.cur,G.turn,P.ez.cur);log(G,G.cur,'— Turno '+G.turn+' —')}
 function endTurn(G){
  const P=G.p[G.cur],O=G.p[1-G.cur];
