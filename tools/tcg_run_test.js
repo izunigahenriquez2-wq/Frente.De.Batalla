@@ -36,6 +36,8 @@ for(let s=0;s<300;s++){const R=RUN.newRun(T.PRESETS[s%T.PRESETS.length].id,s%3,s
   R.stage='event';R.evt={node:nd.id,id:k,res:null,relic:'garra'};R.coins=100;
   for(const ch of RUN.EVENTS[k].ch){const R2=JSON.parse(JSON.stringify(R));let r=RUN.eventChoice(R2,ch.k,ch.k==='remove'||ch.k==='dup'||ch.k==='trade'?0:undefined);
    if(ch.k==='trade'&&!r.ok)r=RUN.eventChoice(R2,ch.k,3);
+   if(!r.ok&&r.need==='mut'){const ix=R2.deck.findIndex((x,i)=>RUN.canMutate(R2,i));r=RUN.eventChoice(R2,ch.k,ix);if(r.need==='mutopt')r=RUN.eventChoice(R2,ch.k,ix,r.opts[0])}
+   if(!r.ok&&r.need==='deck'&&ch.k==='swap')r=RUN.eventChoice(R2,'swap',0);
    if(ch.k==='train'&&!r.ok&&r.need==='evo'){const o=RUN.evolveOptions(R2);r=o.length?RUN.eventChoice(R2,'train',o[0].i):{ok:true}}
    if(['blood','pay','buy'].includes(ch.k))ok(r.ok&&R2.relics.includes('garra'),'evento da reliquia '+k);
    ok(r.ok||r.why,'evento '+k+'/'+ch.k+' '+JSON.stringify(r));
@@ -74,6 +76,28 @@ for(let s=0;s<300;s++){const R=RUN.newRun(T.PRESETS[s%T.PRESETS.length].id,s%3,s
  const W=RUN.newRun('agua',1,50,{asc:2});W.over='win';const W0=RUN.newRun('agua',1,50);W0.over='win';ok(RUN.starsFor(W)>RUN.starsFor(W0)-1&&RUN.starsFor(W0)>=10,'estrellas');
  const L=RUN.newRun('agua',1,51);L.over='lose';ok(RUN.starsFor(L)>=1,'estrellas mínimas');
  const S=JSON.parse(JSON.stringify(R));delete S.asc;delete S.shopDisc;global.localStorage={getItem:()=>JSON.stringify(S),setItem(){},removeItem(){}};const Ld=RUN.load();ok(Ld.asc===0&&Ld.shopDisc===0,'carga antigua con meta')}
+/* --- Fase 5: mutaciones y nodos nuevos --- */
+{const R=RUN.newRun('fuego',1,61);const idx=R.deck.findIndex((id,i)=>RUN.canMutate(R,i));ok(idx>=0,'hay Pokémon mutable');const base=T.DB[R.deck[idx]];const st={};
+ const opts=RUN.mutOptions(R,idx,st);ok(opts.length>0&&opts.length<=3,'opciones de mutación');ok(JSON.stringify(RUN.mutOptions(R,idx,st))===JSON.stringify(opts),'opciones estables');
+ ok(!RUN.applyMut(R,idx,'zz',st),'mutación inválida');const code=opts[0];ok(RUN.applyMut(R,idx,code,st),'aplicar mutación');const m=T.DB[R.deck[idx]];ok(m.mut===code&&m.id===RUN.baseId(R.deck[idx])+'~'+code&&m.name.en===base.name.en,'carta mutada registrada');
+ if(code==='h')ok(m.hp===base.hp+20,'PS+20');if(code==='a')ok(m.atk.find(a=>a.dn>0).dn===base.atk.find(a=>a.dn>0).dn+10,'daño+10');if(code==='r')ok(m.retreat===base.retreat-1,'retirada');if(code==='c')ok(m.atk[0].cs.length===base.atk[0].cs.length-1,'coste');
+ ok(JSON.stringify(base)===JSON.stringify(T.DB[RUN.baseId(m.id)]),'carta base intacta');
+ const deckBefore=R.deck.length;ok(RUN.copies(R,base)>=1,'copias por nombre');
+ const G=T.newGame({decks:[RUN.myDeck(R),RUN.enemyDeck({preset:'agua',hpd:0})],seed:5});ok(G.p[0].deck.length+G.p[0].hand.length===deckBefore,'motor acepta cartas mutadas');
+ for(let k=0;k<3;k++){const o=RUN.mutOptions(R,idx,st);if(o.length)RUN.applyMut(R,idx,o[0],st)}ok(RUN.mutOf(R.deck[idx]).length<=2,'máximo 2 mutaciones');
+ const store={};global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>{store[k]=v},removeItem:k=>{delete store[k]}};
+ const mid=R.deck[idx];RUN.save(R);delete T.DB[mid];const L=RUN.load();ok(L&&L.deck.includes(mid)&&T.DB[mid],'guardado restaura cartas mutadas')}
+{let seen={forge:0,chest:0};for(let sd=0;sd<60;sd++){const R=RUN.newRun('agua',1,sd);for(const f of R.map)for(const n of f){if(n.t==='forge'||n.t==='chest')seen[n.t]++}ok(R.map.slice(2,8).some(f=>f.some(n=>n.t==='forge')),'forja garantizada pisos 3-8')}ok(seen.forge>0&&seen.chest>0,'nodos nuevos aparecen')}
+{const R=RUN.newRun('agua',1,77);const nd=R.map[0][0];R.pos=null;R.cur=null;nd.t='forge';ok(RUN.enter(R,nd.id)&&R.stage==='event'&&R.evt.id==='forge','entrar a forja');
+ let r=RUN.eventChoice(R,'mutate');ok(!r.ok&&r.need==='mut','forja pide Pokémon');const ix=R.deck.findIndex((x,i)=>RUN.canMutate(R,i));r=RUN.eventChoice(R,'mutate',ix);ok(!r.ok&&r.need==='mutopt','forja pide mutación');
+ r=RUN.eventChoice(R,'mutate',ix,r.opts[0]);ok(r.ok&&RUN.mutOf(R.deck[ix]).length===1,'forja muta');RUN.eventLeave(R);ok(R.stage==='map','sale de forja')}
+{const R=RUN.newRun('agua',1,78);const nd=R.map[0][0];nd.t='chest';RUN.enter(R,nd.id);const c0=R.coins,d0=R.deck.length,r0=R.relics.length;const r=RUN.eventChoice(R,'loot');ok(r.ok&&(R.coins>c0||R.deck.length>d0||R.relics.length>r0),'cofre da algo')}
+{const R=RUN.newRun('agua',1,79);R.coins=200;const nd=R.map.flat().find(n=>n.t==='shop')||R.map[1][0];R.stage='shop';R.cur=nd.id;R.shop={node:nd.id,items:[],mutUsed:false};const ix=R.deck.findIndex((x,i)=>RUN.canMutate(R,i));const o=RUN.mutOptions(R,ix,R.shop);const r=RUN.buyMut(R,ix,o[0]);ok(r.ok&&R.coins===140&&R.shop.mutUsed,'mutación en tienda 60');ok(!RUN.buyMut(R,ix,o[0]).ok,'solo una vez')}
+{for(const k of ['lab','caravan']){const R=RUN.newRun('agua',1,80);R.deck.push(...R.deck.slice(0,3));const nd=R.map[0][0];RUN.enter(R,nd.id);R.stage='event';R.evt={node:nd.id,id:k,res:null};let r;
+  if(k==='lab')r=RUN.eventChoice(R,'drinkmut');else r=RUN.eventChoice(R,'sellall');ok(r.ok,'evento '+k)}}
+/* --- Fase 5: mazos rivales aleatorios --- */
+{let withList=0,tot=0;for(let sd=0;sd<80;sd++){const R=RUN.newRun('agua',1,sd);for(const f of R.map)for(const n of f)if(n.enemy){tot++;const d=RUN.enemyDeck(n.enemy);ok(d.length===20&&d.every(Boolean),'mazo rival de 20');if(n.enemy.list){withList++;ok(n.enemy.kind!=='boss','jefes con mazo fijo');ok(d.filter(c=>c.basic).length>=5,'mazo aleatorio con básicos')}}}
+ ok(withList>tot*.2&&withList<tot*.6,'proporción de mazos aleatorios razonable ('+withList+'/'+tot+')')}
 /* --- guardado / carga en combate cuenta como derrota --- */
 {const store={};global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>{store[k]=v},removeItem:k=>{delete store[k]}};
  const R=RUN.newRun('fuego',1,3);RUN.enter(R,R.map[0][0].id);RUN.battleSpec(R);RUN.save(R);const L=RUN.load();ok(L&&L.lives===R.lives-1&&L.stage==='map','cargar en combate = derrota');

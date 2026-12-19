@@ -222,7 +222,7 @@ function runPost(G,pi,ctx,op){const P=G.p[pi],O=G.p[1-pi],sl=ctx.slot,oa=O.act;
   case'switchSelf':{const t=ctx.tgt&&ctx.tgt.p===pi&&ctx.tgt.s>=0?ctx.tgt.s:bestBench(G,pi);if(t>=0&&P.bench[t])gustSlot(G,pi,t);break}
   case'switchOpp':forceSwitch(G,1-pi);break;
   case'zoneAttach':zoneAttach(G,pi,sl,op,ctx);break;
-  case'zoneAttachNames':{const x=P.slots().find(s=>ownNames(s.slot.c,op.names));if(x)attachEn(G,pi,x.slot,op.t);break}
+  case'zoneAttachNames':{const pk=ctx.tgt&&slotAt(G,pi,ctx.tgt.s);const x=pk&&ownNames(pk.c,op.names)?{slot:pk}:P.slots().find(s=>ownNames(s.slot.c,op.names));if(x)attachEn(G,pi,x.slot,op.t);break}
   case'zoneAttachUntil':{let h=0;while(flip(G))h++;const x=ctx.tgt&&slotAt(G,pi,ctx.tgt.s)?{slot:slotAt(G,pi,ctx.tgt.s)}:P.slots().filter(s=>s.slot.c.tp===op.tt).sort((a,b)=>b.slot.en.length-a.slot.en.length)[0];if(x)for(let i=0;i<h;i++)attachEn(G,pi,x.slot,op.t);break}
   case'fetchType':{const i=P.deck.findIndex(c=>c.cat==='Pokemon'&&c.tp===op.t);if(i>=0){const idxs=P.deck.map((c,k)=>c.cat==='Pokemon'&&c.tp===op.t?k:-1).filter(k=>k>=0);const k=idxs[G.rng()*idxs.length|0];if(P.hand.length<10)P.hand.push(P.deck.splice(k,1)[0])}break}
   case'fetchBasic':{const idxs=P.deck.map((c,k)=>c.cat==='Pokemon'&&c.basic?k:-1).filter(k=>k>=0);if(idxs.length&&P.hand.length<10){P.hand.push(P.deck.splice(idxs[G.rng()*idxs.length|0],1)[0]);emit(G,'draw',pi,1)}break}
@@ -255,8 +255,8 @@ function zoneAttach(G,pi,sl,op,ctx){const P=G.p[pi];let n=op.n||0;
  let targets=[];if(op.to==='benchType')targets=benchOf(P).filter(s=>s.c.tp===op.tt);
  else if(op.to==='bench2')targets=ctx.tgts?ctx.tgts.map(i=>P.bench[i]).filter(Boolean):benchOf(P).slice(0,2);
  if(!targets.length)return;
- if(op.to==='benchType'&&ctx.tgt&&ctx.tgt.s>=0&&n===1&&P.bench[ctx.tgt.s]&&P.bench[ctx.tgt.s].c.tp===op.tt)targets=[P.bench[ctx.tgt.s]];
- for(let i=0;i<n;i++){const t=op.to==='bench2'?targets[i%targets.length]:targets.slice().sort((a,b)=>a.en.length-b.en.length)[0];if(t)attachEn(G,pi,t,op.t)}}
+ if(op.to==='benchType'&&ctx.tgt&&ctx.tgt.s>=0&&P.bench[ctx.tgt.s]&&P.bench[ctx.tgt.s].c.tp===op.tt)targets=[P.bench[ctx.tgt.s]];
+ for(let i=0;i<n;i++){const t=op.to==='bench2'?targets[i%targets.length]:targets.length===1?targets[0]:targets.slice().sort((a,b)=>a.en.length-b.en.length)[0];if(t)attachEn(G,pi,t,op.t)}}
 
 /* ---------- acciones ---------- */
 function slotsMatching(P,f){return P.slots().filter(f)}
@@ -303,6 +303,7 @@ T.legal=function(G,pi){
 function specialAttackTargets(G,pi,at){const O=G.p[1-pi],P=G.p[pi];
  for(const op of at.ops){if(op.k==='hitOne'||op.k==='splashOne'){const l=[];for(const x of O.slots()){if(op.bench&&x.s===-1)continue;l.push({p:1-pi,s:x.s})}return l.length?l:null}
   if(op.k==='switchSelf'){const l=[];P.bench.forEach((s,i)=>{if(s)l.push({p:pi,s:i})});return l.length?l:null}
+  if(op.k==='zoneAttach'&&op.to==='benchType'){const l=[];P.bench.forEach((s,i)=>{if(s&&s.c.tp===op.tt)l.push({p:pi,s:i})});return l.length>1?l:null}
   if(op.k==='gust'){const l=[];O.bench.forEach((s,i)=>{if(s)l.push({p:1-pi,s:i})});return l.length?l:null}}
  return null}
 /* objetivos de un entrenador: [] = sin objetivo (se usa directo), null = no jugable, lista = opciones */
@@ -310,7 +311,7 @@ function trainerTargets(G,pi,c){const P=G.p[pi],ops=c.ops||[];if(!ops.length)ret
  for(const op of ops){
   if(op.k==='healOne'){const l=P.slots().filter(x=>x.slot.dmg>0&&(!op.t||x.slot.c.tp===op.t)).map(x=>({p:pi,s:x.s}));return l.length?l:null}
   if(op.k==='zoneAttachUntil'){const l=P.slots().filter(x=>x.slot.c.tp===op.tt).map(x=>({p:pi,s:x.s}));return l.length?l:null}
-  if(op.k==='zoneAttachNames'){return P.slots().some(s=>ownNames(s.slot.c,op.names))?[]:null}
+  if(op.k==='zoneAttachNames'){const l=P.slots().filter(x=>ownNames(x.slot.c,op.names)).map(x=>({p:pi,s:x.s}));return l.length?(l.length>1?l:[]):null}
   if(op.k==='bounce'){return P.act&&op.names.includes(P.act.c.name.en)?[]:null}
   if(op.k==='moveAll'){return P.act&&(!op.names||ownNames(P.act.c,op.names))&&P.bench.some(b=>b&&b.en.includes(op.t))?[]:null}
   if(op.k==='switchOpp'){return O_hasBench(G,pi)?[]:null}

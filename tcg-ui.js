@@ -8,7 +8,7 @@ let SAVE={wins:0,losses:0,draws:0,diff:1,deck:'fuego',best:0};
 try{Object.assign(SAVE,JSON.parse(localStorage.getItem(SAVEK)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(SAVEK,JSON.stringify(SAVE))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-const nm=c=>c.name.es||c.name.en;
+const nm=c=>(c.name.es||c.name.en)+(c.mut?' '+[...c.mut].map(k=>(window.TCGRUN&&TCGRUN.MUTS[k]||{ic:''}).ic).join(''):'');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const SYMN={'{G}':'G','{R}':'R','{W}':'W','{L}':'L','{P}':'P','{F}':'F','{D}':'D','{M}':'M','{N}':'N','{C}':'C'};
 const ELET={G:'🌿',R:'🔥',W:'💧',L:'⚡',P:'🔮',F:'👊',D:'🌙',M:'⚙️',N:'🐉',C:'⭐'};
@@ -29,7 +29,7 @@ function fallbackCard(c){
  return d}
 function cardEl(c){const el=document.createElement('div');el.className='card'+(c.ex||RUNTIER(c)>=4?' holo':'');const urls=imgUrls(c);let i=0;
  const im=document.createElement('img');im.alt=nm(c);im.draggable=false;
- im.onerror=()=>{i++;if(i<urls.length)im.src=urls[i];else{im.remove();el.appendChild(fallbackCard(c))}};im.src=urls[0];el.appendChild(im);return el}
+ im.onerror=()=>{i++;if(i<urls.length)im.src=urls[i];else{im.remove();el.appendChild(fallbackCard(c))}};im.src=urls[0];el.appendChild(im);if(c.mut){const b=document.createElement('span');b.className='mutb';b.textContent='🧬'+c.mut.length;el.appendChild(b)}return el}
 function backEl(){const e=document.createElement('div');e.className='card';e.style.background='linear-gradient(135deg,#c33,#7a1c1c)';return e}
 
 /* ---------- estado de la UI ---------- */
@@ -42,7 +42,7 @@ function closeOv(){const o=$('ov');if(o)o.remove()}
 function closeSheet(){const s=$('sheet');if(s)s.remove();ui.sel=null}
 
 /* ---------- menús ---------- */
-function menu(){ui.G=null;ui.hook=null;$('handwrap').style.display='none';root.innerHTML='';closeSheet();$('turnTxt').textContent='Frente de Batalla · TCG';$('runhud').innerHTML='';
+function menu(){try{window.TCGMUSIC&&TCGMUSIC.set('menu')}catch(e){}ui.G=null;ui.hook=null;$('handwrap').style.display='none';root.innerHTML='';closeSheet();$('turnTxt').textContent='Frente de Batalla · TCG';$('runhud').innerHTML='';
  const run=window.TCGRUN.load();
  overlay(`<div class="logo">TCG<small>AVENTURA ROGUELIKE</small></div><p class="sub">Recorre el mapa, mejora tu mazo con cartas reales de Pokémon TCG Pocket y derrota al líder del gimnasio.</p>
  <div class="col"><button class="btn" id="mRun" style="background:linear-gradient(#f0b429,#c47f0a);box-shadow:0 3px 0 #6b4300;font-size:16px;padding:12px">${run?'▶ Continuar aventura':'🗺 Nueva aventura'}</button><button class="btn alt" id="mColl">📚 Álbum (${window.TCGRUNUI?window.TCGRUNUI.albumStats().o:'…'}/${T.canonCards().filter(T.playable).length})</button><button class="btn alt" id="mUp">⭐ Mejoras (${SAVE.stars||0})</button><button class="btn alt" id="mHelp">❓ Cómo se juega</button><a class="btn ghost" href="index.html" style="text-align:center;text-decoration:none">← Volver al portal</a></div>
@@ -51,6 +51,8 @@ function menu(){ui.G=null;ui.hook=null;$('handwrap').style.display='none';root.i
  $('mRun').onclick=()=>window.TCGRUNUI.home();$('mColl').onclick=()=>window.TCGRUNUI.album();$('mUp').onclick=()=>window.TCGRUNUI.upgrades();$('mHelp').onclick=help}
 function help(){overlay(`<h2>Cómo se juega</h2><div class="rules"><ul>
  <li><b>La aventura:</b> elige un mazo de 20 cartas y recorre un mapa de ${window.TCGRUN.FLOORS} pisos. Cada nodo es un combate ⚔️, una élite 👑, una tienda 🛒, un descanso 🏕️ o un misterio ❓. El último es un <b>líder de gimnasio</b>; al vencerlo pasas al <b>Acto II</b> (otro mapa, rivales más duros) y el final es el <b>Campeón</b>.</li>
+ <li><b>Forja ⚒️ y mutaciones 🧬:</b> en las forjas, la tienda y algunos misterios puedes mutar un Pokémon (+20 PS, +10 daño, retirada −1 o primer ataque más barato; máx. 2 por carta). Los cofres 🧰 guardan monedas, cartas raras o reliquias. Algunos rivales usan mazos improvisados.</li>
+ <li><b>Música 🎵:</b> estilo 8-bit lo-fi jazz sintetizado; el botón de arriba la silencia.</li>
  <li><b>Reliquias 🎁:</b> objetos permanentes con poderes (+daño, escudo, curación, energía inicial, descuentos…). Las ganas al vencer élites 👑 y jefes, o las compras en tienda y misterios. Toca sus iconos para leerlas. Las élites y campeones tienen <b>rasgos</b> (iconos rojos) que cambian cómo luchan.</li>
  <li><b>Vidas ♥:</b> si pierdes un combate pierdes una vida; sin vidas, la aventura termina. Las <b>monedas 🪙</b> sirven en la tienda.</li>
  <li><b>Tu mazo crece:</b> tras cada victoria eliges 1 de 3 cartas. Quita cartas flojas, evoluciona Pokémon en los descansos y ten ojo con los tipos de energía de tu mazo.</li>
@@ -74,7 +76,7 @@ function collection(filt){filt=filt||{t:'all',q:'',k:'all'};const all=T.canonCar
  document.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{filt.t=e.dataset.t;collection(filt)});
  document.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{filt.k=filt.k===e.dataset.k?'all':e.dataset.k;collection(filt)});
  $('q').oninput=e=>{filt.q=e.target.value;clearTimeout(collection.h);collection.h=setTimeout(()=>{collection(filt);const q=$('q');q.focus();q.setSelectionRange(99,99)},250)};$('b3').onclick=menu}
-function cardInfoHTML(c,slot){let h=`<h3>${esc(nm(c))}</h3>`;
+function cardInfoHTML(c,slot){let h=`<h3>${esc(nm(c))}</h3>`;if(c.mut)h+=`<div class="mutinfo">🧬 Mutaciones: ${[...c.mut].map(k=>{const m=TCGRUN.MUTS[k];return m?esc(m.ic+' '+m.n+' ('+m.d+')'):''}).join(' · ')}</div>`;
  if(c.cat==='Pokemon'){h+=`<div>${ei(c.tp)} ${esc({Basic:'Básico',Stage1:'Fase 1',Stage2:'Fase 2'}[c.stage]||'')}${c.ex?' · <b>ex</b> (2 puntos)':''} · <b>${c.hp} PS</b>${slot?` <span style="color:#ff9a8a">(−${slot.dmg})</span>`:''}${c.from?` · evoluciona de ${esc(c.from)}`:''}</div>`;
   for(const a of c.abil||[])h+=`<div class="mv"><div class="t"><span>✦ Habilidad: ${esc(a.name.es||a.name.en)}</span></div><small>${txt(a.eff.es||a.eff.en)}</small></div>`;
   for(const a of c.atk)h+=`<div class="mv"><div class="t"><span>${cost(a.cs)} ${esc(a.name.es||a.name.en)}</span><span>${esc(a.dmg||'')}</span></div>${a.eff?`<small>${txt(a.eff.es||a.eff.en)}</small>`:''}</div>`;
