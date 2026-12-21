@@ -150,9 +150,32 @@ SV.ARCH_OVERRIDE={52:'thief',53:'thief',92:'summoner',93:'summoner',94:'summoner
 SV.ARCH_TYPE={flying:'fast',bug:'fast',electric:'fast',rock:'tank',steel:'tank',ground:'tank',psychic:'ranged',water:'ranged',fire:'ranged',dark:'ranged',ghost:'ranged',
  fighting:'chase',poison:'ranged',normal:'chase',grass:'chase',ice:'ranged',fairy:'healer',dragon:'charger'};
 /* jefes: [dex, intervalo de aparición]. Cada 3 min. */
-SV.BOSSES=[95,76,143,130,149,68,94,112,115,6,9,3];
+SV.BOSSES=[76,143,68,112,115,65,103,106,107,134,135];/* jefes periódicos (cada 3 min); Onix, IronJaw y los legendarios van a los portales */
 /* legendarios de los portales: [dex, tipo del arena] */
-SV.RIFTS=[[144,'ice'],[145,'electric'],[146,'fire'],[150,'psychic'],[151,'psychic'],[149,'dragon'],[130,'water'],[94,'ghost']];
+SV.RIFTS=[[1160,'water'],[95,'rock'],[144,'ice'],[145,'electric'],[146,'fire'],[150,'psychic'],[151,'psychic'],[149,'dragon'],[130,'water'],[94,'ghost'],[448,'fighting'],[257,'fire'],[487,'ghost'],[386,'psychic'],[241,'normal'],[99,'water']];
+/* botín único al vencer a un jefe de portal (objeto de Ecos) */
+it('ironjaw_hook','Garfio de IronJaw',':n_iron_horn:','+22% daño y recuperas 8% del daño que infliges. Botín único de IronJaw.',{dmg:.22,ls:.08,max:1,boss:1});
+it('stone_plate','Coraza Pétrea',':n_pyramid:','+3 defensa y +12% de vida. Botín único de Onix.',{def:3,hp:.12,max:1,boss:1});
+SV.BOSS_DROP={1160:'ironjaw_hook',95:'stone_plate'};
+/* efectos de ataque de los enemigos por tipo (tiras de assets/fx): proyectil, anillo, impacto, zona, pilar, rayo */
+SV.EFX={normal:{shot:'Swift_Star',ring:'Swift_Star',hit:'Hit_Neutral',area:'Giga_Impact_Front',zone:'Giga_Impact_Front',pillar:'Rock_Smash',beam:'Swift_Star'},
+ fire:{shot:'Ember',ring:'Fire_Spin_Fireball',hit:'Flare_Blitz_Hit_Front',area:'Eruption',zone:'Lava_Plume_Fire',pillar:'Sacred_Fire_Pillar',beam:'Flamethrower'},
+ water:{shot:'Bubbles_Blue',ring:'Bubbles_Blue',hit:'Water_Spout_Splash',area:'Water_Spout_Splash',zone:'Water_Column_Ranger',pillar:'Water_Column_Ranger',beam:'Hydro_Cannon'},
+ electric:{shot:'Spark',ring:'Spark',hit:'Discharge_Hit',area:'Discharge_Hit',zone:'Shock_Wave',pillar:'Charge_Beam_Hit',beam:'Shock_Wave'},
+ grass:{shot:'Razor_Leaf',ring:'Magical_Leaf',hit:'Leaf_Storm_Hit',area:'Petal_Dance_Front',zone:'Leech_Seed_Sprout',pillar:'Vine_Whip_2',beam:'Energy_Ball'},
+ ice:{shot:'Ice_Ball',ring:'Hail',hit:'Ice_Fang_Hit',area:'Sheer_Cold_Front',zone:'Ice_Pieces',pillar:'Ice_Shard_Hit',beam:'Icy_Wind_Particle'},
+ fighting:{shot:'Aura_Sphere',ring:'Aura_Sphere',hit:'Close_Combat',area:'Close_Combat',zone:'Focus_Blast_Hit',pillar:'Force_Palm_Hit',beam:'Aura_Sphere'},
+ poison:{shot:'Sludge',ring:'Sludge',hit:'Poison_Jab',area:'Gunk_Shot_Hit',zone:'Poison_Trap_Spike',pillar:'Poison_Trap_Spike',beam:'Sludge'},
+ ground:{shot:'Mud_Shot_Ball',ring:'Mud_Bomb_Ball',hit:'Mud_Bomb_Hit',area:'Earthquake_Ranger',zone:'Fissure',pillar:'Earth_Power_Eruption',beam:'Mud'},
+ flying:{shot:'Razor_Wind',ring:'Gust',hit:'Brave_Bird_Hit',area:'Wing_Attack',zone:'Gust',pillar:'Sky_Uppercut',beam:'Razor_Wind'},
+ psychic:{shot:'Light_Ball_Purple',ring:'Confuse_Ray',hit:'Psycho_Cut',area:'Psycho_Boost_Back',zone:'Zen_Headbutt_Hit',pillar:'Psycho_Cut_Cut',beam:'Confuse_Ray'},
+ bug:{shot:'Signal_Beam',ring:'Bug_Buzz',hit:'X_Scissor',area:'Bug_Buzz',zone:'X_Scissor',pillar:'Megahorn_Front',beam:'Signal_Beam'},
+ rock:{shot:'Stone_Edge_Rock',ring:'Rock_Piece_Rotating',hit:'Rock_Smash',area:'Rock_Wrecker_Hit',zone:'Stealth_Rock_Front',pillar:'Rock_Smash_Front',beam:'Stone_Edge_Rock'},
+ ghost:{shot:'Shadow_Ball',ring:'Will_O_Wisp',hit:'Shadow_Claw_Hit',area:'Shadow_Force_Hit',zone:'Curse',pillar:'Shadow_Force_Hit',beam:'Shadow_Ball'},
+ dragon:{shot:'Dragon_Pulse_Ball',ring:'Dragon_Pulse_Ball',hit:'Slash',area:'Earth_Power_Eruption',zone:'Dark_Pulse_Front',pillar:'Dragon_Pulse_Ball',beam:'Dragon_Pulse_Ball'},
+ dark:{shot:'Shadow_Ball',ring:'Spite',hit:'Night_Slash_Hit',area:'Dark_Pulse_Front',zone:'Torment',pillar:'Sucker_Punch_Hit',beam:'Shadow_Ball'},
+ steel:{shot:'Magnet_Bomb',ring:'Metal_Claw',hit:'Iron_Head',area:'Flash_Cannon_Release',zone:'Metal_Burst_Hit',pillar:'Gyro_Ball_Hit',beam:'Flash_Cannon_Release'},
+ fairy:{shot:'Light_Ball_Pink',ring:'Sweet_Kiss_Angel',hit:'Mirror_Shot_Hit',area:'Tri_Attack_Hit',zone:'Synthesis_Sparkle',pillar:'Sweet_Kiss_Angel',beam:'Light_Ball_Pink'}};
 
 /* ---------- pickups ---------- */
 SV.WIN_MIN=15;

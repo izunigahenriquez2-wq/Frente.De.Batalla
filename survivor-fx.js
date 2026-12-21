@@ -15,6 +15,8 @@ FX.fxStrip=function(name){const i=FX.img('assets/fx/'+name+'.None.png');if(i.ld!
 /* frame de una animación: t en segundos desde su inicio; loop=true repite; len=duración objetivo para una sola pasada */
 FX.frame=function(dur,t,loop,len){const tot=dur.reduce((a,b)=>a+b,0)||.1;const k=len?tot/len:1;let x=t*k;if(loop)x%=tot;else if(x>=tot)return dur.length-1;let a=0;for(let i=0;i<dur.length;i++){a+=dur[i];if(x<a)return i}return dur.length-1};
 
+/* sprite de brillo cacheado por color: dibujarlo es mucho más barato que crear un degradado radial por frame */
+const GL={};FX.glowSprite=function(col){let c=GL[col];if(c)return c;c=GL[col]=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,col);r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return c};
 /* ---------- partículas ---------- */
 const PT=FX.PT=[];
 FX.reset=()=>{PT.length=0;FX.rings.length=0;FX.slashes.length=0;FX.fl=0;FX.banner=null;FX.bars=0};
@@ -37,7 +39,7 @@ FX.drawParticles=function(cx){
  for(const p of PT){const f=p.t/p.l,a=1-f;
   if(p.k==='s'){cx.globalCompositeOperation='lighter';cx.globalAlpha=a;cx.fillStyle=p.c;const s=p.s*(1-f*.5);cx.fillRect(p.x-s/2,p.y-s/2,s,s);cx.globalCompositeOperation='source-over'}
   else if(p.k==='m'){cx.globalAlpha=a*.45;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.s*(.6+f),0,TAU);cx.fill()}
-  else if(p.k==='g'){cx.globalCompositeOperation='lighter';cx.globalAlpha=a*.8;const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s);g.addColorStop(0,p.c);g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.fillRect(p.x-p.s,p.y-p.s,p.s*2,p.s*2);cx.globalCompositeOperation='source-over'}
+  else if(p.k==='g'){cx.globalCompositeOperation='lighter';cx.globalAlpha=a*.8;cx.drawImage(FX.glowSprite(p.c),p.x-p.s,p.y-p.s,p.s*2,p.s*2);cx.globalCompositeOperation='source-over'}
   else if(p.k==='*'){cx.globalCompositeOperation='lighter';cx.globalAlpha=a;cx.fillStyle=p.c;const s=p.s*(.6+.4*Math.sin(p.t*30));cx.beginPath();cx.moveTo(p.x,p.y-s*1.4);cx.lineTo(p.x+s*.4,p.y);cx.lineTo(p.x,p.y+s*1.4);cx.lineTo(p.x-s*.4,p.y);cx.closePath();cx.fill();cx.beginPath();cx.moveTo(p.x-s*1.4,p.y);cx.lineTo(p.x,p.y+s*.4);cx.lineTo(p.x+s*1.4,p.y);cx.lineTo(p.x,p.y-s*.4);cx.closePath();cx.fill();cx.globalCompositeOperation='source-over'}
   else if(p.k==='t'){const sc=p.t<.12?1+(1-p.t/.12)*.6:1;cx.save();cx.translate(p.x,p.y);cx.scale(sc,sc);cx.globalAlpha=Math.min(1,a*2);cx.font='900 '+p.s+'px Nunito,sans-serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='rgba(0,0,0,.8)';cx.strokeText(p.txt,0,0);cx.fillStyle=p.c;cx.fillText(p.txt,0,0);cx.restore()}}
  cx.globalAlpha=1;
