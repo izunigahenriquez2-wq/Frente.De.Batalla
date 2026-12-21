@@ -33,7 +33,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:700 14
 .card.pick.item{border-color:#5a7fd0}.card.pick.new{border-color:#5ed16a}
 .pips{color:#ffd34a;letter-spacing:2px;font-size:11px}
 .chip{display:inline-block;font:800 10px Nunito,sans-serif;font-style:normal;color:#10151a;padding:2px 6px;border-radius:9px;margin:1px}.chip.s{font-size:13px;background:#22404a;padding:1px 4px}
-.th{display:inline-block;overflow:hidden;position:relative}
+.thi{display:block}.th{display:inline-block;overflow:hidden;position:relative}
 .help ul{text-align:left;line-height:1.5;padding-left:20px;margin:8px 0}.help li{margin:6px 0;font-weight:600;color:#d4e2dd}
 .mv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;text-align:left;margin:10px 0}.mv div{background:#12262f;border-radius:8px;padding:6px 8px}.mv small{display:block;color:#a9c2ba;font-weight:600;font-size:11px}
 #pbtn,#fbtn{position:fixed;top:20px;z-index:4;width:38px;height:38px;border-radius:10px;border:2px solid #4b7d83;background:#1b3440cc;color:#fff;font-size:18px;cursor:pointer;display:none}
@@ -41,10 +41,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:700 14
 #tt{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#000c;padding:8px 14px;border-radius:10px;z-index:9;opacity:0;transition:opacity .25s;pointer-events:none;font-weight:800}
 @media (max-width:640px){.grid3{grid-template-columns:1fr}.card.pick{min-height:0;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;text-align:left;gap:8px}.card.pick small{flex-basis:100%}.card.pick em{margin:0;margin-left:auto}.grid{grid-template-columns:repeat(2,1fr)}.panel{padding:12px}}
 @media (max-height:480px){.panel{padding:10px}.logo{font-size:38px}.btn{padding:8px 10px;margin-top:6px}.card.pick{min-height:0}.grid3{gap:6px}.card.pick .ico{font-size:24px}.card.pick small{font-size:10.5px}.grid3 .card{padding:6px}.sub{margin:4px 0 6px}}
+img.svi{width:1.2em;height:1.2em;vertical-align:-.22em;image-rendering:pixelated;pointer-events:none}.card .ico img.svi,.card .ico .svi{width:1.15em;height:1.15em;vertical-align:baseline}#pbtn img.svi,#fbtn img.svi{width:26px;height:26px;vertical-align:middle}.chip.s img.svi{width:1.35em;height:1.35em;vertical-align:-.3em}.thk{display:inline-block;vertical-align:middle}
 </style></head><body>
 <canvas id="cv"></canvas>
-<button id="pbtn" onclick="SVUI.pause()" title="Pausa (Esc)">⏸</button><button id="fbtn" onclick="SVUI.full()" title="Pantalla completa">⛶</button>
+<button id="pbtn" onclick="SVUI.pause()" title="Pausa (Esc)"><img class="svi" src="assets/items/n_orb_slumber.png" alt="Pausa"></button><button id="fbtn" onclick="SVUI.full()" title="Pantalla completa"><img class="svi" src="assets/items/n_psy_ring.png" alt="Pantalla completa"></button>
 <div id="ov" class="ov"></div><div id="tt"></div>
-<script src="survivor-species.js"></script><script src="survivor-data.js"></script><script src="survivor-core.js"></script><script src="survivor-fx.js"></script>
+<script src="survivor-icons.js"></script><script src="survivor-species.js"></script><script src="survivor-data.js"></script><script src="survivor-core.js"></script><script src="survivor-fx.js"></script>
 <script src="survivor-ui.js"></script>
 </body></html>

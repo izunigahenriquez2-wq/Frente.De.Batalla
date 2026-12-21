@@ -77,7 +77,7 @@ function ownedMove(id){return G.P.moves.find(m=>m.id===id)}
 function evoReady(m){const d=SV.MOVES[m.id];return d.ev&&m.lv>=SV.MAXLV&&SV.MOVES[d.ev]&&!!G.P.items['t_'+d.t]}
 SVG.makeCards=function(){
  const P=G.P,cards=[],ptype=SP[P.dex][1][0],ownT=new Set(P.moves.map(m=>SV.MOVES[m.id].t));
- for(const m of P.moves)if(evoReady(m)){const d=SV.MOVES[SV.MOVES[m.id].ev];cards.push({k:'evo',id:m.id,n:d.n,ico:'🌟',t:d.t,rar:3,d:'¡EVOLUCIÓN! '+SV.MOVES[m.id].n+' → '+d.n+'. '+d.d})}
+ for(const m of P.moves)if(evoReady(m)){const d=SV.MOVES[SV.MOVES[m.id].ev];cards.push({k:'evo',id:m.id,n:d.n,ico:':o_evo:',t:d.t,rar:3,d:'¡EVOLUCIÓN! '+SV.MOVES[m.id].n+' → '+d.n+'. '+d.d})}
  const pool=[];
  const nm=P.moves.length<4;
  if(nm)for(const id in SV.MOVES){const d=SV.MOVES[id];if(d.evo||ownedMove(id))continue;
@@ -90,7 +90,7 @@ SVG.makeCards=function(){
   pool.push({k:l?'itemup':'item',id,n:it.n+(l?' Nv.'+(l+1):''),ico:it.ico,rar:l?1:2,w,d:it.d,t:it.type})}
  const total=()=>pool.reduce((a,b)=>a+b.w,0);
  const want=3;while(cards.length<want&&pool.length){let x=R()*total(),i=0;for(;i<pool.length;i++){x-=pool[i].w;if(x<0)break}const c=pool.splice(Math.min(i,pool.length-1),1)[0];cards.push(c)}
- if(cards.length<want){cards.push({k:'heal',n:'Baya Aranja',ico:'🍎',d:'Recuperas el 35% de tu vida.',rar:0});if(cards.length<want)cards.push({k:'coins',n:'Bolsa de monedas',ico:'💰',d:'+60 monedas.',rar:0})}
+ if(cards.length<want){cards.push({k:'heal',n:'Baya Aranja',ico:':oran_berry:',d:'Recuperas el 35% de tu vida.',rar:0});if(cards.length<want)cards.push({k:'coins',n:'Bolsa de monedas',ico:':n_coin_p:',d:'+60 monedas.',rar:0})}
  return cards.slice(0,Math.max(want,cards.filter(c=>c.k==='evo').length))};
 SVG.pickCard=function(c){const P=G.P;
  if(c.k==='move'){P.moves.push({id:c.id,lv:1,cd:.2,bond:null});G.sound.push(['up'])}
@@ -316,7 +316,7 @@ function openChest(c){const P=G.P;let msg='';emit('chest',c.x,c.y,c.kind);
    if(ups.length&&(!itl.length||R()<.6)){const m=pick(ups);m.lv++;msg=SV.MOVES[m.id].n+' sube a Nv.'+m.lv}
    else if(itl.length){const i=pick(itl);P.items[i]++;msg=SV.ITEMS[i].n+' sube a Nv.'+P.items[i];recalc()}
    else{P.hp=P.mhp;msg='Vida restaurada'}}}
- const cn=Math.round((c.kind==='boss'?90:c.kind==='rift'?60:30)*G.M.coin);G.coins+=cn;toast('Cofre: '+msg+' (+'+cn+' 🪙)','chest');recalc();G.sound.push(['up'])}
+ const cn=Math.round((c.kind==='boss'?90:c.kind==='rift'?60:30)*G.M.coin);G.coins+=cn;toast('Cofre: '+msg+' (+'+cn+' :n_coin_p:)','chest');recalc();G.sound.push(['up'])}
 
 /* ---------- fin de la partida ---------- */
 function endRun(win){if(G.over)return;G.over=true;G.mode='over';G.win=win;

@@ -5,11 +5,11 @@
 const SV={};window.SV=SV;
 
 /* ---------- tipos ---------- */
-SV.TYPES={normal:['Normal','⚪','#c8c8b4'],fire:['Fuego','🔥','#ff8a3d'],water:['Agua','💧','#4aa3ff'],electric:['Eléctrico','⚡','#ffe14a'],
- grass:['Planta','🌿','#5ed16a'],ice:['Hielo','❄️','#a6ecf5'],fighting:['Lucha','🥊','#d65a4a'],poison:['Veneno','☠️','#b45ad6'],
- ground:['Tierra','⛰️','#d8b45a'],flying:['Volador','🕊️','#a9b9ff'],psychic:['Psíquico','🔮','#ff6fb0'],bug:['Bicho','🐛','#a9c93a'],
- rock:['Roca','🪨','#b8a46a'],ghost:['Fantasma','👻','#8a6ad6'],dragon:['Dragón','🐉','#6a6aff'],dark:['Siniestro','🌑','#7a6a60'],
- steel:['Acero','⚙️','#b0c0d0'],fairy:['Hada','🧚','#ffa6e0']};
+SV.TYPES={normal:['Normal',':t_normal:','#c8c8b4'],fire:['Fuego',':t_fire:','#ff8a3d'],water:['Agua',':t_water:','#4aa3ff'],electric:['Eléctrico',':t_electric:','#ffe14a'],
+ grass:['Planta',':t_grass:','#5ed16a'],ice:['Hielo',':t_ice:','#a6ecf5'],fighting:['Lucha',':t_fighting:','#d65a4a'],poison:['Veneno',':t_poison:','#b45ad6'],
+ ground:['Tierra',':t_ground:','#d8b45a'],flying:['Volador',':t_flying:','#a9b9ff'],psychic:['Psíquico',':t_psychic:','#ff6fb0'],bug:['Bicho',':t_bug:','#a9c93a'],
+ rock:['Roca',':t_rock:','#b8a46a'],ghost:['Fantasma',':t_ghost:','#8a6ad6'],dragon:['Dragón',':t_dragon:','#6a6aff'],dark:['Siniestro',':t_dark:','#7a6a60'],
+ steel:['Acero',':t_steel:','#b0c0d0'],fairy:['Hada',':t_fairy:','#ffa6e0']};
 /* atacante → [superefectivo, poco eficaz, inmune] */
 SV.CHART={normal:[[],['rock','steel'],['ghost']],fire:[['grass','ice','bug','steel'],['fire','water','rock','dragon'],[]],
  water:[['fire','ground','rock'],['water','grass','dragon'],[]],electric:[['water','flying'],['electric','grass','dragon'],['ground']],
@@ -87,39 +87,39 @@ SV.upText=function(m,lv){/* qué mejora el nivel lv (2-5) */
 const I={};SV.ITEMS=I;
 function it(id,n,ico,d,o){I[id]=Object.assign({id,n,ico,d,max:3},o)}
 /* de tipo: +dmg a movimientos de ese tipo; necesarios para evolucionar movimientos de ese tipo */
-const TI={fire:['Carbón','🪵'],water:['Agua Mística','🫧'],grass:['Semilla Milagro','🌱'],electric:['Imán','🧲'],normal:['Pañuelo Seda','🧣'],psychic:['Cuchara Torcida','🥄'],
- ghost:['Hechizo','📿'],dragon:['Colmillo Dragón','🦷'],rock:['Piedra Dura','🪨'],ground:['Arena Fina','🏜️'],dark:['Gafas Negras','🕶️'],steel:['Revest. Metálico','🛡️'],
- ice:['Polvo Eterno','🧊'],bug:['Polvo Plata','✨'],poison:['Flecha Venenosa','🏹'],fighting:['Cinta Negra','🥋'],flying:['Pico Afilado','🪶'],fairy:['Placa Duende','🌸']};
+const TI={fire:['Carbón',':fire_stone:'],water:['Agua Mística',':water_stone:'],grass:['Semilla Milagro',':n_magic_sprout:'],electric:['Imán',':magnet:'],normal:['Pañuelo Seda',':silk_scarf:'],psychic:['Cuchara Torcida',':twisted_spoon:'],
+ ghost:['Hechizo',':n_talisman:'],dragon:['Colmillo Dragón',':n_gold_fang:'],rock:['Piedra Dura',':hard_stone:'],ground:['Arena Fina',':n_pebble:'],dark:['Gafas Negras',':black_glasses:'],steel:['Revest. Metálico',':metal_powder:'],
+ ice:['Polvo Eterno',':n_ice_cube:'],bug:['Polvo Plata',':silver_powder:'],poison:['Flecha Venenosa',':n_thorn_green:'],fighting:['Cinta Negra',':black_belt:'],flying:['Pico Afilado',':n_star_feather:'],fairy:['Placa Duende',':n_thorn_pink:']};
 for(const t in TI)it('t_'+t,TI[t][0],TI[t][1],'+15% daño de movimientos de tipo '+SV.TYPES[t][0]+' por nivel. Necesario para evolucionarlos.',{type:t});
-it('leftovers','Restos','🍙','Recuperas 0,6% de tu vida por segundo por nivel.',{regen:.006});
-it('band','Cinta Fuerte','🎀','+10% daño a todos los movimientos por nivel.',{dmg:.10});
-it('orb','Vidasfera','🔴','+18% daño por nivel, pero −6% de vida máxima.',{dmg:.18,hp:-.06});
-it('claw','Garra Rápida','🦅','−7% de enfriamiento por nivel.',{cd:.07});
-it('lens','Periscopio','🔍','+7% de golpe crítico por nivel.',{crit:.07});
-it('wide','Lupa','🔭','+12% de área por nivel.',{area:.12});
-it('amulet','Moneda Amuleto','🪙','+20% de monedas por nivel.',{coin:.2});
-it('egg','Huevo Suerte','🥚','+12% de experiencia por nivel.',{xp:.12});
-it('sash','Banda Focus','🧵','Sobrevives a un golpe mortal con 1 PS (1 vez por nivel y partida).',{sash:1});
-it('bell','Campana Concha','🔔','Recuperas 2% del daño que infliges por nivel.',{ls:.02});
-it('feather','Pluma Veloz','🕊️','+7% velocidad de movimiento por nivel.',{spd:.07});
-it('eviolite','Mineral Evolutivo','💎','+2 defensa por nivel.',{def:2});
-it('scarf','Pañuelo Imán','🧿','+25% de radio de recogida por nivel.',{mag:.25});
+it('leftovers','Restos',':leftovers:','Recuperas 0,6% de tu vida por segundo por nivel.',{regen:.006});
+it('band','Cinta Fuerte',':choice_band:','+10% daño a todos los movimientos por nivel.',{dmg:.10});
+it('orb','Vidasfera',':n_orb_light:','+18% daño por nivel, pero −6% de vida máxima.',{dmg:.18,hp:-.06});
+it('claw','Garra Rápida',':quick_claw:','−7% de enfriamiento por nivel.',{cd:.07});
+it('lens','Periscopio',':scope_lens:','+7% de golpe crítico por nivel.',{crit:.07});
+it('wide','Lupa',':n_xray_specs:','+12% de área por nivel.',{area:.12});
+it('amulet','Moneda Amuleto',':amulet_coin:','+20% de monedas por nivel.',{coin:.2});
+it('egg','Huevo Suerte',':lucky_egg:','+12% de experiencia por nivel.',{xp:.12});
+it('sash','Banda Focus',':focus_band:','Sobrevives a un golpe mortal con 1 PS (1 vez por nivel y partida).',{sash:1});
+it('bell','Campana Concha',':shell_bell:','Recuperas 2% del daño que infliges por nivel.',{ls:.02});
+it('feather','Pluma Veloz',':n_gold_feather:','+7% velocidad de movimiento por nivel.',{spd:.07});
+it('eviolite','Mineral Evolutivo',':n_blue_diamond:','+2 defensa por nivel.',{def:2});
+it('scarf','Pañuelo Imán',':n_coral_scarf:','+25% de radio de recogida por nivel.',{mag:.25});
 SV.ITEM_MAX=6;
 
 /* ---------- mejoras permanentes (se compran con monedas en el menú) ---------- */
 SV.META=[
- {id:'hp',n:'Vigor',ico:'❤️',d:'+8% vida máxima',max:6,base:60,f:l=>({hp:.08*l})},
- {id:'atk',n:'Fuerza',ico:'💪',d:'+5% daño',max:6,base:80,f:l=>({dmg:.05*l})},
- {id:'spd',n:'Zancada',ico:'👟',d:'+3% velocidad',max:5,base:70,f:l=>({spd:.03*l})},
- {id:'cd',n:'Reflejos',ico:'⏱️',d:'−3% enfriamiento',max:5,base:100,f:l=>({cd:.03*l})},
- {id:'mag',n:'Imanes',ico:'🧲',d:'+12% radio de recogida',max:5,base:50,f:l=>({mag:.12*l})},
- {id:'xp',n:'Sabiduría',ico:'📘',d:'+5% experiencia',max:6,base:90,f:l=>({xp:.05*l})},
- {id:'coin',n:'Avaricia',ico:'💰',d:'+6% monedas',max:6,base:70,f:l=>({coin:.06*l})},
- {id:'def',n:'Armadura',ico:'🛡️',d:'+1 defensa',max:5,base:110,f:l=>({def:l})},
- {id:'reg',n:'Regeneración',ico:'🌿',d:'+0,15 PS/s',max:5,base:90,f:l=>({regen:.15*l})},
- {id:'rr',n:'Relanzar',ico:'🔄',d:'+1 relanzamiento de cartas',max:3,base:160,f:l=>({rr:l})},
- {id:'rev',n:'Revivir',ico:'✨',d:'+1 vida extra por partida',max:2,base:500,f:l=>({rev:l})},
- {id:'luck',n:'Suerte',ico:'🍀',d:'+6% cartas raras y drops',max:5,base:120,f:l=>({luck:.06*l})}];
+ {id:'hp',n:'Vigor',ico:':sitrus_berry:',d:'+8% vida máxima',max:6,base:60,f:l=>({hp:.08*l})},
+ {id:'atk',n:'Fuerza',ico:':protein:',d:'+5% daño',max:6,base:80,f:l=>({dmg:.05*l})},
+ {id:'spd',n:'Zancada',ico:':carbos:',d:'+3% velocidad',max:5,base:70,f:l=>({spd:.03*l})},
+ {id:'cd',n:'Reflejos',ico:':n_falling_star:',d:'−3% enfriamiento',max:5,base:100,f:l=>({cd:.03*l})},
+ {id:'mag',n:'Imanes',ico:':magnet:',d:'+12% radio de recogida',max:5,base:50,f:l=>({mag:.12*l})},
+ {id:'xp',n:'Sabiduría',ico:':n_gold_scroll:',d:'+5% experiencia',max:6,base:90,f:l=>({xp:.05*l})},
+ {id:'coin',n:'Avaricia',ico:':n_coin_p:',d:'+6% monedas',max:6,base:70,f:l=>({coin:.06*l})},
+ {id:'def',n:'Armadura',ico:':metal_powder:',d:'+1 defensa',max:5,base:110,f:l=>({def:l})},
+ {id:'reg',n:'Regeneración',ico:':n_green_tonic:',d:'+0,15 PS/s',max:5,base:90,f:l=>({regen:.15*l})},
+ {id:'rr',n:'Relanzar',ico:':escape_rope:',d:'+1 relanzamiento de cartas',max:3,base:160,f:l=>({rr:l})},
+ {id:'rev',n:'Revivir',ico:':revive:',d:'+1 vida extra por partida',max:2,base:500,f:l=>({rev:l})},
+ {id:'luck',n:'Suerte',ico:':n_magic_sprout:',d:'+6% cartas raras y drops',max:5,base:120,f:l=>({luck:.06*l})}];
 SV.metaCost=(m,l)=>Math.round(m.base*Math.pow(1.55,l));
 
 /* ---------- Pokémon compañero ---------- */
@@ -133,15 +133,15 @@ SV.PARTNER_BONUS={hp:.12,dmg:.10};/* por evolución */
 
 /* ---------- escenarios y clima ---------- */
 SV.STAGES={
- meadow:{n:'Pradera Kanto',ico:'🌾',bg:['#3f7d3a','#4a8c43','#37722f'],deco:'#2e6a2a',types:['normal','grass','bug','poison','flying','fairy'],weather:['clear','rain','sun'],unlock:0,desc:'Praderas abiertas. Bichos, aves y plantas.'},
- cave:{n:'Cueva Roca',ico:'⛰️',bg:['#6a5a4a','#76654f','#5d4f40'],deco:'#4a3e32',types:['rock','ground','fighting','steel','normal','poison','fire'],weather:['clear','sand','sun'],unlock:240,desc:'Túneles sombríos. Roca, tierra y lucha.'},
- coast:{n:'Costa Cian',ico:'🌊',bg:['#d8c488','#e2d095','#cdb97c'],deco:'#b8a46a',types:['water','ice','electric','flying','normal','bug','fairy'],weather:['clear','rain','hail'],unlock:420,desc:'Playas y mareas. Agua, hielo y rayos.'},
- tower:{n:'Torre Espectral',ico:'🏚️',bg:['#4a3a66','#52426e','#42335c'],deco:'#33284a',types:['ghost','psychic','dark','poison','fairy','normal','dragon'],weather:['clear','fog','rain'],unlock:600,desc:'Un lugar encantado. Fantasmas y mentes.'},
- forest:{n:'Bosque Vetusto',ico:'🌲',bg:['#2f5a33','#376a3a','#294f2d'],deco:'#1f4423',types:['bug','grass','poison','fairy','ghost','normal','flying'],weather:['clear','fog','rain'],unlock:300,hard:1.0,desc:'Árboles milenarios. Bichos, plantas y espíritus.'},
- volcano:{n:'Isla Ascua',ico:'🌋',bg:['#4a2a24','#573229','#3d221d'],deco:'#2a1511',types:['fire','rock','ground','dragon','fighting','steel','normal'],weather:['clear','sun','sand'],unlock:540,hard:1.03,desc:'Lava y ceniza. Fuego, roca y dragones.'},
- glacier:{n:'Cumbre Helada',ico:'🏔️',bg:['#c6dcea','#d3e6f1','#b9d2e2'],deco:'#9bb8cc',types:['ice','water','steel','psychic','flying','normal','fairy'],weather:['clear','hail','fog'],unlock:780,hard:1.06,desc:'Nieve eterna. Hielo, acero y psíquicos.'}};
-SV.WEATHER={clear:['Despejado','☀️',{}],rain:['Lluvia','🌧️',{water:1.3,fire:.7,electric:1.1}],sun:['Sol intenso','🌞',{fire:1.3,water:.7,grass:1.1}],
- sand:['Tormenta de arena','🌪️',{rock:1.25,ground:1.25,steel:1.2,fire:.9}],hail:['Granizo','🌨️',{ice:1.3,fire:.8,grass:.9}],fog:['Niebla','🌫️',{ghost:1.2,fairy:1.15,psychic:1.1}]};
+ meadow:{n:'Pradera Kanto',ico:':pk43:',bg:['#3f7d3a','#4a8c43','#37722f'],deco:'#2e6a2a',types:['normal','grass','bug','poison','flying','fairy'],weather:['clear','rain','sun'],unlock:0,desc:'Praderas abiertas. Bichos, aves y plantas.'},
+ cave:{n:'Cueva Roca',ico:':pk74:',bg:['#6a5a4a','#76654f','#5d4f40'],deco:'#4a3e32',types:['rock','ground','fighting','steel','normal','poison','fire'],weather:['clear','sand','sun'],unlock:240,desc:'Túneles sombríos. Roca, tierra y lucha.'},
+ coast:{n:'Costa Cian',ico:':pk98:',bg:['#d8c488','#e2d095','#cdb97c'],deco:'#b8a46a',types:['water','ice','electric','flying','normal','bug','fairy'],weather:['clear','rain','hail'],unlock:420,desc:'Playas y mareas. Agua, hielo y rayos.'},
+ tower:{n:'Torre Espectral',ico:':pk92:',bg:['#4a3a66','#52426e','#42335c'],deco:'#33284a',types:['ghost','psychic','dark','poison','fairy','normal','dragon'],weather:['clear','fog','rain'],unlock:600,desc:'Un lugar encantado. Fantasmas y mentes.'},
+ forest:{n:'Bosque Vetusto',ico:':pk123:',bg:['#2f5a33','#376a3a','#294f2d'],deco:'#1f4423',types:['bug','grass','poison','fairy','ghost','normal','flying'],weather:['clear','fog','rain'],unlock:300,hard:1.0,desc:'Árboles milenarios. Bichos, plantas y espíritus.'},
+ volcano:{n:'Isla Ascua',ico:':pk126:',bg:['#4a2a24','#573229','#3d221d'],deco:'#2a1511',types:['fire','rock','ground','dragon','fighting','steel','normal'],weather:['clear','sun','sand'],unlock:540,hard:1.03,desc:'Lava y ceniza. Fuego, roca y dragones.'},
+ glacier:{n:'Cumbre Helada',ico:':pk87:',bg:['#c6dcea','#d3e6f1','#b9d2e2'],deco:'#9bb8cc',types:['ice','water','steel','psychic','flying','normal','fairy'],weather:['clear','hail','fog'],unlock:780,hard:1.06,desc:'Nieve eterna. Hielo, acero y psíquicos.'}};
+SV.WEATHER={clear:['Despejado',':w_clear:',{}],rain:['Lluvia',':w_rain:',{water:1.3,fire:.7,electric:1.1}],sun:['Sol intenso',':w_sun:',{fire:1.3,water:.7,grass:1.1}],
+ sand:['Tormenta de arena',':w_sand:',{rock:1.25,ground:1.25,steel:1.2,fire:.9}],hail:['Granizo',':w_hail:',{ice:1.3,fire:.8,grass:.9}],fog:['Niebla',':w_fog:',{ghost:1.2,fairy:1.15,psychic:1.1}]};
 
 /* ---------- enemigos: arquetipos y especies destacadas ---------- */
 SV.ARCH_OVERRIDE={52:'thief',53:'thief',92:'summoner',93:'summoner',94:'summoner',113:'healer',242:'healer',35:'healer',36:'healer',39:'healer',40:'healer',173:'healer',174:'healer',
