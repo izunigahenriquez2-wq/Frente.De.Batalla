@@ -21,10 +21,10 @@ const GL={};FX.glowSprite=function(col){let c=GL[col];if(c)return c;c=GL[col]=do
 const PT=FX.PT=[];
 FX.reset=()=>{PT.length=0;FX.rings.length=0;FX.slashes.length=0;FX.fl=0;FX.banner=null;FX.bars=0};
 FX.rings=[];FX.slashes=[];FX.fl=0;FX.flCol='#fff';FX.banner=null;FX.bars=0;
-FX.spark=function(x,y,col,n,spd,life,o){o=o||{};if(PT.length>1100)return;for(let i=0;i<n;i++){const a=o.a!=null?o.a+(Math.random()-.5)*(o.spread||1.2):Math.random()*TAU,v=(spd||80)*(.4+Math.random()*.9);
+FX.spark=function(x,y,col,n,spd,life,o){o=o||{};if(PT.length>(FX.cap||1100))return;for(let i=0;i<n;i++){const a=o.a!=null?o.a+(Math.random()-.5)*(o.spread||1.2):Math.random()*TAU,v=(spd||80)*(.4+Math.random()*.9);
  PT.push({k:'s',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,l:(life||.4)*(.6+Math.random()*.8),c:col,s:o.s||2.2,g:o.g||0,d:o.d||2.2})}};
-FX.smoke=function(x,y,n,col,sz){if(PT.length>1100)return;for(let i=0;i<n;i++)PT.push({k:'m',x:x+(Math.random()-.5)*10,y:y+(Math.random()-.5)*8,vx:(Math.random()-.5)*40,vy:-10-Math.random()*30,t:0,l:.5+Math.random()*.4,c:col||'#b9c2c8',s:(sz||6)*(.7+Math.random()*.6),g:0,d:2})};
-FX.glow=function(x,y,col,sz,life){PT.push({k:'g',x,y,vx:0,vy:0,t:0,l:life||.25,c:col,s:sz,g:0,d:0})};
+FX.smoke=function(x,y,n,col,sz){if(PT.length>(FX.cap||1100))return;for(let i=0;i<n;i++)PT.push({k:'m',x:x+(Math.random()-.5)*10,y:y+(Math.random()-.5)*8,vx:(Math.random()-.5)*40,vy:-10-Math.random()*30,t:0,l:.5+Math.random()*.4,c:col||'#b9c2c8',s:(sz||6)*(.7+Math.random()*.6),g:0,d:2})};
+FX.glow=function(x,y,col,sz,life){if(PT.length>(FX.cap||1100)*.9)return;PT.push({k:'g',x,y,vx:0,vy:0,t:0,l:life||.25,c:col,s:sz,g:0,d:0})};
 FX.star=function(x,y,col,n){for(let i=0;i<n;i++){const a=Math.random()*TAU,v=40+Math.random()*90;PT.push({k:'*',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,t:0,l:.6+Math.random()*.4,c:col,s:3+Math.random()*3,g:160,d:1.5})}};
 FX.ring=function(x,y,r0,r1,col,life,w){if(FX.rings.length<60)FX.rings.push({x,y,r0,r1,c:col,t:0,l:life||.4,w:w||3})};
 FX.slash=function(x,y,a,r,col,life){FX.slashes.push({x,y,a,r,c:col,t:0,l:life||.24})};
@@ -54,7 +54,7 @@ FX.drawParticles=function(cx){
 FX.drawSprite=function(cx,dex,x,y,face,o){const sp=SP[dex];if(!sp)return;o=o||{};const size=o.size||1;
  const sh=FX.sheet(dex,o.k||'W');const gy=7*size;
  /* sombra */
- const sw=(sp[7][0]||32)*size*.34*(o.shadow||1);cx.fillStyle='rgba(0,0,0,'+(.3*(o.alpha==null?1:o.alpha))+')';cx.beginPath();cx.ellipse(x,y+gy+1,sw,sw*.36,0,0,TAU);cx.fill();
+ if(o.shadow!==0){const sw=(sp[7][0]||32)*size*.34*(o.shadow||1);cx.fillStyle='rgba(0,0,0,'+(.3*(o.alpha==null?1:o.alpha))+')';cx.beginPath();cx.ellipse(x,y+gy+1,sw,sw*.36,0,0,TAU);cx.fill()}
  if(!sh){cx.fillStyle='#9ab';cx.beginPath();cx.arc(x,y,9*size,0,TAU);cx.fill();return}
  const [im,w,h,dur]=sh;const row=(2-Math.round(face/(Math.PI/4))+16)%8;
  const loop=o.loop!==false&&((o.k||'W')==='W'||o.k==='I');let tt=o.t||0;if(o.ph!=null)tt=o.ph*(dur.reduce((q,r)=>q+r,0)||.5);let f=o.still?0:FX.frame(dur,tt,loop,o.len);

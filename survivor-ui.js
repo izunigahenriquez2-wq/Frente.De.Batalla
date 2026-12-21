@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id),SP=window.SV_SP,TY=SV.TYPES,S=()=>SVG.S,FX=window.SVFX;
 const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1,Z=2.2;
 const TAU=Math.PI*2,tc=t=>TY[t]?TY[t][2]:'#fff',EF=SV.EFX;
-const ui={ph:0,step:0,camx:0,camy:0,lx:0,ly:0,zp:0,slowT:0,hpD:1,xpF:0,coinP:0,pop:{},T:0,dust:0,kick:[0,0],ghost:[],gt:0,bossHit:0,lvF:0};
+const ui={q:0,qE:16,qLo:0,qHi:0,vig:null,ph:0,step:0,camx:0,camy:0,lx:0,ly:0,zp:0,slowT:0,hpD:1,xpF:0,coinP:0,pop:{},T:0,dust:0,kick:[0,0],ghost:[],gt:0,bossHit:0,lvF:0};
 /* ---------- sonido ---------- */
 let AC=null;function ac(){return FX.audio()}
 function beep(f,d,v,type,sl){if(!S().sound)return;const a=ac();if(!a)return;try{const o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.value=f;if(sl)o.frequency.linearRampToValueAtTime(Math.max(30,f+sl),a.currentTime+d);g.gain.value=v||.04;g.gain.linearRampToValueAtTime(0,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
@@ -81,7 +81,7 @@ const WP=[];function weatherDraw(G,dt){const w=G.weather;if(w==='clear')return;
 function rrect(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
 function strip(name,x,y,size,frac,o){o=o||{};const im=FX.fxStrip(name);if(!im)return false;const h=im.m[0],n=im.m[1];const fr=o.loop?Math.floor(frac*n)%n:Math.min(n-1,Math.floor(frac*n));
  cx.save();if(o.al!=null)cx.globalAlpha=o.al;if(o.add)cx.globalCompositeOperation='lighter';cx.translate(x,y);if(o.rot)cx.rotate(o.rot);cx.drawImage(im,fr*h,0,h,h,-size/2,-size/2,size,size);cx.restore();return true}
-function glowDot(x,y,r,col,a){cx.globalCompositeOperation='lighter';cx.globalAlpha=a;cx.drawImage(FX.glowSprite(col),x-r,y-r,r*2,r*2);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
+function glowDot(x,y,r,col,a){if(ui.q>=2&&r<40)return;cx.globalCompositeOperation='lighter';cx.globalAlpha=a;cx.drawImage(FX.glowSprite(col),x-r,y-r,r*2,r*2);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
 
 /* ---------- render principal ---------- */
 function render(G,dt){ui.T+=dt;const T=ui.T,P=G.P;
@@ -145,12 +145,13 @@ function render(G,dt){ui.T+=dt;const T=ui.T,P=G.P;
  L.push({y:P.y+7,e:P});for(const o of tall)L.push({y:o.y,o});L.sort((a,b)=>a.y-b.y);
  /* historial para estela del jugador */
  ui.gt+=dt;if(ui.gt>.045){ui.gt=0;ui.ghost.push([P.x,P.y]);if(ui.ghost.length>5)ui.ghost.shift()}
+ cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();for(const it of L){const e=it.e;if(!e||e===P||e.dying>0)continue;const sp=SP[e.dex];if(!sp)continue;const sc=e.sc||1,sw=(sp[7][0]||32)*sc*.34;cx.moveTo(e.x+sw,e.y+7*sc+1);cx.ellipse(e.x,e.y+7*sc+1,sw,sw*.36,0,0,TAU)}cx.fill();
  for(const it of L){
   if(it.o){FX.drawTall(cx,it.o,T,lights);continue}
   const e=it.e;
   if(e===P){drawPlayer(G,T,dt);continue}
   drawEnemy(G,e,T)}
- FX.drawLights(cx,lights,T);
+ if(ui.q<2)FX.drawLights(cx,lights,T);
  /* órbitas con estela */
  for(const o of G.orbs){const col=tc(SV.MOVES[o.m].t);for(let k=3;k>=1;k--){const a=-k*.16,dx=o.x-P.x,dy=o.y-P.y,gx=P.x+dx*Math.cos(a)-dy*Math.sin(a),gy=P.y+dx*Math.sin(a)+dy*Math.cos(a);cx.globalAlpha=.16*(4-k);cx.fillStyle=col;cx.beginPath();cx.arc(gx,gy,o.r*(.9-k*.12),0,TAU);cx.fill()}cx.globalAlpha=1;
   glowDot(o.x,o.y,o.r*2.4,col,.5);if(!strip(o.fx||'Rock_Piece_Rotating',o.x,o.y,o.r*2.4,(T*1.2)%1,{loop:1,rot:T*8})){cx.fillStyle=col;cx.beginPath();cx.arc(o.x,o.y,o.r*.8,0,TAU);cx.fill()}}
@@ -191,9 +192,9 @@ function render(G,dt){ui.T+=dt;const T=ui.T,P=G.P;
  cx.textAlign='center';for(const t of G.txt){const k=t.t/.8,pop=k<.15?1+(1-k/.15)*.7:1;cx.save();cx.translate(t.x,t.y-k*26-(t.big?4:0));cx.scale(pop,pop);cx.globalAlpha=Math.min(1,(1-k)*1.8);cx.font=(t.big?'900 15px':'800 11px')+' Nunito,sans-serif';cx.lineWidth=3.5;cx.strokeStyle='rgba(0,0,0,.85)';cx.strokeText(t.s,0,0);cx.fillStyle=t.col;cx.fillText(t.s,0,0);cx.restore()}cx.globalAlpha=1;
  /* —— pantalla —— */
  cx.setTransform(DPR,0,0,DPR,0,0);
- FX.ambient(cx,G.stage,W,H,T,dt);weatherDraw(G,dt);
+ if(ui.q<1)FX.ambient(cx,G.stage,W,H,T,dt);weatherDraw(G,dt);
  /* viñeta */
- {const g=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,10,.38)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+ {if(!ui.vig||ui.vig.width!==cv.width){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g2=c.getContext('2d');g2.scale(DPR,DPR);const g=g2.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,10,.38)');g2.fillStyle=g;g2.fillRect(0,0,W,H);ui.vig=c}cx.drawImage(ui.vig,0,0,W,H)}
  hud(G,dt);drawDialog(G);
  if(FX.fl>0){cx.globalAlpha=Math.min(1,FX.fl);cx.fillStyle=FX.flCol;cx.fillRect(0,0,W,H);cx.globalAlpha=1}
  if(FX.banner)drawBanner()}
@@ -236,7 +237,7 @@ function drawEnemy(G,e,T){const sc=e.sc||1,P=G.P;
  if(e.slow>0&&e.dying<=0&&Math.random()<.15)FX.spark(e.x+(Math.random()-.5)*e.r*2,e.y,'#bfe8ff',1,20,.5,{a:-Math.PI/2});
  if(e.boss&&e.bs==='trans')flash=.5+.5*Math.sin(T*30);o.size=size;o.alpha=alpha;o.rot=o.rot||rot;o.sx=(o.sx||1)*sx;o.sy=(o.sy||1)*sy;o.flash=flash;o.dy=(o.dy||0)+dy-(e.z||0);
  if(e.boss&&e.bs==='windup'&&e.dying<=0){const col=tc(e.bType||e.types[0]),k=1-Math.max(0,e.bt)/(e.bw||1);glowDot(e.x,e.y,e.r*(1.2+.8*k),col,.25+.4*k);cx.strokeStyle=col;cx.globalAlpha=.8;cx.lineWidth=2.5;cx.beginPath();cx.arc(e.x,e.y,e.r*(2.2-1.3*k),0,TAU);cx.stroke();cx.globalAlpha=1}
- FX.drawSprite(cx,e.dex,e.x,e.y,face,o);
+ o.shadow=e.dying>0?1:0;FX.drawSprite(cx,e.dex,e.x,e.y,face,o);
  if(e.boss&&e.bInv&&e.dying<=0){cx.strokeStyle='rgba(190,230,255,.85)';cx.lineWidth=3;cx.beginPath();cx.arc(e.x,e.y-e.z*0,e.r+8+Math.sin(T*8)*2,0,TAU);cx.stroke();cx.fillStyle='rgba(190,230,255,.14)';cx.fill()}
  if(e.boss&&e.call&&e.dying<=0){const a=Math.min(1,e.call.t*6,(e.call.l-e.call.t)*3);cx.globalAlpha=a;cx.font='900 12px Nunito,sans-serif';cx.textAlign='center';cx.lineWidth=3.5;cx.strokeStyle='rgba(0,0,0,.85)';const ct=e.call.s.toUpperCase();cx.strokeText(ct,e.x,e.y-e.r-12);cx.fillStyle=tc(e.bType||e.types[0]);cx.fillText(ct,e.x,e.y-e.r-12);cx.globalAlpha=1}
  if(e.shield>0){cx.strokeStyle='rgba(120,200,255,.75)';cx.lineWidth=2;cx.beginPath();cx.arc(e.x,e.y,e.r+4,0,TAU);cx.stroke();cx.fillStyle='rgba(120,200,255,.12)';cx.fill()}
@@ -408,7 +409,11 @@ function again(){start()}
 
 /* ---------- bucle ---------- */
 const menuMons=[4,25,7,1,133,63,92,66,143,147];
-function loop(ts){requestAnimationFrame(loop);let dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+/* calidad adaptativa: si los fotogramas tardan, se recortan partículas, brillos y resolución; si sobra, se recupera */
+function adapt(raw){if(mode!=='run'||paused||!G||G.over||raw>.5)return;ui.qE+=(raw*1000-ui.qE)*.08;
+ if(ui.qE>25){ui.qHi+=raw;ui.qLo=0;if(ui.qHi>1.8&&ui.q<2){ui.q++;ui.qHi=0;ui.qE=18;FX.cap=[1100,480,220][ui.q];resize()}}
+ else if(ui.qE<15){ui.qLo+=raw;ui.qHi=0;if(ui.qLo>8&&ui.q>0){ui.q--;ui.qLo=0;FX.cap=[1100,480,220][ui.q];resize()}}else{ui.qHi=0;ui.qLo=0}}
+function loop(ts){requestAnimationFrame(loop);const raw=(ts-last)/1000||0;let dt=Math.min(.05,raw);last=ts;adapt(raw);
  if(mode==='run'&&G){
   if(G.mode==='cards'&&!$('ov').firstChild)showCards();
   else if(G.mode==='cards'&&!G.cards)ov('');
@@ -427,7 +432,7 @@ function menuBg(dt){ui.T+=dt;const T=ui.T;cx.setTransform(DPR,0,0,DPR,0,0);const
  for(let i=0;i<menuMons.length;i++){const d=menuMons[i],sp=i%2?1:-1,x=((T*(26+i*4)*(i%2?1:-1)+i*190)%((W/sc)+120)+((W/sc)+120))%((W/sc)+120)-60,y=H/sc*(.78+.1*((i*37)%7)/7);FX.drawSprite(cx,d,x,y,i%2?0:Math.PI,{k:'W',t:T+i,size:1,alpha:.9})}
  cx.setTransform(DPR,0,0,DPR,0,0);FX.update(dt);FX.drawParticles(cx)}
 
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';Z=Math.max(1.5,Math.min(3,Math.min(W,H)/300));if(G)SVG.setView(W/Z,H/Z)}
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1)*[1,.8,.65][ui.q||0];ui.vig=null;W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';Z=Math.max(1.5,Math.min(3,Math.min(W,H)/300));if(G)SVG.setView(W/Z,H/Z)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&inRun())togglePause()});
 window.addEventListener('resize',resize);document.addEventListener('fullscreenchange',()=>setTimeout(resize,150));
 
