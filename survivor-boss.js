@@ -91,7 +91,7 @@ PT.pull={wind:1,rec:1.6,pose:'C',pre(e){G().tele.push({k:'circle',x:e.x,y:e.y,r:
 B.init=function(e,o){const g=G(),d=D(e.dex),sp=SP[e.dex];e.bd=d;e.bdex0=e.dex;e.bName=(d&&d.n)||sp[0];e.title=(d&&d.title)||'';
  const t=o.rift?g.rift.type:sp[1][0];e.bType=t;const def=DEFS[t]||DEFS.normal;e.p1=(d&&d.p1)||def[0];e.p2=(d&&d.p2)||def[1];e.nm=(d&&d.nm)||{};
  e.phase=1;e.bs=o.rift?'intro':'idle';e.bt=o.rift?99:2.2;e.pat='';e.lastPat='';e.sched=[];e.z=0;e.chain=0;e.bInv=o.rift?1:0;e.rcv=0;e.call=null;
- if(!o.rift)B.say(e,'intro',false)};
+ e.plain=!!o.plain};
 B.intro=function(e){const g=G();g.dlg=null;const fin=()=>{e.bs='idle';e.bt=1;e.bInv=0};
  if(g.bot){fin();return}
  /* diálogo bloqueante de apertura; si no hay frases, una pausa breve de presentación */
@@ -99,7 +99,7 @@ B.intro=function(e){const g=G();g.dlg=null;const fin=()=>{e.bs='idle';e.bt=1;e.b
 
 /* ---------- fase 2 ---------- */
 function transition(e){const g=G();e.bs='trans';e.bt=1.7;e.bInv=1;e.phase=2;e.sched=[];e.call=null;g.tele=g.tele.filter(t=>t.own!==e.id);e.z=0;
- K.emit('bphase',e);K.toast(e.bName+' · ¡fase 2!','boss');g.shake=.4;
+ K.emit('bphase',e);g.shake=.4;
  B.say(e,'phase2',false);
  later(e,.8,()=>{const d=e.bd,ev=d&&d.ev,bo=(d&&d.boost)||{dmg:1.25,spd:1.1};
   if(ev&&SP[ev]){const s=SP[ev];e.dex=ev;e.sp=s;e.types=s[1];e.bst=s[4];e.bName=s[0];e.r=(9+s[4]/90)*1.6*e.sc;e.bType=s[1][0];if(g.rift)g.rift.type=e.bType;K.emit('bevo',e);g.sound.push(['evo']);g.sound.push(['cry',ev])}
@@ -116,7 +116,7 @@ B.ai=function(e,dt){const g=G(),P=g.P;
  e.hurtT=Math.max(0,e.hurtT||0);
  for(let i=e.sched.length-1;i>=0;i--){const s=e.sched[i];s.t-=dt;if(s.t<=0){e.sched.splice(i,1);s.fn()}}
  if(e.call){e.call.t+=dt;if(e.call.t>e.call.l)e.call=null}
- if(e.bs!=='trans'&&e.bs!=='intro'&&ph(e)===1&&e.hp<=e.mhp*.5)transition(e);
+ if(!e.plain&&e.bs!=='trans'&&e.bs!=='intro'&&ph(e)===1&&e.hp<=e.mhp*.5)transition(e);
  switch(e.bs){
   case'intro':e.bt-=dt;if(e.bt<=0){e.bs='idle';e.bt=.8;e.bInv=0}break;
   case'trans':e.bt-=dt;if(e.bt<=0){e.bs='idle';e.bt=1;e.bInv=0}break;
@@ -125,7 +125,7 @@ B.ai=function(e,dt){const g=G(),P=g.P;
   case'act':{const p=PT[e.pat];p.tick&&p.tick(e,dt);e.bt-=dt;if(e.bt<=0){if(p.end&&p.end(e))break;e.bs='rec';e.bt=p.rec*(ph(e)>1?.8:1)*(1.15-Math.min(.3,g.t/3000))}break}
   case'rec':e.bt-=dt;if(e.bt<=0){e.bs='idle';e.bt=.25+Math.random()*.3}break;
  }}
-B.die=function(e){const g=G();if(!e.bd&&!e.bdex0)return;B.say(e,'death',false);g.tele=g.tele.filter(t=>t.own!==e.id);g.ep.length=0;if(g.eb)g.eb.length=0};
+B.die=function(e){const g=G();if(!e.bd&&!e.bdex0)return;if(!e.plain)B.say(e,'death',false);g.tele=g.tele.filter(t=>t.own!==e.id);g.ep.length=0;if(g.eb)g.eb.length=0};
 /* rayos enemigos: se llama cada paso del núcleo */
 B.update=function(dt){const g=G();if(!g.eb)return;const P=g.P;for(let i=g.eb.length-1;i>=0;i--){const b=g.eb[i];b.t+=dt;
  if(!b.hit&&b.t>.1){const dx=Math.cos(b.a),dy=Math.sin(b.a),ex=P.x-b.x,ey=P.y-b.y,al=ex*dx+ey*dy,pe=Math.abs(ex*dy-ey*dx);if(al>0&&al<b.len&&pe<b.w+9){b.hit=true;K.hurtPlayer(b.dmg,'beam')}}

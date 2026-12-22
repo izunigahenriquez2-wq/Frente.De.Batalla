@@ -51,7 +51,7 @@ FX.drawParticles=function(cx){
 
 /* ---------- animación de sprites PMD ---------- */
 /* o: {k:'W|I|A|S|C|H', t:segundos, loop, len, size, alpha, flash, tint, still, sx:(escala x), sy, rot, dy} */
-FX.drawSprite=function(cx,dex,x,y,face,o){const sp=SP[dex];if(!sp)return;o=o||{};const size=o.size||1;
+FX.drawSprite=function(cx,dex,x,y,face,o){const sp=SP[dex];if(!sp)return;o=o||{};let size=o.size||1;if(FX.dev&&!o.rot&&!o.free){const k=Math.max(1,Math.round(size*FX.dev));size=k/FX.dev}
  const sh=FX.sheet(dex,o.k||'W');const gy=7*size;
  /* sombra */
  if(o.shadow!==0){const sw=(sp[7][0]||32)*size*.34*(o.shadow||1);cx.fillStyle='rgba(0,0,0,'+(.3*(o.alpha==null?1:o.alpha))+')';cx.beginPath();cx.ellipse(x,y+gy+1,sw,sw*.36,0,0,TAU);cx.fill()}
@@ -60,7 +60,7 @@ FX.drawSprite=function(cx,dex,x,y,face,o){const sp=SP[dex];if(!sp)return;o=o||{}
  const loop=o.loop!==false&&((o.k||'W')==='W'||o.k==='I');let tt=o.t||0;if(o.ph!=null)tt=o.ph*(dur.reduce((q,r)=>q+r,0)||.5);let f=o.still?0:FX.frame(dur,tt,loop,o.len);
  const rows=Math.max(1,Math.round(im.naturalHeight/h));const rr=Math.min(row,rows-1);
  const dw=w*size,dh=h*size;
- cx.save();cx.translate(x,y+gy);if(o.rot)cx.rotate(o.rot);cx.scale(o.sx||1,o.sy||1);
+ cx.save();cx.imageSmoothingEnabled=false;cx.translate(x,y+gy);if(o.rot)cx.rotate(o.rot);cx.scale(o.sx||1,o.sy||1);
  if(o.alpha!=null)cx.globalAlpha=o.alpha;
  cx.drawImage(im,f*w,rr*h,w,h,-dw/2,-dh/2-gy+(o.dy||0),dw,dh);
  if(o.flash){cx.globalCompositeOperation='lighter';cx.globalAlpha=Math.min(1,o.flash)*(o.alpha==null?1:o.alpha);cx.drawImage(im,f*w,rr*h,w,h,-dw/2,-dh/2-gy+(o.dy||0),dw,dh)}
