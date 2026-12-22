@@ -398,8 +398,8 @@ function snd2(){const s=S();s.sound=s.sound?0:1;SVG.persist();paused=false;toggl
 function quit(){paused=false;ov('');SVG.finishRun(false);showOver()}
 function showCards(){const c=G.cards;if(!c)return;
  let h=`<div class="panel cards"><h2>¡Nivel ${G.P.lv}!</h2><div class="grid3">`;
- c.forEach((x,i)=>{const rar=x.k==='evo'?'evo':x.k==='item'||x.k==='itemup'?'item':x.k==='move'?'new':'';
-  h+=`<div class="card pick ${rar}" style="animation-delay:${i*70}ms${x.t?`;--tc:${TY[x.t][2]}`:''}" onclick="SVUI.card(${i})"><div class="ico">${x.ico}</div><b>${x.n}</b>${x.t?`<div>${chips([x.t])}</div>`:''}<small>${x.d}</small><em>${{move:'NUEVO MOVIMIENTO',moveup:'MEJORA',item:'OBJETO NUEVO',itemup:'MEJORA DE OBJETO',evo:'¡EVOLUCIÓN!',heal:'RECUPERAR',coins:'MONEDAS'}[x.k]}</em></div>`});
+ c.forEach((x,i)=>{const rar=x.k==='evo'||x.k==='fuse'?'evo':x.k==='item'||x.k==='itemup'?'item':x.k==='move'?'new':'';
+  h+=`<div class="card pick ${rar}" style="animation-delay:${i*70}ms${x.t?`;--tc:${TY[x.t][2]}`:''}" onclick="SVUI.card(${i})"><div class="ico">${x.ico}</div><b>${x.n}</b>${x.t?`<div>${chips([x.t])}</div>`:''}<small>${x.d}</small><em>${{move:'NUEVO MOVIMIENTO',moveup:'MEJORA',item:'OBJETO NUEVO',itemup:'MEJORA DE OBJETO',evo:'¡EVOLUCIÓN!',fuse:'¡FUSIÓN!',heal:'RECUPERAR',coins:'MONEDAS'}[x.k]}</em></div>`});
  h+=`</div><div class="row"><button class="btn ${G.rr>0?'':'dis'}" onclick="SVUI.reroll()">:escape_rope: Relanzar (${G.rr})</button><button class="btn ghost" onclick="SVUI.skip()">Saltar (+10% vida, +15:n_coin_p:)</button></div></div>`;ov(h,'dim')}
 function card(i){const c=G.cards&&G.cards[i];if(!c)return;SVG.pickCard(c);ov('');beep(520,.08,.05,'triangle',200);FX.ring(G.P.x,G.P.y,6,44,tc(c.t||'normal'),.4,3);if(c.k==='evo'){FX.flash('#ffe9a0',.6);FX.star(G.P.x,G.P.y-6,'#ffd34a',24)}}
 function reroll(){SVG.reroll();showCards()}

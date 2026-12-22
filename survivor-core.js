@@ -23,7 +23,7 @@ SVG.newRun=function(o){
  o=o||{};const dex=o.partner||4,st=SV.STAGES[o.stage]?o.stage:'meadow',seed=(o.seed!=null?o.seed:(Math.random()*1e9)|0)>>>0;
  const sp=SP[dex];if(!sp)throw new Error('Especie sin sprite '+dex);
  const ech=Math.max(1,Math.min(SV.ECH_MAX,o.ech|0||1));
- G={ech,eK:SV.ech(ech),finalDone:false,seed,rng:mulberry(seed),t:0,stage:st,st:SV.STAGES[st],weather:'clear',wT:0,over:false,won:false,paused:false,mode:'run',bot:!!o.bot,
+ G={still:!!o.still,hb:0,ech,eK:SV.ech(ech),finalDone:false,seed,rng:mulberry(seed),t:0,stage:st,st:SV.STAGES[st],weather:'clear',wT:0,over:false,won:false,paused:false,mode:'run',bot:!!o.bot,
   P:{anT:0,anK:'A',x:0,y:0,dex,vx:0,vy:0,face:0,hp:1,mhp:1,spd:90,lv:1,xp:0,evo:0,inv:0,guard:0,moves:[],items:{},def:0,sash:0,rev:0,regenT:0,hurt:0,coins:0},
   E:[],pr:[],ep:[],pk:[],zones:[],strikes:[],fx:[],tele:[],beams:[],arcs:[],txt:[],chests:[],orbs:[],
   kills:0,coins:0,spawnAcc:0,eliteT:90,swarmT:100,bossIdx:0,bossT:180,riftT:150,portal:null,rift:null,stash:null,
@@ -61,7 +61,7 @@ function recalc(first){
  P.spd=(80+(sp[3]-100)*.3)*M.spd;P.def=M.def;P.sashMax=M.sash;if(first)P.sash=M.sash;else P.sash=Math.min(P.sashMax,P.sash);G.M=M}
 
 /* ---------- XP y nivel ---------- */
-const xpNeed=L=>Math.round(4+L*2.6+L*L*.1);
+const xpNeed=L=>Math.round((4+L*2.6+L*L*.1)*1.35);
 SVG.xpNeed=xpNeed;
 function addXp(v){const P=G.P;P.xp+=v*G.M.xp;while(P.xp>=xpNeed(P.lv)){P.xp-=xpNeed(P.lv);P.lv++;G.pending++;emit('lvl',P.lv);partnerEvolveCheck()}}
 function partnerEvolveCheck(){const P=G.P,sp=SP[P.dex],lvs=SV.PARTNER_EVO_LV;
@@ -80,24 +80,26 @@ SVG.makeCards=function(){
  const P=G.P,cards=[],ptype=SP[P.dex][1][0],ownT=new Set(P.moves.map(m=>SV.MOVES[m.id].t));
  for(const m of P.moves)if(evoReady(m)){const d=SV.MOVES[SV.MOVES[m.id].ev];cards.push({k:'evo',id:m.id,n:d.n,ico:':o_evo:',t:d.t,rar:3,d:'¡EVOLUCIÓN! '+SV.MOVES[m.id].n+' → '+d.n+'. '+d.d})}
  const pool=[];
- const nm=P.moves.length<4;
+ for(const id in SV.ITEMS){const it=SV.ITEMS[id];if(it.combo&&!P.items[id]&&it.need.every(n=>(P.items[n]||0)>=2)){const a=SV.ITEMS[it.need[0]],b=SV.ITEMS[it.need[1]];cards.push({k:'fuse',id,n:'Fusión: '+it.n,ico:it.ico,rar:3,d:a.n+' + '+b.n+' → '+it.d})}}
+ const nm=P.moves.length<SV.MOVE_SLOTS;
  if(nm)for(const id in SV.MOVES){const d=SV.MOVES[id];if(d.evo||ownedMove(id))continue;
    let w=1;if(SP[P.dex][1].includes(d.t))w=4;else if(ownT.has(d.t))w=1.5;pool.push({k:'move',id,n:d.n,ico:TY[d.t][1],t:d.t,rar:1,w,d:d.d})}
  for(const m of P.moves){const d=SV.MOVES[m.id];if(m.lv<SV.MAXLV&&!d.evo||(d.evo&&m.lv<SV.MAXLV))pool.push({k:'moveup',id:m.id,n:d.n+' Nv.'+(m.lv+1),ico:TY[d.t][1],t:d.t,rar:1,w:3,d:SV.upText(d,m.lv+1)})}
  const ni=Object.keys(P.items).length;
  for(const id in SV.ITEMS){const it=SV.ITEMS[id],l=P.items[id]||0;
-  if(it.boss||l>=it.max)continue;if(!l&&ni>=SV.ITEM_MAX)continue;
+  if(it.boss||it.combo||l>=it.max)continue;if(!l&&ni>=SV.ITEM_MAX)continue;
   let w=l?2.2:1;if(it.type){w=ownT.has(it.type)?(l?3.2:3):.25}
   pool.push({k:l?'itemup':'item',id,n:it.n+(l?' Nv.'+(l+1):''),ico:it.ico,rar:l?1:2,w,d:it.d,t:it.type})}
  const total=()=>pool.reduce((a,b)=>a+b.w,0);
  const want=3;while(cards.length<want&&pool.length){let x=R()*total(),i=0;for(;i<pool.length;i++){x-=pool[i].w;if(x<0)break}const c=pool.splice(Math.min(i,pool.length-1),1)[0];cards.push(c)}
  if(cards.length<want){cards.push({k:'heal',n:'Baya Aranja',ico:':oran_berry:',d:'Recuperas el 35% de tu vida.',rar:0});if(cards.length<want)cards.push({k:'coins',n:'Bolsa de monedas',ico:':n_coin_p:',d:'+60 monedas.',rar:0})}
- return cards.slice(0,Math.max(want,cards.filter(c=>c.k==='evo').length))};
+ return cards.slice(0,Math.max(want,cards.filter(c=>c.k==='evo'||c.k==='fuse').length))};
 SVG.pickCard=function(c){const P=G.P;
  if(c.k==='move'){P.moves.push({id:c.id,lv:1,cd:.2,bond:null});G.sound.push(['up'])}
  else if(c.k==='moveup'){const m=ownedMove(c.id);m.lv++}
  else if(c.k==='evo'){const m=ownedMove(c.id),d=SV.MOVES[m.id],nd=SV.MOVES[d.ev];m.id=nd.id;m.lv=SV.MAXLV;m.cd=.2;toast('¡'+d.n+' evolucionó a '+nd.n+'!','evo');G.sound.push(['evo'])}
  else if(c.k==='item'||c.k==='itemup'){P.items[c.id]=(P.items[c.id]||0)+1;if(c.id==='sash')P.sash++;recalc()}
+else if(c.k==='fuse'){const it=SV.ITEMS[c.id];for(const n of it.need)delete P.items[n];P.items[c.id]=1;recalc();if(it.sash)P.sash=Math.min(P.sashMax,P.sash+1);toast('¡Fusión! '+it.n,'evo');G.sound.push(['evo'])}
  else if(c.k==='heal')P.hp=Math.min(P.mhp,P.hp+P.mhp*.35);
  else if(c.k==='coins'){G.coins+=60}
  recalc();G.cards=null;G.pending=Math.max(0,G.pending-1);if(G.pending>0)openCards();else G.mode=G.rift?'rift':'run'};
@@ -111,7 +113,7 @@ function toast(s,k){G.toasts.push({s,k:k||'',t:0})}
 const NOSPAWN=new Set([144,145,146,150,151,149,132,235,129]);
 let EVOLVED=null;function isBase(d){if(!EVOLVED){EVOLVED=new Set();for(const k in SP)for(const x of (SP[k][5]||[]))EVOLVED.add(x)}return d<=151&&!EVOLVED.has(d)}
 function archOf(dex,sp){if(SV.ARCH_OVERRIDE[dex])return SV.ARCH_OVERRIDE[dex];for(const t of sp[1])if(SV.ARCH_TYPE[t])return SV.ARCH_TYPE[t];return'chase'}
-const hpScale=m=>1+.28*m+.018*m*m;
+const hpScale=m=>1+.34*m+.03*m*m;
 let POOL=null;
 function enemyPool(){if(POOL)return POOL;POOL=[];for(const k in SP){const d=+k;if(NOSPAWN.has(d)||!isBase(d))continue;POOL.push({dex:d,sp:SP[k],bst:SP[k][4],arch:archOf(d,SP[k]),min:Math.max(0,(SP[k][4]-250)/42)})}return POOL}
 const ARCH_MIN={chase:0,fast:.4,tank:1.5,ranged:1.6,charger:2.4,thief:2.2,healer:3,shield:3.4,summoner:4.5};
@@ -121,12 +123,12 @@ function pickEnemy(){const m=G.t/60,L=enemyPool(),st=G.st.types;let tot=0;const 
  for(const e of L){let w=0;if(m>=e.min){w=1-Math.max(0,m-e.min-4.5)*.16;w=Math.max(.06,w);const match=e.sp[1].some(t=>st.includes(t));w*=match?4:.35;w*=archGate(e.arch,m);if(e.sp[6]==='épico')w*=.45}ws.push(w);tot+=w}
  let x=R()*tot;for(let i=0;i<L.length;i++){x-=ws[i];if(x<0)return L[i]}return L[0]}
 function mkEnemy(e,x,y,o){o=o||{};const m=G.t/60,sp=e.sp,bst=e.bst,k=hpScale(m)*(G.st.hard||1);
- const arch=o.arch||e.arch;let hp=bst*.085*k,spd=(34+(sp[3]-60)*.16)*(1+Math.min(.5,m*.02)),dmg=(2+bst/90)*(1+.09*m),r=9+bst/90,xp=(bst<300?1.3:bst<400?2.5:bst<500?4:6)*(1+.025*m);
+ const arch=o.arch||e.arch;let hp=bst*.085*k,spd=(34+(sp[3]-60)*.16)*(1+Math.min(.5,m*.02)),dmg=(2+bst/90)*(1+.15*m),r=9+bst/90,xp=(bst<300?1.3:bst<400?2.5:bst<500?4:6)*(1+.025*m);
  if(arch==='fast'){spd*=1.35;hp*=.7}else if(arch==='tank'){spd*=.72;hp*=1.8;dmg*=1.2}else if(arch==='ranged'){spd*=.85;hp*=.85}else if(arch==='charger'){hp*=1.25}else if(arch==='thief'){hp*=1.1;spd*=1.1}
  else if(arch==='healer'){hp*=.9;spd*=.85}else if(arch==='shield'){spd*=.7;hp*=1.4}else if(arch==='summoner'){spd*=.8;hp*=1.2}
  let sc=1;if(o.elite){hp*=6;dmg*=1.3;sc=1.3;xp*=6}if(o.boss){hp=bst*2.4*k*(o.bossK||1);dmg*=1.05;sc=2.4;xp=60;spd*=.8;r*=1.6}
  if(o.hpK)hp*=o.hpK;
- {const q=G.eK;hp*=o.boss?q.boss:q.hp;dmg*=q.dmg;if(!o.boss)spd*=q.spd}
+ {const q=G.eK;hp*=o.boss?q.boss:q.hp;dmg*=q.dmg*(1+.5*(G.camp||0));if(!o.boss)spd*=q.spd}
  const en={id:G.id++,x,y,dex:e.dex,sp,hp,mhp:hp,spd,dmg,r:r*sc,sc,arch,types:sp[1],t0:R()*10,atk:0,flash:0,kx:0,ky:0,slow:0,slowT:0,stun:0,shield:0,xp,elite:!!o.elite,boss:!!o.boss,
   st:'move',stT:0,act:R()*3+1,orb:0,carry:0,fx:0,face:0,dying:0,tag:o.tag||'',spawn:.4,anT:0,anK:'A',hurtT:0};
  if(arch==='shield'){en.shT=2+R()*3}return en}
@@ -139,7 +141,7 @@ function spawnRing(n,rad,tpl){for(let i=0;i<n;i++){const a=TAU*i/n;const e=mkEne
 function viewR(){return G.vr||360}
 SVG.setView=function(w,h){G.vr=Math.hypot(w,h)/2};
 function spawnDirector(dt){const m=G.t/60;
- const cap=Math.min(300,60+24*m),wave=1+Math.min(.2,.06+.02*m)*Math.sin(G.t*TAU/48-1.2),rate=(1.0+.44*m)*wave*G.eK.rate;
+ const cap=Math.min(300,60+24*m)+(G.camp||0)*80,wave=1+Math.min(.2,.06+.02*m)*Math.sin(G.t*TAU/48-1.2),rate=(1.0+.44*m)*wave*G.eK.rate*(1+2.2*(G.camp||0));
  G.spawnAcc+=rate*dt;
  if(G.phase==null)G.phase=0;while(G.phase+1<PHASES.length&&m>=PHASES[G.phase+1][0]){G.phase++;toast(PHASES[G.phase][1],'warn');emit('phase',G.phase)}
  G.formT=(G.formT==null?75:G.formT)-dt;if(G.formT<=0&&m>=1.2){G.formT=Math.max(55,85-m*2)+R()*15;formation(m)}
@@ -167,7 +169,7 @@ function hitEnemy(e,dmg,type,o){o=o||{};if(e.dying||e.hp<=0||e.bInv)return 0;
  e.hp-=d;e.flash=.12;e.hurtT=.2;e.lastType=type;G.stats.dmg+=d;emit('hit',e,d,type,crit);
  if(o.kx||o.ky){const k=o.kb||0;e.kx+=o.kx*k;e.ky+=o.ky*k}
  if(o.slow){e.slow=Math.max(e.slow,o.slow);e.slowT=1.6}if(o.stun)e.stun=Math.max(e.stun,o.stun);
- if(G.M.ls>0&&d>0){G.P.hp=Math.min(G.P.mhp,G.P.hp+d*G.M.ls)}
+ if(G.M.ls>0&&d>0&&G.hb>0){const h=Math.min(d*G.M.ls,G.P.mhp*.008,G.hb);G.hb-=h;G.P.hp=Math.min(G.P.mhp,G.P.hp+h)}
  const eff=SV.eff(type,e.types);addTxt(e.x,e.y-e.r,String(Math.round(d)),crit?'#ffe14a':eff>1.2?'#ff9d5c':eff<.8?'#9ab':'#fff',crit||eff>1.2);
  if(e.hp<=0)killEnemy(e);return d}
 function dropPk(kind,x,y,v){if(G.pk.length>520){const i=G.pk.findIndex(p=>p.kind==='gem');if(i>=0)G.pk.splice(i,1)}G.pk.push({kind,x,y,v:v||1,t:0,pull:false})}
@@ -344,11 +346,15 @@ SVG.step=function(dt,input){if(!G||G.over)return;
  if(G.hitStop>0){G.hitStop-=dt;return}
  const P=G.P;G.t+=dt;
  /* movimiento */
- let ix=0,iy=0;if(G.bot){const b=botMove();ix=b[0];iy=b[1]}else if(input){ix=input.x||0;iy=input.y||0}
+ let ix=0,iy=0;if(G.bot&&G.still){}else if(G.bot){const b=botMove();ix=b[0];iy=b[1]}else if(input){ix=input.x||0;iy=input.y||0}
  const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}
  P.vx=ix*P.spd;P.vy=iy*P.spd;P.x+=P.vx*dt;P.y+=P.vy*dt;if(il>.1){P.face=Math.atan2(iy,ix);P.lastAng=P.face}
  if(G.rift){const c=G.rift.c,dx=P.x-c.x,dy=P.y-c.y,d=Math.hypot(dx,dy);if(d>G.rift.R-14){P.x=c.x+dx/d*(G.rift.R-14);P.y=c.y+dy/d*(G.rift.R-14)}}
  P.anT=Math.max(0,(P.anT||0)-dt);P.inv=Math.max(0,P.inv-dt);P.guard=Math.max(0,P.guard-dt);P.hurt=Math.max(0,P.hurt-dt);
+ G.hb=Math.min(P.mhp*.06,G.hb+P.mhp*.03*dt);
+ /* anti-campeo: quedarse quieto atrae hordas cada vez más grandes */
+ G.cs=(G.cs||0)+dt;if(G.cs>=1){G.cs=0;const q=G.cq||(G.cq={x:P.x,y:P.y});if(Math.hypot(P.x-q.x,P.y-q.y)<100)G.campT=(G.campT||0)+1;else{G.campT=Math.max(0,(G.campT||0)-3);q.x=P.x;q.y=P.y}}
+ G.camp=G.t<90||G.rift?0:Math.min(1,Math.max(0,((G.campT||0)-5)/9));if(G.camp>0&&!G.campW){G.campW=1;toast('¡Muévete! Las hordas se aglomeran…','warn')}else if(G.camp===0)G.campW=0;
  if(G.M.regen>0&&P.hp<P.mhp)P.hp=Math.min(P.mhp,P.hp+G.M.regen*dt);
  if(!G.rift)spawnDirector(dt);else{G.rift.t+=dt;G.riftT=Math.max(G.riftT,60)}
  if(G.portal){G.portal.t+=dt;if(dist2(G.portal,P)<40*40)enterRift();else if(G.portal.t>75){G.portal=null;toast('El portal se cerró','')}}

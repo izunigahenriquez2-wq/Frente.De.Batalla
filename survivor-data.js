@@ -73,7 +73,7 @@ mv('hyperbeam','Hiperrayo','normal','beam',{dmg:55,cd:2.4,nn:1,r:46,len:420,dur:
 SV.MOVE_START={fire:'ember',water:'watergun',grass:'razorleaf',electric:'thundershock',normal:'tackle',psychic:'confusion',ghost:'shadowball',dragon:'dragonpulse',
  rock:'rockthrow',ground:'mudshot',dark:'darkpulse',steel:'irontail',ice:'hail',bug:'bugbuzz',poison:'sludge',fighting:'karatechop',flying:'gust',fairy:'fairywind'};
 SV.PARTNER_MOVE={133:'swift'};/* movimiento inicial distinto al de su tipo */
-SV.MAXLV=5;
+SV.MAXLV=5;SV.MOVE_SLOTS=5;
 /* estadísticas efectivas de un movimiento al nivel lv (1-5) */
 SV.moveStat=function(m,lv){const e=m.evo?SV.MAXLV:lv;const L=Math.max(1,Math.min(SV.MAXLV,lv));
  return{dmg:m.dmg*(1+.25*(L-1)),cd:m.cd*(1-.06*(L-1)),nn:m.nn+(L>=3?1:0)+(L>=5?1:0),r:m.r*(1+.12*Math.floor((L-1)/2)),aoe:m.aoe?m.aoe*(1+.1*(L-1)):0}};
@@ -87,23 +87,32 @@ SV.upText=function(m,lv){/* qué mejora el nivel lv (2-5) */
 const I={};SV.ITEMS=I;
 function it(id,n,ico,d,o){I[id]=Object.assign({id,n,ico,d,max:3},o)}
 /* de tipo: +dmg a movimientos de ese tipo; necesarios para evolucionar movimientos de ese tipo */
-const TI={fire:['Carbón',':fire_stone:'],water:['Agua Mística',':water_stone:'],grass:['Semilla Milagro',':n_magic_sprout:'],electric:['Imán',':magnet:'],normal:['Pañuelo Seda',':silk_scarf:'],psychic:['Cuchara Torcida',':twisted_spoon:'],
- ghost:['Hechizo',':n_talisman:'],dragon:['Colmillo Dragón',':n_gold_fang:'],rock:['Piedra Dura',':hard_stone:'],ground:['Arena Fina',':n_pebble:'],dark:['Gafas Negras',':black_glasses:'],steel:['Revest. Metálico',':metal_powder:'],
- ice:['Polvo Eterno',':n_ice_cube:'],bug:['Polvo Plata',':silver_powder:'],poison:['Flecha Venenosa',':n_thorn_green:'],fighting:['Cinta Negra',':black_belt:'],flying:['Pico Afilado',':n_star_feather:'],fairy:['Placa Duende',':n_thorn_pink:']};
+const TI={fire:['Carbón',':h_charcoal:'],water:['Agua Mística',':h_mystic_water:'],grass:['Semilla Milagro',':h_miracle_seed:'],electric:['Imán',':magnet:'],normal:['Pañuelo Seda',':silk_scarf:'],psychic:['Cuchara Torcida',':twisted_spoon:'],
+ ghost:['Hechizo',':h_spell_tag:'],dragon:['Colmillo Dragón',':h_dragon_fang:'],rock:['Piedra Dura',':hard_stone:'],ground:['Arena Fina',':h_soft_sand:'],dark:['Gafas Negras',':black_glasses:'],steel:['Revest. Metálico',':metal_powder:'],
+ ice:['Antiderretir',':h_never_melt_ice:'],bug:['Polvo Plata',':silver_powder:'],poison:['Flecha Venenosa',':h_poison_barb:'],fighting:['Cinta Negra',':black_belt:'],flying:['Pico Afilado',':h_sharp_beak:'],fairy:['Placa Duende',':h_pixie_plate:']};
 for(const t in TI)it('t_'+t,TI[t][0],TI[t][1],'+15% daño de movimientos de tipo '+SV.TYPES[t][0]+' por nivel. Necesario para evolucionarlos.',{type:t});
-it('leftovers','Restos',':leftovers:','Recuperas 0,6% de tu vida por segundo por nivel.',{regen:.006});
+it('leftovers','Restos',':leftovers:','Recuperas 0,4% de tu vida por segundo por nivel.',{regen:.004});
 it('band','Cinta Fuerte',':choice_band:','+10% daño a todos los movimientos por nivel.',{dmg:.10});
-it('orb','Vidasfera',':n_orb_light:','+18% daño por nivel, pero −6% de vida máxima.',{dmg:.18,hp:-.06});
+it('orb','Vidasfera',':h_life_orb:','+18% daño por nivel, pero −6% de vida máxima.',{dmg:.18,hp:-.06});
 it('claw','Garra Rápida',':quick_claw:','−7% de enfriamiento por nivel.',{cd:.07});
 it('lens','Periscopio',':scope_lens:','+7% de golpe crítico por nivel.',{crit:.07});
-it('wide','Lupa',':n_xray_specs:','+12% de área por nivel.',{area:.12});
+it('wide','Lente Amplia',':h_wide_lens:','+12% de área por nivel.',{area:.12});
 it('amulet','Moneda Amuleto',':amulet_coin:','+20% de monedas por nivel.',{coin:.2});
 it('egg','Huevo Suerte',':lucky_egg:','+12% de experiencia por nivel.',{xp:.12});
 it('sash','Banda Focus',':focus_band:','Sobrevives a un golpe mortal con 1 PS (1 vez por nivel y partida).',{sash:1});
-it('bell','Campana Concha',':shell_bell:','Recuperas 2% del daño que infliges por nivel.',{ls:.02});
-it('feather','Pluma Veloz',':n_gold_feather:','+7% velocidad de movimiento por nivel.',{spd:.07});
-it('eviolite','Mineral Evolutivo',':n_blue_diamond:','+2 defensa por nivel.',{def:2});
-it('scarf','Pañuelo Imán',':n_coral_scarf:','+25% de radio de recogida por nivel.',{mag:.25});
+it('bell','Campana Concha',':shell_bell:','Recuperas 1,2% del daño que infliges por nivel.',{ls:.012});
+it('feather','Pluma Veloz',':h_swift_feather:','+7% velocidad de movimiento por nivel.',{spd:.07});
+it('eviolite','Mineral Evolutivo',':h_eviolite:','+2 defensa por nivel.',{def:2});
+it('scarf','Buscaobjetos',':h_item_finder:','+25% de radio de recogida por nivel.',{mag:.25});
+/* ---------- combinaciones (como en Dota): dos objetos a nivel 2+ se funden en uno superior y liberan un espacio ---------- */
+function cb(id,n,ico,d,need,o){I[id]=Object.assign({id,n,ico,d,max:1,combo:1,need},o)}
+cb('choice_scarf','Pañuelo Elección',':h_choice_scarf:','+24% daño, +16% velocidad, −6% enfriamiento.',['band','feather'],{dmg:.24,spd:.16,cd:.06});
+cb('razor_claw','Garra Afilada',':h_razor_claw:','+20% crítico, −12% enfriamiento.',['lens','claw'],{crit:.20,cd:.12});
+cb('expert_belt','Cinto Experto',':h_expert_belt:','+34% daño y +8% crítico, sin penalizar tu vida.',['band','orb'],{dmg:.34,crit:.08});
+cb('assault_vest','Chaleco Asalto',':h_assault_vest:','+6 defensa, +12% vida y aguanta un golpe mortal (1 vez).',['sash','eviolite'],{def:6,hp:.12,sash:1});
+cb('zoom_lens','Lente Zoom',':h_zoom_lens:','+12% crítico y +30% de área.',['lens','wide'],{crit:.12,area:.30});
+cb('big_nugget','Maxipepita',':h_big_nugget:','+60% monedas y +30% experiencia.',['amulet','egg'],{coin:.6,xp:.3});
+cb('soothe_bell','Cascabel Alivio',':soothe_bell:','Regeneras 0,8% de tu vida/s y recuperas 2% del daño.',['leftovers','bell'],{regen:.008,ls:.02});
 SV.ITEM_MAX=6;
 
 /* ---------- mejoras permanentes (se compran con monedas en el menú) ---------- */
@@ -111,15 +120,15 @@ SV.META=[
  {id:'hp',n:'Vigor',ico:':sitrus_berry:',d:'+8% vida máxima',max:6,base:60,f:l=>({hp:.08*l})},
  {id:'atk',n:'Fuerza',ico:':protein:',d:'+5% daño',max:6,base:80,f:l=>({dmg:.05*l})},
  {id:'spd',n:'Zancada',ico:':carbos:',d:'+3% velocidad',max:5,base:70,f:l=>({spd:.03*l})},
- {id:'cd',n:'Reflejos',ico:':n_falling_star:',d:'−3% enfriamiento',max:5,base:100,f:l=>({cd:.03*l})},
+ {id:'cd',n:'Reflejos',ico:':quick_claw:',d:'−3% enfriamiento',max:5,base:100,f:l=>({cd:.03*l})},
  {id:'mag',n:'Imanes',ico:':magnet:',d:'+12% radio de recogida',max:5,base:50,f:l=>({mag:.12*l})},
- {id:'xp',n:'Sabiduría',ico:':n_gold_scroll:',d:'+5% experiencia',max:6,base:90,f:l=>({xp:.05*l})},
+ {id:'xp',n:'Sabiduría',ico:':tm_case:',d:'+5% experiencia',max:6,base:90,f:l=>({xp:.05*l})},
  {id:'coin',n:'Avaricia',ico:':n_coin_p:',d:'+6% monedas',max:6,base:70,f:l=>({coin:.06*l})},
  {id:'def',n:'Armadura',ico:':metal_powder:',d:'+1 defensa',max:5,base:110,f:l=>({def:l})},
- {id:'reg',n:'Regeneración',ico:':n_green_tonic:',d:'+0,15 PS/s',max:5,base:90,f:l=>({regen:.15*l})},
+ {id:'reg',n:'Regeneración',ico:':potion:',d:'+0,15 PS/s',max:5,base:90,f:l=>({regen:.15*l})},
  {id:'rr',n:'Relanzar',ico:':escape_rope:',d:'+1 relanzamiento de cartas',max:3,base:160,f:l=>({rr:l})},
  {id:'rev',n:'Revivir',ico:':revive:',d:'+1 vida extra por partida',max:2,base:500,f:l=>({rev:l})},
- {id:'luck',n:'Suerte',ico:':n_magic_sprout:',d:'+6% cartas raras y drops',max:5,base:120,f:l=>({luck:.06*l})}];
+ {id:'luck',n:'Suerte',ico:':h_clover:',d:'+6% cartas raras y drops',max:5,base:120,f:l=>({luck:.06*l})}];
 SV.metaCost=(m,l)=>Math.round(m.base*Math.pow(1.55,l));
 
 /* ---------- Pokémon compañero ---------- */
