@@ -30,7 +30,7 @@ SVG.newRun=function(o){
  const P=G.P;const first=SV.PARTNER_MOVE[dex]||SV.MOVE_START[sp[1][0]]||'tackle';
  P.moves.push({id:first,lv:1,cd:.3,bond:null});
  G.mm=metaMods();G.rr=(G.mm.rr||0)+1;P.rev=G.mm.rev||0;
- recalc(true);P.hp=P.mhp;
+ recalc(true);P.hp=P.mhp;G.pending=1;/* cofre inicial: una carta gratis al empezar, como en Nest of Thorns */
  G.weather=pick(G.st.weather);G.wT=95+R()*40;
  return G};
 
