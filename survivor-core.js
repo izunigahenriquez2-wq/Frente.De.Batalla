@@ -3,7 +3,7 @@
 const SVG=window.SVG={};const SP=window.SV_SP,TY=SV.TYPES;
 const KEY='ecosSurvivor1';
 /* ---------- guardado ---------- */
-SVG.defSave=()=>({coins:0,owned:{4:1,7:1,1:1,25:1,133:1},meta:{},stages:{meadow:1},best:{},runs:0,kills:0,sound:0,lastPartner:4,lastStage:'meadow',seen:{}});
+SVG.defSave=()=>({coins:0,owned:{4:1,7:1,1:1,25:1,133:1},meta:{},stages:{meadow:1},best:{},runs:0,kills:0,sound:0,lastPartner:4,lastStage:'meadow',seen:{},gacha:{pe:0,pl:0,total:0}});
 SVG.load=function(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  const d=SVG.defSave();if(!s||typeof s!=='object')return(SVG.S=d);for(const k in d)if(s[k]===undefined)s[k]=d[k];return(SVG.S=s)};
 SVG.persist=function(){try{localStorage.setItem(KEY,JSON.stringify(SVG.S))}catch(e){}};
@@ -35,7 +35,7 @@ SVG.newRun=function(o){
  return G};
 
 /* ---------- estadísticas derivadas ---------- */
-function partnerBonus(dex,evo){const b={hp:0,dmg:0,cd:0,spd:0,def:0,regen:0,xp:0};const t=(SV.PARTNERS[dex]||[0,''])[1];
+function partnerBonus(dex,evo){const b={hp:0,dmg:0,cd:0,spd:0,def:0,regen:0,xp:0};const t=SV.trait(dex);
  if(/Fogoso/.test(t))b.fire=.08;if(/Tortuga/.test(t))b.hp+=.10;if(/Clorofila/.test(t))b.regen+=.2;if(/Estático/.test(t))b.spd+=.08;
  if(/Mente aguda/.test(t))b.cd+=.08;if(/Fuerte:/.test(t))b.dmg+=.08;if(/Robusto/.test(t))b.def+=2;if(/Dragón:/.test(t)){b.dmg+=.10;b.hp+=.08}
  if(/Glotón/.test(t)){b.hp+=.2;b.regen+=.3}if(/Velocista/.test(t))b.spd+=.12;if(/Confuso/.test(t))b.xp+=.10;if(/aguanta/.test(t))b.hp+=.10;

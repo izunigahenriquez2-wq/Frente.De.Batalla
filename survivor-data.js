@@ -128,6 +128,11 @@ SV.PARTNERS={4:[0,'Fogoso: +8% daño de fuego'],7:[0,'Tortuga: +10% vida'],1:[0,
  63:[300,'Mente aguda: −8% enfriamiento'],92:[300,'Flotante: +6% esquiva'],66:[250,'Fuerte: +8% daño'],74:[250,'Robusto: +2 defensa'],147:[600,'Dragón: +10% daño, +8% vida'],
  143:[700,'Glotón: +20% vida, regenera 0,3 PS/s'],123:[500,'Velocista: +12% velocidad'],54:[200,'Confuso: +10% experiencia'],129:[150,'Magikarp... ¡aguanta! +10% vida'],
  94:[900,'Sombra: +12% daño, −8% vida'],149:[1200,'Dragonite: +10% todo'],150:[2500,'Mewtwo: +15% daño, −10% enfriamiento']};
+/* rasgo de un compañero: los que tienen entrada propia la usan; el resto, uno según su tipo principal */
+const GT={fire:'Fogoso: +8% daño de fuego',water:'Tortuga: +10% vida',grass:'Clorofila: regenera 0,2 PS/s',electric:'Estático: +8% velocidad',psychic:'Mente aguda: −8% enfriamiento',fighting:'Fuerte: +8% daño',
+ rock:'Robusto: +2 defensa',ground:'Robusto: +2 defensa',steel:'Robusto: +2 defensa',dragon:'Dragón: +10% daño, +8% vida',normal:'Resistente: aguanta +10% vida',ghost:'Flotante: +6% esquiva',dark:'Sombra: +12% daño, −8% vida',
+ flying:'Velocista: +12% velocidad',bug:'Confuso: +10% experiencia',poison:'Fuerte: +8% daño',ice:'Mente aguda: −8% enfriamiento',fairy:'Mente aguda: −8% enfriamiento'};
+SV.trait=function(d){if(SV.PARTNERS[d])return SV.PARTNERS[d][1];const s=window.SV_SP[d];return s?(GT[s[1][0]]||'Compañero'):'Compañero'};
 SV.PARTNER_EVO_LV=[12,26];       /* niveles a los que el compañero evoluciona */
 SV.PARTNER_BONUS={hp:.12,dmg:.10};/* por evolución */
 

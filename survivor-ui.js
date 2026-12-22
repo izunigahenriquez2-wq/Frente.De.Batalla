@@ -346,7 +346,7 @@ function countUp(id,to,ms){const el=$(id);if(!el)return;const t0=performance.now
 function title(){mode='menu';G=null;syncMusic();const s=S();
  ov(`<div class="panel title"><div class="logo">ECOS<small>SUPERVIVIENTES</small></div><p class="sub">Sobrevive a hordas de Pokémon, evoluciona tus movimientos y derrota a jefes y legendarios.</p>
  <div class="coins">:n_coin_p: ${s.coins} monedas · :pokeball: ${s.kills} derrotados · ${s.runs} partidas</div>
- <button class="btn big" onclick="SVUI.pickPartner()">:pokeball: Jugar</button><button class="btn" onclick="SVUI.shop()">:n_travel_pack: Mejoras permanentes</button><button class="btn" onclick="SVUI.help()">:n_explorer_medal: Cómo jugar</button>
+ <button class="btn big" onclick="SVUI.pickPartner()">:pokeball: Jugar</button><button class="btn" onclick="SVUI.shop()">:n_travel_pack: Mejoras permanentes</button><button class="btn" onclick="SVGX.open()">:pokeball: Máquina gacha</button><button class="btn" onclick="SVUI.help()">:n_explorer_medal: Cómo jugar</button>
  <button class="btn ghost" onclick="SVUI.snd()">${s.sound?':n_echo_note: Sonido: sí':':n_echo_note_off: Sonido: no'}</button><a class="btn ghost" href="dungeon.html">← Volver a Ecos</a></div>`)}
 function help(){ov(`<div class="panel help"><h2>Cómo jugar</h2><ul>
  <li><b>Moverte:</b> WASD / flechas, o arrastra el dedo (joystick flotante). Tus movimientos atacan solos.</li>
@@ -357,17 +357,22 @@ function help(){ov(`<div class="panel help"><h2>Cómo jugar</h2><ul>
  <li><b>Enemigos:</b> los hay que curan, protegen, invocan, embisten, disparan o <b>roban monedas</b> (¡derrota al ladrón!). Los élite (aura dorada) sueltan cofre.</li>
  <li><b>Jefes</b> cada 3 min con 4 ataques telegrafiados (círculos y líneas rojas: ¡esquívalos!).</li>
  <li><b>Portales legendarios:</b> entra en un portal para enfrentar a un legendario en una arena; al ganar obtienes un cofre y un <b>Vínculo</b> (dos movimientos se lanzan juntos con +30% de daño).</li>
- <li>Sobrevive ${SV.WIN_MIN} minutos para ganar; luego puedes seguir en modo infinito. Las monedas se gastan en mejoras permanentes y en nuevos compañeros.</li></ul>
+ <li>Sobrevive ${SV.WIN_MIN} minutos para ganar; luego puedes seguir en modo infinito. Las monedas se gastan en mejoras permanentes y en la <b>máquina gacha</b>, donde consigues nuevos compañeros de Kanto (solo empiezas con Bulbasaur, Charmander, Squirtle, Pikachu y Eevee).</li></ul>
  <button class="btn" onclick="SVUI.title()">Volver</button></div>`,'scroll')}
 function shop(){const s=S();let h=`<div class="panel shop"><h2>Mejoras permanentes</h2><div class="coins">:n_coin_p: ${s.coins}</div><div class="grid">`;
  for(const m of SV.META){const l=s.meta[m.id]||0,max=l>=m.max,c=SV.metaCost(m,l);h+=`<div class="card sm"><div class="ico">${m.ico}</div><b>${m.n}</b><small>${m.d}</small><div class="pips">${'●'.repeat(l)}${'○'.repeat(m.max-l)}</div><button class="btn ${max?'ghost':s.coins>=c?'':'dis'}" onclick="SVUI.buyMeta('${m.id}')">${max?'MAX':':n_coin_p: '+c}</button></div>`}
  ov(h+`</div><button class="btn" onclick="SVUI.title()">Volver</button></div>`,'scroll')}
 function buyMeta(id){const s=S(),m=SV.META.find(x=>x.id===id),l=s.meta[id]||0;if(l>=m.max)return;const c=SV.metaCost(m,l);if(s.coins<c){toast2('No tienes suficientes monedas');return}s.coins-=c;s.meta[id]=l+1;SVG.persist();beep(660,.1,.05,'triangle',200);shop()}
-function pickPartner(){const s=S();let h=`<div class="panel part"><h2>Elige tu compañero</h2><div class="coins">:n_coin_p: ${s.coins}</div><div class="grid">`;
+function pickPartner(){const s=S();let h=`<div class="panel part"><h2>Elige tu compañero</h2><div class="coins">:n_coin_p: ${s.coins} · Colección ${Object.keys(s.owned).length}/151</div><div class="grid">`;
+ const ids=Object.keys(s.owned).map(Number).filter(d=>SP[d]).sort((a,b)=>a-b);
+ for(const d of ids){const sp=SP[d];h+=`<div class="card ${sel.partner===d?'on':''}" onclick="SVUI.selPartner(${d})">${thumb(d,64)}<b>${sp[0]}</b><div>${chips(sp[1])}</div><small>PS ${sp[2]} · VEL ${sp[3]}</small><small class="tr">${SV.trait(d)}</small></div>`}
+ h+=`<div class="card" onclick="SVGX.open()" style="border-style:dashed;justify-content:center"><div class="ico">:pokeball:</div><b>Máquina gacha</b><small>Consigue más Pokémon de Kanto</small></div>`;
+ ov(h+`</div><div class="row"><button class="btn" onclick="SVUI.title()">Volver</button><button class="btn big" onclick="SVUI.pickStage()">Siguiente →</button></div></div>`,'scroll')}
+function pickPartnerOld(){const s=S();let h=`<div class="panel part"><h2>Elige tu compañero</h2><div class="coins">:n_coin_p: ${s.coins}</div><div class="grid">`;
  for(const k of Object.keys(SV.PARTNERS)){const d=+k,sp=SP[d];if(!sp)continue;const own=s.owned[d],pr=SV.PARTNERS[d][0];
   h+=`<div class="card ${own?'':'lock'} ${sel.partner===d?'on':''}" onclick="SVUI.selPartner(${d})">${thumb(d,64)}<b>${sp[0]}</b><div>${chips(sp[1])}</div><small>PS ${sp[2]} · VEL ${sp[3]}</small><small class="tr">${SV.PARTNERS[d][1]}</small>${own?'':`<button class="btn ${s.coins>=pr?'':'dis'}" onclick="event.stopPropagation();SVUI.buy(${d})">:key: :n_coin_p: ${pr}</button>`}</div>`}
  ov(h+`</div><div class="row"><button class="btn" onclick="SVUI.title()">Volver</button><button class="btn big" onclick="SVUI.pickStage()">Siguiente →</button></div></div>`,'scroll')}
-function selPartner(d){if(!S().owned[d]){toast2('Compra este compañero con monedas');return}sel.partner=d;S().lastPartner=d;pickPartner()}
+function selPartner(d){if(!S().owned[d]){toast2('Consíguelo en la máquina gacha');return}sel.partner=d;S().lastPartner=d;pickPartner()}
 function buy(d){const s=S(),pr=SV.PARTNERS[d][0];if(s.coins<pr){toast2('No tienes suficientes monedas');return}s.coins-=pr;s.owned[d]=1;sel.partner=d;SVG.persist();beep(660,.1,.05,'triangle',200);cry(d);pickPartner()}
 function pickStage(){const s=S();if(!sel.partner||!s.owned[sel.partner])sel.partner=s.lastPartner&&s.owned[s.lastPartner]?s.lastPartner:4;if(!sel.stage)sel.stage=s.lastStage||'meadow';
  let h=`<div class="panel stg"><h2>Elige el escenario</h2><div class="grid">`;
@@ -436,6 +441,7 @@ function resize(){DPR=Math.min(2,window.devicePixelRatio||1)*[1,.8,.65][ui.q||0]
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&inRun())togglePause()});
 window.addEventListener('resize',resize);document.addEventListener('fullscreenchange',()=>setTimeout(resize,150));
 
+window.SVUIX={ov,thumb,chips,beep,noise,cry,S,toast2,back:()=>title(),refresh:()=>{}};
 window.SVUI={title,help,shop,buyMeta,pickPartner,selPartner,buy,pickStage,selStage,start,snd,snd2,pause:togglePause,quit,card,reroll,skip,cont,finish,again,
  full(){const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{toast2('Pantalla completa no disponible aquí')})).call(d);try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}}};
 resize();SVG.load();title();requestAnimationFrame(loop);
