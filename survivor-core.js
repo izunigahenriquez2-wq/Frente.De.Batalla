@@ -3,7 +3,7 @@
 const SVG=window.SVG={};const SP=window.SV_SP,TY=SV.TYPES;
 const KEY='ecosSurvivor1';
 /* ---------- guardado ---------- */
-SVG.defSave=()=>({coins:0,owned:{4:1,7:1,1:1,25:1,133:1},meta:{},stages:{meadow:1},best:{},runs:0,kills:0,sound:0,lastPartner:4,lastStage:'meadow',seen:{},gacha:{pe:0,pl:0,total:0}});
+SVG.defSave=()=>({coins:0,owned:{4:1,7:1,1:1,25:1,133:1},meta:{},stages:{meadow:1},best:{},runs:0,kills:0,sound:0,lastPartner:4,lastStage:'meadow',seen:{},gacha:{pe:0,pl:0,total:0},ech:1,lastEch:1,wins:0});
 SVG.load=function(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  const d=SVG.defSave();if(!s||typeof s!=='object')return(SVG.S=d);for(const k in d)if(s[k]===undefined)s[k]=d[k];return(SVG.S=s)};
 SVG.persist=function(){try{localStorage.setItem(KEY,JSON.stringify(SVG.S))}catch(e){}};
@@ -22,7 +22,8 @@ function metaMods(){const o={};for(const m of SV.META){const l=SVG.S.meta[m.id]|
 SVG.newRun=function(o){
  o=o||{};const dex=o.partner||4,st=SV.STAGES[o.stage]?o.stage:'meadow',seed=(o.seed!=null?o.seed:(Math.random()*1e9)|0)>>>0;
  const sp=SP[dex];if(!sp)throw new Error('Especie sin sprite '+dex);
- G={seed,rng:mulberry(seed),t:0,stage:st,st:SV.STAGES[st],weather:'clear',wT:0,over:false,won:false,paused:false,mode:'run',bot:!!o.bot,
+ const ech=Math.max(1,Math.min(SV.ECH_MAX,o.ech|0||1));
+ G={ech,eK:SV.ech(ech),finalDone:false,seed,rng:mulberry(seed),t:0,stage:st,st:SV.STAGES[st],weather:'clear',wT:0,over:false,won:false,paused:false,mode:'run',bot:!!o.bot,
   P:{anT:0,anK:'A',x:0,y:0,dex,vx:0,vy:0,face:0,hp:1,mhp:1,spd:90,lv:1,xp:0,evo:0,inv:0,guard:0,moves:[],items:{},def:0,sash:0,rev:0,regenT:0,hurt:0,coins:0},
   E:[],pr:[],ep:[],pk:[],zones:[],strikes:[],fx:[],tele:[],beams:[],arcs:[],txt:[],chests:[],orbs:[],
   kills:0,coins:0,spawnAcc:0,eliteT:90,swarmT:100,bossIdx:0,bossT:180,riftT:150,portal:null,rift:null,stash:null,
@@ -115,7 +116,7 @@ let POOL=null;
 function enemyPool(){if(POOL)return POOL;POOL=[];for(const k in SP){const d=+k;if(NOSPAWN.has(d)||!isBase(d))continue;POOL.push({dex:d,sp:SP[k],bst:SP[k][4],arch:archOf(d,SP[k]),min:Math.max(0,(SP[k][4]-250)/42)})}return POOL}
 const ARCH_MIN={chase:0,fast:.4,tank:1.5,ranged:1.6,charger:2.4,thief:2.2,healer:3,shield:3.4,summoner:4.5};
 function archGate(a,m){const t=ARCH_MIN[a]||0;return m<t?0:Math.min(1,(m-t)/1.2+.15)}
-const PHASES=[[0,'Calma inicial'],[2,'Fase 2: llegan los tiradores'],[4,'Fase 3: marea creciente'],[6,'Fase 4: ofensiva total'],[8,'Fase 5: tormenta de combate'],[10,'Fase 6: asedio'],[12,'Fase 7: caos absoluto'],[14,'Fase final: ¡resiste!']];
+const PHASES=[[0,'Calma inicial'],[2,'Fase 2: llegan los tiradores'],[4,'Fase 3: marea creciente'],[6,'Fase 4: ofensiva total'],[8,'Fase 5: tormenta de combate'],[10,'Fase 6: asedio'],[11,'Fase final: ¡resiste! El jefe final se acerca']];
 function pickEnemy(){const m=G.t/60,L=enemyPool(),st=G.st.types;let tot=0;const ws=[];
  for(const e of L){let w=0;if(m>=e.min){w=1-Math.max(0,m-e.min-4.5)*.16;w=Math.max(.06,w);const match=e.sp[1].some(t=>st.includes(t));w*=match?4:.35;w*=archGate(e.arch,m);if(e.sp[6]==='épico')w*=.45}ws.push(w);tot+=w}
  let x=R()*tot;for(let i=0;i<L.length;i++){x-=ws[i];if(x<0)return L[i]}return L[0]}
@@ -125,6 +126,7 @@ function mkEnemy(e,x,y,o){o=o||{};const m=G.t/60,sp=e.sp,bst=e.bst,k=hpScale(m)*
  else if(arch==='healer'){hp*=.9;spd*=.85}else if(arch==='shield'){spd*=.7;hp*=1.4}else if(arch==='summoner'){spd*=.8;hp*=1.2}
  let sc=1;if(o.elite){hp*=6;dmg*=1.3;sc=1.3;xp*=6}if(o.boss){hp=bst*2.4*k*(o.bossK||1);dmg*=1.05;sc=2.4;xp=60;spd*=.8;r*=1.6}
  if(o.hpK)hp*=o.hpK;
+ {const q=G.eK;hp*=o.boss?q.boss:q.hp;dmg*=q.dmg;if(!o.boss)spd*=q.spd}
  const en={id:G.id++,x,y,dex:e.dex,sp,hp,mhp:hp,spd,dmg,r:r*sc,sc,arch,types:sp[1],t0:R()*10,atk:0,flash:0,kx:0,ky:0,slow:0,slowT:0,stun:0,shield:0,xp,elite:!!o.elite,boss:!!o.boss,
   st:'move',stT:0,act:R()*3+1,orb:0,carry:0,fx:0,face:0,dying:0,tag:o.tag||'',spawn:.4,anT:0,anK:'A',hurtT:0};
  if(arch==='shield'){en.shT=2+R()*3}return en}
@@ -137,13 +139,13 @@ function spawnRing(n,rad,tpl){for(let i=0;i<n;i++){const a=TAU*i/n;const e=mkEne
 function viewR(){return G.vr||360}
 SVG.setView=function(w,h){G.vr=Math.hypot(w,h)/2};
 function spawnDirector(dt){const m=G.t/60;
- const cap=Math.min(300,60+24*m),wave=1+Math.min(.2,.06+.02*m)*Math.sin(G.t*TAU/48-1.2),rate=(1.0+.44*m)*wave;
+ const cap=Math.min(300,60+24*m),wave=1+Math.min(.2,.06+.02*m)*Math.sin(G.t*TAU/48-1.2),rate=(1.0+.44*m)*wave*G.eK.rate;
  G.spawnAcc+=rate*dt;
  if(G.phase==null)G.phase=0;while(G.phase+1<PHASES.length&&m>=PHASES[G.phase+1][0]){G.phase++;toast(PHASES[G.phase][1],'warn');emit('phase',G.phase)}
  G.formT=(G.formT==null?75:G.formT)-dt;if(G.formT<=0&&m>=1.2){G.formT=Math.max(55,85-m*2)+R()*15;formation(m)}
  while(G.spawnAcc>=1){G.spawnAcc-=1;if(G.E.length>=cap)continue;
   const a=R()*TAU,d=viewR()+50+R()*70,e=mkEnemy(pickEnemy(),G.P.x+Math.cos(a)*d,G.P.y+Math.sin(a)*d);G.E.push(e)}
- G.eliteT-=dt;if(G.eliteT<=0&&m>=1){G.eliteT=70+R()*20;let e=pickEnemy();for(let i=0;i<5&&e.bst<330;i++)e=pickEnemy();
+ G.eliteT-=dt*G.eK.rate;if(G.eliteT<=0&&m>=1){G.eliteT=70+R()*20;let e=pickEnemy();for(let i=0;i<5&&e.bst<330;i++)e=pickEnemy();
   const a=R()*TAU,d=viewR()+60,en=mkEnemy(e,G.P.x+Math.cos(a)*d,G.P.y+Math.sin(a)*d,{elite:1});G.E.push(en);toast('¡Aparece un '+e.sp[0]+' élite!','warn')}
  G.swarmT-=dt;if(G.swarmT<=0&&m>=1.5){G.swarmT=95+R()*25;const tpl=pickEnemy();spawnRing(Math.min(46,22+Math.round(m*2.5)),viewR()+30,tpl);toast('¡Horda de '+tpl.sp[0]+'!','warn')}
  G.bossT-=dt;if(G.bossT<=0&&!G.boss&&!G.rift){G.bossT=180;spawnBoss()}
@@ -239,7 +241,7 @@ function hurtPlayer(d,src,ty){const P=G.P;if(P.inv>0||P.guard>0||G.over)return;
  if(G.M.dodge&&R()<G.M.dodge){addTxt(P.x,P.y-24,'Esquiva','#9fe8ff');return}
  d=Math.max(1,d-P.def);P.hp-=d;G.stats.taken+=d;const sk=typeof src==='string'?src:src?(src.boss?'bossbody':src.arch):'proj';G.stats.by=G.stats.by||{};G.stats.by[sk]=(G.stats.by[sk]||0)+d;P.inv=.45;P.hurt=.25;addTxt(P.x,P.y-24,'-'+Math.round(d),'#ff6a6a');emit('phurt',d,src,ty);G.sound.push(['hurt']);G.shake=Math.max(G.shake,.08);
  if(P.hp<=0){if(P.sash>0){P.sash--;P.hp=1;P.inv=1.5;toast('¡Banda Focus te salvó!','');return}
-  if(G.rift){G.exitReq=1;P.hp=1;P.inv=3;return}
+  if(G.rift&&!G.rift.final){G.exitReq=1;P.hp=1;P.inv=3;return}
   if(P.rev>0){P.rev--;P.hp=P.mhp*.5;P.inv=2.5;toast('¡Revives!','evo');G.sound.push(['up']);for(const e of G.E)if(dist2(e,P)<260*260&&!e.boss){const dx=e.x-P.x,dy=e.y-P.y,dd=Math.hypot(dx,dy)||1;e.kx+=dx/dd*260;e.ky+=dy/dd*260;e.stun=1}fxAdd('Giga_Impact_Front',P.x,P.y,300,.7);return}
   endRun(false)}}
 
@@ -291,20 +293,23 @@ function enemyAI(e,dt){const P=G.P;
 function rbossAI(e,dt){e.bName=e.bName||e.sp[0];e.bType=G.rift.type;(SVG.B?SVG.B.ai:bossAI)(e,dt)}
 
 /* ---------- portal / arena legendaria ---------- */
-function enterRift(){const pt=G.portal,sp=SP[pt.dex];if(!sp){G.portal=null;return}
+function enterRift(pt0){const pt=pt0||G.portal,sp=SP[pt.dex];if(!sp){G.portal=null;return}
  G.stash={E:G.E,ep:G.ep,pk:G.pk,zones:G.zones,strikes:G.strikes,tele:G.tele,chests:G.chests,pos:{x:G.P.x,y:G.P.y},boss:G.boss,pr:G.pr,beams:G.beams};
  G.E=[];G.ep=[];G.pk=[];G.zones=[];G.strikes=[];G.tele=[];G.chests=[];G.pr=[];G.beams=[];G.boss=null;
- const c={x:3e5,y:3e5};G.rift={c,R:430,type:pt.type,dex:pt.dex,dex0:pt.dex,won:false,t:0,hpStart:G.P.hp};G.P.x=c.x;G.P.y=c.y+300;G.P.vx=G.P.vy=0;
- const e=mkEnemy({dex:pt.dex,sp,bst:sp[4],arch:'boss'},c.x,c.y-120,{boss:1,arch:'boss',bossK:1.1});e.rboss=true;e.bName=sp[0];e.bType=pt.type;e.bAtk=0;e.bCd=2.4;e.xp=0;G.E.push(e);G.boss=e;G.portal=null;
- G.mode='rift';if(SVG.B)SVG.B.init(e,{rift:1});toast('¡'+e.bName+' te desafía!','boss');emit('boss',e);emit('rift');G.sound.push(['cry',pt.dex]);G.sound.push(['boss']);
+ const c={x:3e5,y:3e5};G.rift={c,R:pt.final?480:430,final:!!pt.final,type:pt.type,dex:pt.dex,dex0:pt.dex,won:false,t:0,hpStart:G.P.hp};G.P.x=c.x;G.P.y=c.y+300;G.P.vx=G.P.vy=0;
+ const e=mkEnemy({dex:pt.dex,sp,bst:sp[4],arch:'boss'},c.x,c.y-120,{boss:1,arch:'boss',bossK:pt.final?1.7:1.1});e.rboss=true;e.bName=sp[0];e.bType=pt.type;e.bAtk=0;e.bCd=2.4;e.xp=0;G.E.push(e);G.boss=e;G.portal=null;
+ G.mode='rift';if(SVG.B)SVG.B.init(e,{rift:1});toast(pt.final?'¡JEFE FINAL: '+e.bName+'!':'¡'+e.bName+' te desafía!','boss');emit('boss',e);emit('rift');G.sound.push(['cry',pt.dex]);G.sound.push(['boss']);
  if(SVG.B)SVG.B.intro(e)}
-function exitRift(win){const s=G.stash,P=G.P;
+function startFinal(){G.finalDone=true;G.portal=null;enterRift({dex:150,type:'psychic',final:true})}
+function exitRift(win){const s=G.stash,P=G.P;s.fin=!!(G.rift&&G.rift.final);
  /* conservar lo recogido: monedas y gemas ya se sumaron directamente */
  G.E=s.E;G.ep=s.ep;G.pk=s.pk;G.zones=s.zones;G.strikes=s.strikes;G.tele=s.tele;G.chests=s.chests;G.pr=s.pr;G.beams=s.beams;G.boss=s.boss;
  P.x=s.pos.x;P.y=s.pos.y;P.vx=P.vy=0;
- if(win){G.chests.push({x:P.x+30,y:P.y,t:0,kind:'rift'});makeBond();bossDrop();G.coins+=Math.round(120*G.M.coin);toast('¡Legendario derrotado! Obtienes un Vínculo y un cofre.','boss')}
+ if(win){G.chests.push({x:P.x+30,y:P.y,t:0,kind:'rift'});makeBond();bossDrop();G.coins+=Math.round((s.fin?300:120)*G.M.coin);toast(s.fin?'¡JEFE FINAL DERROTADO!':'¡Legendario derrotado! Obtienes un Vínculo y un cofre.','boss')}
  else{P.hp=Math.max(P.mhp*.4,P.hp);P.inv=2;toast('Fuiste expulsado del portal…','warn')}
  G.rift=null;G.stash=null;G.mode=G.pending>0?'cards':'run';if(G.pending>0&&!G.cards)openCards()}
+function finalWin(){G.won=true;G.winPrompt=true;G.mode='won';G.cards=null;G.finalKill=true;
+ const S=SVG.S;if(!G.bot&&!G.noSave){S.wins=(S.wins||0)+1;if(G.ech>=(S.ech||1)&&G.ech<SV.ECH_MAX){S.ech=G.ech+1;G.unlocked=S.ech}SVG.persist()}}
 function bossDrop(){const id=(SV.BOSS_DROP||{})[G.rift&&G.rift.dex0||0];if(!id||!SV.ITEMS[id])return;const P=G.P;if(!P.items[id]){P.items[id]=1;recalc();toast('¡Botín único: '+SV.ITEMS[id].n+'!','evo');G.sound.push(['evo'])}}
 function makeBond(){const P=G.P,L=P.moves.filter(m=>!m.bond&&!m.isBondChild&&SV.MOVES[m.id].k!=='orbit'&&SV.MOVES[m.id].k!=='guard').sort((a,b)=>b.lv-a.lv);
  if(L.length<2||G.bonds.length>=4)return;const a=L[0],b=L[1];a.bond=b.id;b.isBondChild=true;G.bonds.push([a.id,b.id]);toast('Vínculo: '+SV.MOVES[a.id].n+' + '+SV.MOVES[b.id].n+' se lanzan juntos (+30% daño).','rift')}
@@ -323,7 +328,7 @@ function openChest(c){const P=G.P;let msg='';emit('chest',c.x,c.y,c.kind);
 
 /* ---------- fin de la partida ---------- */
 function endRun(win){if(G.over)return;G.over=true;G.mode='over';G.win=win;
- const mins=G.t/60,bonus=Math.round(mins*8+G.kills*.05+(win?120:0));G.earn=G.coins+bonus;G.bonus=bonus;
+ const mins=G.t/60,bonus=Math.round(mins*8+G.kills*.05+(win?120:0));G.earnMult=G.eK.coin;G.earn=Math.round((G.coins+bonus)*G.eK.coin);G.bonus=bonus;
  const S=SVG.S;if(!G.bot&&!G.noSave){S.coins+=G.earn;S.runs++;S.kills+=G.kills;const b=S.best[G.stage]||0;if(G.t>b)S.best[G.stage]=Math.round(G.t);
   let mx=0;for(const k in S.best)mx=Math.max(mx,S.best[k]);for(const k in SV.STAGES)if(!S.stages[k]&&mx>=SV.STAGES[k].unlock)S.stages[k]=1;
   SVG.persist()}}
@@ -354,12 +359,12 @@ SVG.step=function(dt,input){if(!G||G.over)return;
  for(let i=G.E.length-1;i>=0;i--){const e=G.E[i];if(e.dying>0){e.dying-=dt;if(e.dying<=0)G.E.splice(i,1)}else if(!G.rift&&dist2(e,P)>(viewR()*1.9)*(viewR()*1.9)&&!e.boss){/* reciclar lejanos */
    const a=R()*TAU,d=viewR()+60;e.x=P.x+Math.cos(a)*d;e.y=P.y+Math.sin(a)*d}}
  if(G.exitReq&&G.rift){G.exitReq=0;exitRift(false)}
- if(G.rift&&G.rift.won&&G.E.every(e=>e.dying||e.hp<=0||!e.rboss))exitRift(true);
+ if(G.rift&&G.rift.won&&G.E.every(e=>e.dying||e.hp<=0||!e.rboss)){const fin=G.rift.final;exitRift(true);if(fin)finalWin()}
+ if(!G.finalDone&&G.t>=SV.WIN_MIN*60&&!G.rift&&G.mode==='run')startFinal();
  for(const t of G.toasts)t.t+=dt;G.toasts=G.toasts.filter(t=>t.t<4);
  for(const t of G.txt)t.t+=dt;G.txt=G.txt.filter(t=>t.t<.8);
  for(const f of G.fx)f.t+=dt;G.fx=G.fx.filter(f=>f.t<f.dur);
  G.shake=Math.max(0,G.shake-dt);
- if(!G.won&&G.t>=SV.WIN_MIN*60&&!G.rift){G.won=true;G.winPrompt=true;G.mode='won'}
  if(G.pending>0&&G.mode!=='cards'&&G.mode!=='won')openCards();
  if(G.bot&&G.mode==='won'){G.mode='run'}
 };

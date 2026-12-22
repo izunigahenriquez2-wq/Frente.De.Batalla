@@ -157,7 +157,7 @@ SV.ARCH_TYPE={flying:'fast',bug:'fast',electric:'fast',rock:'tank',steel:'tank',
 /* jefes: [dex, intervalo de aparición]. Cada 3 min. */
 SV.BOSSES=[76,143,68,112,115,65,103,106,107,134,135];/* jefes periódicos (cada 3 min); Onix, IronJaw y los legendarios van a los portales */
 /* legendarios de los portales: [dex, tipo del arena] */
-SV.RIFTS=[[1160,'water'],[95,'rock'],[144,'ice'],[145,'electric'],[146,'fire'],[150,'psychic'],[151,'psychic'],[149,'dragon'],[130,'water'],[94,'ghost'],[448,'fighting'],[257,'fire'],[487,'ghost'],[386,'psychic'],[241,'normal'],[99,'water']];
+SV.RIFTS=[[1160,'water'],[95,'rock'],[144,'ice'],[145,'electric'],[146,'fire'],[151,'psychic'],[149,'dragon'],[130,'water'],[94,'ghost'],[448,'fighting'],[257,'fire'],[487,'ghost'],[386,'psychic'],[241,'normal'],[99,'water']];
 /* botín único al vencer a un jefe de portal (objeto de Ecos) */
 it('ironjaw_hook','Garfio de IronJaw',':n_iron_horn:','+22% daño y recuperas 8% del daño que infliges. Botín único de IronJaw.',{dmg:.22,ls:.08,max:1,boss:1});
 it('stone_plate','Coraza Pétrea',':n_pyramid:','+3 defensa y +12% de vida. Botín único de Onix.',{def:3,hp:.12,max:1,boss:1});
@@ -183,5 +183,6 @@ SV.EFX={normal:{shot:'Swift_Star',ring:'Swift_Star',hit:'Hit_Neutral',area:'Giga
  fairy:{shot:'Light_Ball_Pink',ring:'Sweet_Kiss_Angel',hit:'Mirror_Shot_Hit',area:'Tri_Attack_Hit',zone:'Synthesis_Sparkle',pillar:'Sweet_Kiss_Angel',beam:'Light_Ball_Pink'}};
 
 /* ---------- pickups ---------- */
-SV.WIN_MIN=15;
+SV.WIN_MIN=12;/* al llegar aquí aparece el jefe final */
+SV.ECH_MAX=8;SV.ech=k=>({hp:1+.18*(k-1),dmg:1+.12*(k-1),rate:1+.08*(k-1),boss:1+.2*(k-1),spd:k>=5?1.05:1,coin:1+.15*(k-1)});
 })();
