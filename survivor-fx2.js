@@ -155,6 +155,32 @@ FX2.aberr=function(cx,cv,W,H,tmp){if(FX2.ca<=.02||FX2.q>0)return tmp;const a=Mat
  cx.globalAlpha=.35*a;cx.drawImage(tmp,-sh,0,W,H);cx.drawImage(tmp,sh,0,W,H);
  cx.globalAlpha=1;cx.globalCompositeOperation='source-over';return tmp};
 
+
+/* ================= ATAQUES DE JEFE ================= */
+/* rayo procedural: halo ondulante + núcleo blanco + chispas a lo largo + luz y marca en el extremo */
+FX2.beam=function(cx,b,type,k,T,dt){const [c1,c2,c3]=pal(type),w=b.w*(.6+.4*k),L=b.len;cx.save();cx.translate(b.x,b.y);cx.rotate(b.a);cx.globalCompositeOperation='lighter';
+ for(const [m,col,al] of [[2.6,c1,.22],[1.7,c1,.4],[1,c2,.55]]){cx.globalAlpha=al*k;cx.fillStyle=col;cx.beginPath();const n=Math.max(8,L/22|0);
+  for(let i=0;i<=n;i++){const x=L*i/n,o=Math.sin(x*.05-T*18+m)*w*.18*m;cx.lineTo(x,-w*m*.5+o)}for(let i=n;i>=0;i--){const x=L*i/n,o=Math.sin(x*.05-T*18+m*2)*w*.18*m;cx.lineTo(x,w*m*.5+o)}cx.closePath();cx.fill()}
+ if(type==='electric'||type==='dragon'){cx.globalAlpha=k;cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();for(let x=0;x<=L;x+=18)cx.lineTo(x,(Math.random()-.5)*w*.9);cx.stroke()}
+ cx.globalAlpha=k;cx.fillStyle=c3;cx.fillRect(0,-w*.16,L,w*.32);
+ /* anillos que viajan por el rayo */
+ cx.globalAlpha=.5*k;cx.strokeStyle=c2;cx.lineWidth=1.6;for(let i=0;i<5;i++){const x=((T*380+i*L/5)%L);cx.beginPath();cx.ellipse(x,0,w*.12,w*.62,0,0,TAU);cx.stroke()}
+ cx.restore();cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
+ const ex=b.x+Math.cos(b.a)*L,ey=b.y+Math.sin(b.a)*L;FX2.lt(b.x,b.y,w*3.4,c1,.8*k);FX2.lt(ex,ey,w*3,c1,.7*k);
+ if(R()<dt*40*k){const d=R()*L;pt('e',b.x+Math.cos(b.a)*d+(R()-.5)*w,b.y+Math.sin(b.a)*d+(R()-.5)*w,(R()-.5)*60,-20-R()*40,.4,2+R()*2,c1,{d:2,c2})}
+ if(R()<dt*12*k){FX2.impact(ex,ey,type,.7,b.a+Math.PI)}};
+/* telegrafía circular: runa giratoria + motas que convergen */
+FX2.tele=function(cx,t,col,f,T,dt){const [c1,c2]=pal(t.type||'fire'),r=t.r;cx.save();cx.translate(t.x,t.y);cx.globalCompositeOperation='lighter';cx.strokeStyle=c1;cx.lineWidth=1.6;cx.globalAlpha=.55;cx.rotate(T*.8);
+ for(const m of [.62,.84]){cx.beginPath();cx.setLineDash([r*.12,r*.1]);cx.arc(0,0,r*m,0,TAU);cx.stroke()}cx.setLineDash([]);
+ const n=5;cx.rotate(-T*1.6);cx.beginPath();for(let i=0;i<=n*2;i+=2){const an=i/(n*2)*TAU*2;cx.lineTo(Math.cos(an)*r*.58,Math.sin(an)*r*.58)}cx.stroke();cx.restore();cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
+ if(R()<dt*(FX2.q?14:30)){const a=R()*TAU;pt('e',t.x+Math.cos(a)*r,t.y+Math.sin(a)*r*.9,-Math.cos(a)*r*1.1*(.8+f),-Math.sin(a)*r*.99*(.8+f),.5,2+R()*1.6,c1,{d:.2,c2})}
+ FX2.lt(t.x,t.y,r*1.2,c1,.25+.35*f)};
+/* carga del jefe antes de atacar */
+FX2.charge=function(x,y,r,type){const [c1,c2,c3]=pal(type);FX2.light(x,y,r*4,c1,.5,.8);for(let i=0,n=nq(16);i<n;i++){const a=R()*TAU,d=r*(2.2+R()*1.6);pt('e',x+Math.cos(a)*d,y+Math.sin(a)*d,-Math.cos(a)*d*2.2,-Math.sin(a)*d*2.2,.45,2.4+R()*2,i%2?c1:c2,{d:.3,c2:c3})}};
+/* pilar de luz de golpes que caen del cielo */
+FX2.pillar=function(cx,s,type,f){const [c1,c2,c3]=pal(type),w=s.r*(.35+.65*f);cx.globalCompositeOperation='lighter';
+ const g=cx.createLinearGradient(0,s.y-260,0,s.y);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,c1);cx.fillStyle=g;cx.globalAlpha=.1+.35*f*f;cx.fillRect(s.x-w*.5,s.y-260,w,260);
+ cx.globalAlpha=.3+.5*f;cx.fillStyle=c3;cx.fillRect(s.x-w*.08,s.y-260,w*.16,260);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';FX2.lt(s.x,s.y,s.r*1.6,c1,.35*f)};
 /* ================= ARENAS DE JEFE ================= */
 const AR={ /* dex → estilo */
  144:'ice',146:'volcano',145:'storm',151:'psychic',150:'psychic',1150:'psychic',386:'psychic',149:'dragon',130:'sea',99:'sea',1160:'sea',94:'ghost',487:'void',448:'fight',257:'volcano',95:'rock',241:'meadow'};
