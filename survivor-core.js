@@ -23,7 +23,7 @@ SVG.newRun=function(o){
  o=o||{};const dex=o.partner||4,st=SV.STAGES[o.stage]?o.stage:'meadow',seed=(o.seed!=null?o.seed:(Math.random()*1e9)|0)>>>0;
  const sp=SP[dex];if(!sp)throw new Error('Especie sin sprite '+dex);
  const ech=Math.max(1,Math.min(SV.ECH_MAX,o.ech|0||1));
- G={still:!!o.still,hb:0,ech,eK:SV.ech(ech),finalDone:false,seed,rng:mulberry(seed),t:0,stage:st,st:SV.STAGES[st],weather:'clear',wT:0,over:false,won:false,paused:false,mode:'run',bot:!!o.bot,
+ G={pass:SV.passive(dex).id,shellCd:0,barCd:6,still:!!o.still,hb:0,ech,eK:SV.ech(ech),finalDone:false,seed,rng:mulberry(seed),t:0,stage:st,st:SV.STAGES[st],weather:'clear',wT:0,over:false,won:false,paused:false,mode:'run',bot:!!o.bot,
   P:{anT:0,anK:'A',x:0,y:0,dex,vx:0,vy:0,face:0,hp:1,mhp:1,spd:90,lv:1,xp:0,evo:0,inv:0,guard:0,moves:[],items:{},def:0,sash:0,rev:0,regenT:0,hurt:0,coins:0},
   E:[],pr:[],ep:[],pk:[],zones:[],strikes:[],fx:[],tele:[],beams:[],arcs:[],txt:[],chests:[],orbs:[],
   kills:0,coins:0,spawnAcc:0,eliteT:90,swarmT:100,bossIdx:0,bossT:180,riftT:150,portal:null,rift:null,stash:null,
@@ -32,7 +32,7 @@ SVG.newRun=function(o){
  P.moves.push({id:first,lv:1,cd:.3,bond:null});
  G.mm=metaMods();G.rr=(G.mm.rr||0)+1;P.rev=G.mm.rev||0;
  recalc(true);P.hp=P.mhp;G.pending=1;/* cofre inicial: una carta gratis al empezar, como en Nest of Thorns */
- G.weather=pick(G.st.weather);G.wT=95+R()*40;
+ toast('Pasiva: '+SV.passive(dex).n,'');G.weather=pick(G.st.weather);G.wT=95+R()*40;
  return G};
 
 /* ---------- estadísticas derivadas ---------- */
@@ -47,7 +47,9 @@ function recalc(first){
  const P=G.P,sp=SP[P.dex],pb=partnerBonus(P.dex,P.evo),mm=G.mm;
  const M={dmg:1.25+(mm.dmg||0)+pb.dmg,cd:0,area:0,crit:.05,hp:1+(mm.hp||0)+pb.hp,spd:1+(mm.spd||0)+pb.spd,mag:1+(mm.mag||0),xp:1+(mm.xp||0)+pb.xp,coin:1+(mm.coin||0),
   def:(mm.def||0)+pb.def,regen:(mm.regen||0)+pb.regen*1,ls:0,luck:mm.luck||0,type:{},sash:0,dodge:pb.dodge||0};
- M.cd=(mm.cd||0)+pb.cd;
+ M.cd=(mm.cd||0)+pb.cd;M.critMul=G.pass==='crit'?2.5:2;
+ if(G.pass==='crit')M.crit+=.12;if(G.pass==='dodge'){M.dodge+=.10;M.spd+=.06}
+ if(G.pass==='adapt'){const ts=new Set(P.moves.map(m=>SV.MOVES[m.id].t));M.dmg+=.06*Math.min(4,ts.size)}
  if(pb.fire)M.type.fire=pb.fire;
  for(const id in P.items){const it=SV.ITEMS[id],l=P.items[id];if(!it)continue;
   if(it.type)M.type[it.type]=(M.type[it.type]||0)+.15*l;
@@ -63,7 +65,7 @@ function recalc(first){
 /* ---------- XP y nivel ---------- */
 const xpNeed=L=>Math.round((4+L*2.6+L*L*.1)*1.35);
 SVG.xpNeed=xpNeed;
-function addXp(v){const P=G.P;P.xp+=v*G.M.xp;while(P.xp>=xpNeed(P.lv)){P.xp-=xpNeed(P.lv);P.lv++;G.pending++;emit('lvl',P.lv);partnerEvolveCheck()}}
+function addXp(v){const P=G.P;P.xp+=v*G.M.xp;while(P.xp>=xpNeed(P.lv)){P.xp-=xpNeed(P.lv);P.lv++;G.pending++;emit('lvl',P.lv);if(G.pass==='heal')P.hp=Math.min(P.mhp,P.hp+P.mhp*.3);partnerEvolveCheck()}}
 function partnerEvolveCheck(){const P=G.P,sp=SP[P.dex],lvs=SV.PARTNER_EVO_LV;
  if(P.evo<lvs.length&&P.lv>=lvs[P.evo]&&sp[5]&&sp[5].length){
   let nx=sp[5][0];if(sp[5].length>1){/* Eevee: la evolución afín a tus movimientos */
@@ -168,7 +170,9 @@ function typeMod(m){return 1+(G.M.type[m.t]||0)}
 function weatherMod(t){const w=SV.WEATHER[G.weather][2];return w[t]||1}
 function addTxt(x,y,s,col,big){if(G.txt.length>70)G.txt.shift();G.txt.push({x,y,s,col,t:0,big})}
 function hitEnemy(e,dmg,type,o){o=o||{};if(e.dying||e.hp<=0||e.bInv)return 0;
- let d=dmg*SV.eff(type,e.types)*weatherMod(type);let crit=false;if(!o.nocrit&&R()<G.M.crit){d*=2;crit=true}
+ let d=dmg*SV.eff(type,e.types)*weatherMod(type);let crit=false;if(!o.nocrit&&R()<G.M.crit){d*=G.M.critMul||2;crit=true}
+ if(G.pass==='burn'&&(type==='fire'||type==='poison')&&!e.burn&&!e.boss&&R()<.25)e.burn={t:3,tk:.5,d:d*.4/6};
+ if(G.pass==='chain'&&!e.boss&&R()<.08)e.stun=Math.max(e.stun||0,.6);
  if(e.shield>0){const a=Math.min(e.shield,d);e.shield-=a;d-=a}
  e.hp-=d;e.flash=.12;e.hurtT=.2;e.lastType=type;G.stats.dmg+=d;emit('hit',e,d,type,crit);
  if(o.kx||o.ky){const k=o.kb||0;e.kx+=o.kx*k;e.ky+=o.ky*k}
@@ -193,11 +197,11 @@ function killEnemy(e){if(e.dying)return;e.dying=.4;e.hp=0;G.kills++;emit('kill',
 function nearest(x,y,rng,skip){let b=null,bd=rng*rng;for(const e of G.E){if(e.dying||e.hp<=0||(skip&&skip.has(e.id)))continue;const d=(e.x-x)*(e.x-x)+(e.y-y)*(e.y-y);if(d<bd){bd=d;b=e}}return b}
 function nearestN(x,y,rng,n){const L=[];for(const e of G.E){if(e.dying||e.hp<=0)continue;const d=(e.x-x)*(e.x-x)+(e.y-y)*(e.y-y);if(d<rng*rng)L.push([d,e])}L.sort((a,b)=>a[0]-b[0]);return L.slice(0,n).map(x=>x[1])}
 function fxAdd(name,x,y,size,dur,o){if(G.fx.length>160)G.fx.shift();G.fx.push(Object.assign({n:name,x,y,s:size,t:0,dur:dur||.45},o||{}))}
-function mdmg(m,s,bond){return s.dmg*G.M.dmg*typeMod(m)*(bond?1.3:1)}
+function mdmg(m,s,bond){return s.dmg*G.M.dmg*typeMod(m)*(bond?1.3:1)*(G.pass==='fury'?1+.3*(1-Math.max(0,G.P.hp)/G.P.mhp):1)}
 function fireMove(pm,bondParent){
  const P=G.P,m=SV.MOVES[pm.id],s=SV.moveStat(m,pm.lv),area=1+G.M.area,dmg=mdmg(m,s,pm.bond||bondParent);
  const tgt=nearest(P.x,P.y,420);const dir=tgt?Math.atan2(tgt.y-P.y,tgt.x-P.x):(P.vx||P.vy?Math.atan2(P.vy,P.vx):P.lastAng||0);
- const n=s.nn;
+ const n=s.nn+((G.pass==='extra'&&(m.k==='shot'||m.k==='homing'||m.k==='boom'))?1:0)+((G.pass==='chain'&&m.k==='chain')?2:0);
  switch(m.k){
   case'shot':case'homing':{if(!tgt)return false;const spread=n>1?(m.k==='homing'?.9:.36+.04*n):0,step=n>1?spread/(n-1):0;
    for(let i=0;i<n;i++){const a=dir+(i-(n-1)/2)*step;
@@ -244,8 +248,11 @@ function updMoves(dt){const P=G.P;
    for(const e of G.E){if(e.dying)continue;const rr=13*area+e.r;if((e.x-x)*(e.x-x)+(e.y-y)*(e.y-y)<rr*rr&&(e.orbT===undefined||G.t-e.orbT>s.cd*(1-G.M.cd)+.1||e.orbM!==pm.id)){e.orbT=G.t;e.orbM=pm.id;const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy)||1;hitEnemy(e,dmg,m.t,{kx:dx/d,ky:dy/d,kb:40})}}}}
 }
 function hurtPlayer(d,src,ty){const P=G.P;if(P.inv>0||P.guard>0||G.over)return;
+ if(G.pass==='barrier'&&G.barCd<=0){G.barCd=14;P.inv=.7;addTxt(P.x,P.y-24,'Barrera','#ff9ad8');fxAdd('Protect',P.x,P.y,80,.6,{follow:1,al:.8});G.sound.push(['up']);return}
  if(G.M.dodge&&R()<G.M.dodge){addTxt(P.x,P.y-24,'Esquiva','#9fe8ff');return}
- d=Math.max(1,d-P.def);P.hp-=d;G.stats.taken+=d;const sk=typeof src==='string'?src:src?(src.boss?'bossbody':src.arch):'proj';G.stats.by=G.stats.by||{};G.stats.by[sk]=(G.stats.by[sk]||0)+d;P.inv=.45;P.hurt=.25;addTxt(P.x,P.y-24,'-'+Math.round(d),'#ff6a6a');emit('phurt',d,src,ty);G.sound.push(['hurt']);G.shake=Math.max(G.shake,.08);
+ d=Math.max(1,d-P.def);P.hp-=d;G.stats.taken+=d;const sk=typeof src==='string'?src:src?(src.boss?'bossbody':src.arch):'proj';G.stats.by=G.stats.by||{};G.stats.by[sk]=(G.stats.by[sk]||0)+d;P.inv=.45;P.hurt=.25;addTxt(P.x,P.y-24,'-'+Math.round(d),'#ff6a6a');
+ if(G.pass==='shell'&&G.shellCd<=0&&P.hp>0){G.shellCd=7;fxAdd('Aqua_Ring',P.x,P.y,330,.6);for(const e of G.E){if(e.dying||e.boss)continue;const dx=e.x-P.x,dy=e.y-P.y,dd=Math.hypot(dx,dy)||1;if(dd<160){e.kx+=dx/dd*170;e.ky+=dy/dd*170;e.stun=Math.max(e.stun||0,.6)}}}
+emit('phurt',d,src,ty);G.sound.push(['hurt']);G.shake=Math.max(G.shake,.08);
  if(P.hp<=0){if(P.sash>0){P.sash--;P.hp=1;P.inv=1.5;toast('¡Banda Focus te salvó!','');return}
   if(G.rift&&!G.rift.final){G.exitReq=1;P.hp=1;P.inv=3;return}
   if(P.rev>0){P.rev--;P.hp=P.mhp*.5;P.inv=2.5;toast('¡Revives!','evo');G.sound.push(['up']);for(const e of G.E)if(dist2(e,P)<260*260&&!e.boss){const dx=e.x-P.x,dy=e.y-P.y,dd=Math.hypot(dx,dy)||1;e.kx+=dx/dd*260;e.ky+=dy/dd*260;e.stun=1}fxAdd('Giga_Impact_Front',P.x,P.y,300,.7);return}
@@ -355,7 +362,9 @@ SVG.step=function(dt,input){if(!G||G.over)return;
  P.vx=ix*P.spd;P.vy=iy*P.spd;P.x+=P.vx*dt;P.y+=P.vy*dt;if(il>.1){P.face=Math.atan2(iy,ix);P.lastAng=P.face}
  if(G.rift){const c=G.rift.c,dx=P.x-c.x,dy=P.y-c.y,d=Math.hypot(dx,dy);if(d>G.rift.R-14){P.x=c.x+dx/d*(G.rift.R-14);P.y=c.y+dy/d*(G.rift.R-14)}}
  P.anT=Math.max(0,(P.anT||0)-dt);P.inv=Math.max(0,P.inv-dt);P.guard=Math.max(0,P.guard-dt);P.hurt=Math.max(0,P.hurt-dt);
- G.hb=Math.min(P.mhp*.06,G.hb+P.mhp*.03*dt);
+ G.hb=Math.min(P.mhp*.06,G.hb+P.mhp*.03*dt);G.shellCd-=dt;G.barCd-=dt;
+ if(G.pass==='frost')for(const e of G.E){if(!e.dying&&!e.boss&&dist2(e,P)<120*120){e.slow=Math.max(e.slow,.25);e.slowT=Math.max(e.slowT,.4)}}
+ for(const e of G.E)if(e.burn){e.burn.t-=dt;e.burn.tk-=dt;if(e.burn.tk<=0){e.burn.tk=.5;hitEnemy(e,e.burn.d,'fire',{nocrit:1})}if(e.burn&&e.burn.t<=0)e.burn=null}
  /* anti-campeo: quedarse quieto atrae hordas cada vez más grandes */
  G.cs=(G.cs||0)+dt;if(G.cs>=1){G.cs=0;const q=G.cq||(G.cq={x:P.x,y:P.y});if(Math.hypot(P.x-q.x,P.y-q.y)<100)G.campT=(G.campT||0)+1;else{G.campT=Math.max(0,(G.campT||0)-3);q.x=P.x;q.y=P.y}}
  G.camp=G.t<90||G.rift?0:Math.min(1,Math.max(0,((G.campT||0)-5)/9));if(G.camp>0&&!G.campW){G.campW=1;toast('¡Muévete! Las hordas se aglomeran…','warn')}else if(G.camp===0)G.campW=0;

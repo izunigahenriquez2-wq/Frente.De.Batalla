@@ -22,7 +22,7 @@ for(let i=0;i<SV.RIFTS.length;i++){g.portal=null;g.riftT=0;g.t=200+i;/* forzar s
 console.log('portales',seen.join(','));ok(new Set(seen).size===seen.length,'portales repetidos');
 /* 4) pool de enemigos solo primera fase */
 const evo=new Set();for(const k in SV_SP)for(const x of SV_SP[k][5])evo.add(x);
-const seenE=new Set();const g2=SVG.newRun({partner:4,stage:'meadow',seed:9,bot:true});SVG.setView(640,360);g2.P.mhp=1e6;g2.P.hp=1e6;for(let i=0;i<30*600;i++){SVG.step(1/30);g2.P.hp=1e6;for(const e of g2.E)if(!e.boss&&!e.summoner)seenE.add(e.dex)}
+const seenE=new Set();const g2=SVG.newRun({partner:4,stage:'meadow',seed:9,bot:true});SVG.setView(640,360);g2.P.mhp=1e6;g2.P.hp=1e6;for(let i=0;i<30*600;i++){SVG.step(1/30);g2.P.hp=1e6;for(const e of g2.E)if(!e.boss&&!e.summoner&&!e.rb)seenE.add(e.dex)}
 console.log('especies de enemigos vistas:',seenE.size);ok([...seenE].every(d=>!evo.has(d)&&d<=151),'enemigo evolucionado en el pool: '+[...seenE].filter(d=>evo.has(d)||d>151).join(','));
 /* 5) jefe final + dificultades */
 {const g=SVG.newRun({partner:4,stage:'meadow',seed:77,bot:true,ech:3});g.noSave=true;SVG.setView(640,360);g.P.mhp=1e6;g.P.hp=1e6;

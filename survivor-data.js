@@ -142,6 +142,21 @@ const GT={fire:'Fogoso: +8% daño de fuego',water:'Tortuga: +10% vida',grass:'Cl
  rock:'Robusto: +2 defensa',ground:'Robusto: +2 defensa',steel:'Robusto: +2 defensa',dragon:'Dragón: +10% daño, +8% vida',normal:'Resistente: aguanta +10% vida',ghost:'Flotante: +6% esquiva',dark:'Sombra: +12% daño, −8% vida',
  flying:'Velocista: +12% velocidad',bug:'Confuso: +10% experiencia',poison:'Fuerte: +8% daño',ice:'Mente aguda: −8% enfriamiento',fairy:'Mente aguda: −8% enfriamiento'};
 SV.trait=function(d){if(SV.PARTNERS[d])return SV.PARTNERS[d][1];const s=window.SV_SP[d];return s?(GT[s[1][0]]||'Compañero'):'Compañero'};
+/* pasivas únicas: cada compañero cambia la forma de jugar (por especie o, si no tiene propia, según su tipo) */
+SV.PASS={burn:['Llama Viva','Tus ataques de fuego y veneno queman: 25% de prob. de prender al enemigo (+40% de daño en 3 s).'],
+ shell:['Caparazón','Al recibir daño liberas una onda que empuja y aturde a los cercanos (cada 7 s).'],
+ extra:['Doble Disparo','Tus proyectiles lanzan uno extra.'],
+ chain:['Pararrayos','Tus descargas saltan +2 veces y tus golpes tienen 8% de aturdir.'],
+ adapt:['Adaptable','+6% de daño por cada tipo distinto entre tus movimientos (hasta +24%).'],
+ fury:['Furia','Hasta +30% de daño cuanta menos vida te quede.'],
+ barrier:['Barrera','Cada 14 s un escudo anula el siguiente golpe.'],
+ dodge:['Ligereza','+10% de esquiva y +6% de velocidad.'],
+ crit:['Ojo Certero','+12% de crítico y los críticos hacen ×2,5.'],
+ frost:['Aura Gélida','Los enemigos cercanos van un 25% más lentos.'],
+ heal:['Pulso Feérico','Al subir de nivel recuperas un 30% de tu vida.']};
+const PT={fire:'burn',poison:'burn',water:'shell',steel:'shell',rock:'shell',ground:'shell',grass:'extra',bug:'extra',electric:'chain',fighting:'fury',dragon:'fury',psychic:'barrier',ghost:'dodge',flying:'dodge',dark:'crit',normal:'adapt',fairy:'heal',ice:'frost'};
+const PO={133:'adapt',150:'barrier',94:'crit',143:'shell',149:'fury',129:'dodge',65:'barrier',92:'dodge'};
+SV.passive=function(d){const s=window.SV_SP[d];const k=PO[d]||(s?PT[s[1][0]]:'adapt')||'adapt';return Object.assign({id:k},{n:SV.PASS[k][0],d:SV.PASS[k][1]})};
 SV.PARTNER_EVO_LV=[12,26];       /* niveles a los que el compañero evoluciona */
 SV.PARTNER_BONUS={hp:.12,dmg:.10};/* por evolución */
 

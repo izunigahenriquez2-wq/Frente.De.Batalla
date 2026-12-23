@@ -371,7 +371,7 @@ function shop(){const s=S();let h=`<div class="panel shop"><h2>Mejoras permanent
 function buyMeta(id){const s=S(),m=SV.META.find(x=>x.id===id),l=s.meta[id]||0;if(l>=m.max)return;const c=SV.metaCost(m,l);if(s.coins<c){toast2('No tienes suficientes monedas');return}s.coins-=c;s.meta[id]=l+1;SVG.persist();beep(660,.1,.05,'triangle',200);shop()}
 function pickPartner(){const s=S();let h=`<div class="panel part"><h2>Elige tu compañero</h2><div class="coins">:n_coin_p: ${s.coins} · Colección ${Object.keys(s.owned).length}/151</div><div class="grid">`;
  const ids=Object.keys(s.owned).map(Number).filter(d=>SP[d]).sort((a,b)=>a-b);
- for(const d of ids){const sp=SP[d];h+=`<div class="card ${sel.partner===d?'on':''}" onclick="SVUI.selPartner(${d})">${thumb(d,64)}<b>${sp[0]}</b><div>${chips(sp[1])}</div><small>PS ${sp[2]} · VEL ${sp[3]}</small><small class="tr">${SV.trait(d)}</small></div>`}
+ for(const d of ids){const sp=SP[d];h+=`<div class="card ${sel.partner===d?'on':''}" onclick="SVUI.selPartner(${d})">${thumb(d,64)}<b>${sp[0]}</b><div>${chips(sp[1])}</div><small>PS ${sp[2]} · VEL ${sp[3]}</small><small class="tr">${SV.trait(d)}<br><b>${SV.passive(d).n}:</b> ${SV.passive(d).d}</small></div>`}
  h+=`<div class="card" onclick="SVGX.open()" style="border-style:dashed;justify-content:center"><div class="ico">:pokeball:</div><b>Máquina gacha</b><small>Consigue más Pokémon de Kanto</small></div>`;
  ov(h+`</div><div class="row"><button class="btn" onclick="SVUI.title()">Volver</button><button class="btn big" onclick="SVUI.pickStage()">Siguiente →</button></div></div>`,'scroll')}
 function pickPartnerOld(){const s=S();let h=`<div class="panel part"><h2>Elige tu compañero</h2><div class="coins">:n_coin_p: ${s.coins}</div><div class="grid">`;
