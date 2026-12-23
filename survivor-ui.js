@@ -445,7 +445,7 @@ function menuBg(dt){ui.T+=dt;const T=ui.T;cx.setTransform(DPR,0,0,DPR,0,0);const
  for(let i=0;i<menuMons.length;i++){const d=menuMons[i],sp=i%2?1:-1,x=((T*(26+i*4)*(i%2?1:-1)+i*190)%((W/sc)+120)+((W/sc)+120))%((W/sc)+120)-60,y=H/sc*(.78+.1*((i*37)%7)/7);FX.drawSprite(cx,d,x,y,i%2?0:Math.PI,{k:'W',t:T+i,size:1,alpha:.9})}
  cx.setTransform(DPR,0,0,DPR,0,0);FX.update(dt);FX.drawParticles(cx)}
 
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1)*[1,.8,.65][ui.q||0];ui.vig=null;W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';Z=Math.max(1.5,Math.min(3,Math.min(W,H)/300));if(G)SVG.setView(W/Z,H/Z)}
+function resize(){DPR=Math.min(3,window.devicePixelRatio||1)*[1,.9,.78][ui.q||0];ui.vig=null;W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';Z=Math.max(1.5,Math.min(3,Math.min(W,H)/300));if(G)SVG.setView(W/Z,H/Z)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&inRun())togglePause()});
 window.addEventListener('resize',resize);document.addEventListener('fullscreenchange',()=>setTimeout(resize,150));
 
