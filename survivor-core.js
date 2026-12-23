@@ -314,7 +314,7 @@ function enterRift(pt0){const pt=pt0||G.portal,sp=SP[pt.dex];if(!sp){G.portal=nu
  G.mode='rift';if(SVG.B)SVG.B.init(e,{rift:1});toast(pt.final?'¡JEFE FINAL: '+e.bName+'!':'¡'+e.bName+' te desafía!','boss');emit('boss',e);emit('rift');G.sound.push(['cry',pt.dex]);G.sound.push(['boss']);
  if(SVG.B)SVG.B.intro(e)}
 function startFinal(){G.finalDone=true;G.portal=null;enterRift({dex:150,type:'psychic',final:true})}
-function exitRift(win){const s=G.stash,P=G.P;if(win&&!G.rift.final){G.beaten=G.beaten||[];if(!G.beaten.includes(G.rift.dex0))G.beaten.push(G.rift.dex0)}s.fin=!!(G.rift&&G.rift.final);
+function exitRift(win){const s=G.stash,P=G.P;G.bq=[];G.bub=null;G.dlg=null;if(win&&!G.rift.final){G.beaten=G.beaten||[];if(!G.beaten.includes(G.rift.dex0))G.beaten.push(G.rift.dex0)}s.fin=!!(G.rift&&G.rift.final);
  /* conservar lo recogido: monedas y gemas ya se sumaron directamente */
  G.E=s.E;G.ep=s.ep;G.pk=s.pk;G.zones=s.zones;G.strikes=s.strikes;G.tele=s.tele;G.chests=s.chests;G.pr=s.pr;G.beams=s.beams;G.boss=s.boss;
  P.x=s.pos.x;P.y=s.pos.y;P.vx=P.vy=0;

@@ -27,15 +27,16 @@ B.EMO=EMO;B.IRONFACE=IRONFACE;
 function lines(e,key){const d=e.bd,sy=d&&d.say||{};return (SAY[e.bdex0]||{})[key]||sy[key]||(key==='intro'?sy.first:null)||null}
 
 /* ---------- diálogos ---------- */
-B.say=function(e,key,block,done){const g=G(),L=lines(e,key);if(!L||g.bot){done&&done();return}
+B.say=function(e,key,block,done){const g=G(),L=(e.plain||e.rb)?null:lines(e,key);if(!L||g.bot){done&&done();return}
  const face=e.bdex0===1160?1160:(key==='phase2'&&e.bd&&e.bd.ev?e.bd.ev:e.bdex0),who=e.bd&&e.bd.n||SP[e.bdex0][0];
  const seq=L.map(x=>({emo:x[0],text:x[1],who,face,menace:e.bdex0===1160}));
  if(block){g.dlg={seq,i:0,c:0,t:0,fin:done||null};return}
- g.bq=g.bq||[];for(const s of seq)g.bq.push(s);done&&done()};
+ if(key!=='intro'){g.bq=[];g.bub=null}/* las frases de fase 2 / final sustituyen a las pendientes */
+ g.bq=g.bq||[];for(const s of seq){s.enc=g.encId;g.bq.push(s)}done&&done()};
 B.dlgTick=function(dt){const g=G(),d=g.dlg;if(!d)return;d.t+=dt;d.c=Math.min(d.seq[d.i].text.length,d.c+dt*42);if(g.bot){B.dlgNext();B.dlgNext()}};
 B.dlgNext=function(){const g=G(),d=g.dlg;if(!d)return;const L=d.seq[d.i].text.length;if(d.c<L){d.c=L;return}
  d.i++;d.c=0;if(d.i>=d.seq.length){g.dlg=null;if(d.fin)d.fin()}};
-B.tick=function(dt){const g=G();if(g.bq&&g.bq.length&&!g.bub){const s=g.bq.shift();g.bub=Object.assign({t:0,dur:2.2+s.text.length*.05},s)}
+B.tick=function(dt){const g=G();if(g.bq&&g.bq.length)g.bq=g.bq.filter(x=>x.enc===g.encId);if(g.bub&&g.bub.enc!==g.encId)g.bub=null;if(g.bq&&g.bq.length&&!g.bub){const s=g.bq.shift();g.bub=Object.assign({t:0,dur:2.2+s.text.length*.05},s)}
  if(g.bub){g.bub.t+=dt;if(g.bub.t>=g.bub.dur)g.bub=null}};
 
 /* ---------- utilidades de ataque ---------- */
@@ -92,7 +93,7 @@ B.init=function(e,o){const g=G(),d=D(e.dex),sp=SP[e.dex];e.bd=d;e.bdex0=e.dex;e.
  const t=o.rift?g.rift.type:sp[1][0];e.bType=t;const def=DEFS[t]||DEFS.normal;e.p1=(d&&d.p1)||def[0];e.p2=(d&&d.p2)||def[1];e.nm=(d&&d.nm)||{};
  e.phase=1;e.bs=o.rift?'intro':'idle';e.bt=o.rift?99:2.2;e.pat='';e.lastPat='';e.sched=[];e.z=0;e.chain=0;e.bInv=o.rift?1:0;e.rcv=0;e.call=null;
  e.plain=!!o.plain};
-B.intro=function(e){const g=G();g.dlg=null;const fin=()=>{e.bs='idle';e.bt=1;e.bInv=0};
+B.intro=function(e){const g=G();g.dlg=null;g.bq=[];g.bub=null;g.encId=(g.encId||0)+1;const fin=()=>{e.bs='idle';e.bt=1;e.bInv=0};
  if(g.bot){fin();return}
  /* diálogo bloqueante de apertura; si no hay frases, una pausa breve de presentación */
  if(lines(e,'intro'))B.say(e,'intro',true,fin);else{e.bs='intro';e.bt=1.6}};

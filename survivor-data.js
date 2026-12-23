@@ -73,6 +73,8 @@ mv('hyperbeam','Hiperrayo','normal','beam',{dmg:55,cd:2.4,nn:1,r:46,len:420,dur:
 SV.MOVE_START={fire:'ember',water:'watergun',grass:'razorleaf',electric:'thundershock',normal:'tackle',psychic:'confusion',ghost:'shadowball',dragon:'dragonpulse',
  rock:'rockthrow',ground:'mudshot',dark:'darkpulse',steel:'irontail',ice:'hail',bug:'bugbuzz',poison:'sludge',fighting:'karatechop',flying:'gust',fairy:'fairywind'};
 SV.PARTNER_MOVE={133:'swift'};/* movimiento inicial distinto al de su tipo */
+/* movimientos evolucionados: «Nombre+» del movimiento base */
+for(const k in M){const b=M[k];if(b.ev&&M[b.ev]&&!M[b.ev].plus){M[b.ev].n=b.n+'+';M[b.ev].plus=1}}
 SV.MAXLV=5;SV.MOVE_SLOTS=5;
 /* estadísticas efectivas de un movimiento al nivel lv (1-5) */
 SV.moveStat=function(m,lv){const e=m.evo?SV.MAXLV:lv;const L=Math.max(1,Math.min(SV.MAXLV,lv));
