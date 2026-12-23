@@ -58,7 +58,13 @@ function handleEvents(G){const P=G.P,ev=G.ev;if(!ev.length)return;
  ev.length=0}
 
 /* ---------- fondo ---------- */
-let PAT=null,PATkey='';
+let PAT=null,PATkey="",PATold=false;
+const TILEIMG={};
+function tilePattern(stage){const d=(window.SV_TILES||{})[stage];if(!d)return null;let im=TILEIMG[d.tile];if(!im){im=TILEIMG[d.tile]=new Image();im.src='assets/tiles/'+d.tile+'.png'}if(!im.complete||!im.naturalWidth)return null;
+ const N=20,c=document.createElement('canvas');c.width=c.height=N*24;const g=c.getContext('2d');g.imageSmoothingEnabled=false;let s=stage.length*977+13;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const l=rnd()>.86&&d.detail.length?d.detail:d.calm,t=l[(rnd()*l.length)|0];g.drawImage(im,t[0],t[1],24,24,x*24,y*24,24,24)}
+ if(d.tint){g.globalCompositeOperation='multiply';g.globalAlpha=1;g.fillStyle=d.tint[0];g.globalAlpha=Math.min(1,d.tint[1]*1.6);g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over';g.globalAlpha=1}
+ return cx.createPattern(c,'repeat')}
 function makePattern(st){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const cols=st.bg;
  for(let y=0;y<256;y+=32)for(let x=0;x<256;x+=32){g.fillStyle=cols[((x+y)/32+((x/32)*7%3|0))%3|0];g.fillRect(x,y,32,32)}
  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
@@ -100,13 +106,13 @@ function render(G,dt){ui.T+=dt;const T=ui.T,P=G.P;
  cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#10212b';cx.fillRect(0,0,W,H);
  cx.setTransform(DPR*zoom,0,0,DPR*zoom,DPR*(W/2-camx*zoom+sx),DPR*(H/2-camy*zoom+sy));FX.dev=DPR*zoom;
  const vw=W/zoom,vh=H/zoom,x0=camx-vw/2-60,y0=camy-vh/2-60,x1=camx+vw/2+60,y1=camy+vh/2+60;
- const key=G.stage;if(PATkey!==key){PAT=makePattern(G.st);PATkey=key}
+ const key=G.stage;if(PATkey!==key||PATold){const tp=tilePattern(key);PAT=tp||makePattern(G.st);PATkey=key;PATold=!tp}
  if(G.rift){const c=G.rift.c,col=tc(G.rift.type);cx.fillStyle='#0c0a16';cx.fillRect(x0,y0,x1-x0,y1-y0);
   const g=cx.createRadialGradient(c.x,c.y,20,c.x,c.y,G.rift.R);g.addColorStop(0,'#2e2852');g.addColorStop(1,'#15112a');cx.fillStyle=g;cx.beginPath();cx.arc(c.x,c.y,G.rift.R,0,TAU);cx.fill();
   /* runas giratorias */
   cx.save();cx.translate(c.x,c.y);cx.rotate(T*.1);cx.strokeStyle=col;cx.globalAlpha=.25;cx.lineWidth=2;for(const rr of [.35,.62,.88]){cx.beginPath();cx.setLineDash([14,10]);cx.arc(0,0,G.rift.R*rr,0,TAU);cx.stroke()}cx.setLineDash([]);cx.restore();
   cx.strokeStyle=col;cx.lineWidth=4;cx.globalAlpha=.85;cx.beginPath();cx.arc(c.x,c.y,G.rift.R,0,TAU);cx.stroke();cx.globalAlpha=.2+.1*Math.sin(T*3);cx.lineWidth=16;cx.stroke();cx.globalAlpha=1}
- else{cx.fillStyle=PAT;cx.fillRect(x0,y0,x1-x0,y1-y0)}
+ else{cx.fillStyle=PAT;cx.imageSmoothingEnabled=false;cx.fillRect(x0,y0,x1-x0,y1-y0);cx.imageSmoothingEnabled=true}
  /* decoración */
  let tall=[];const lights=[];
  if(!G.rift){const chs=FX.chunksFor(G.stage,x0-40,y0-70,x1+40,y1+70);for(const ch of chs){FX.drawGround(cx,ch,T,G.stage);for(const o of ch)if(FX.tall([o]).length&&o.x>x0-30&&o.x<x1+30&&o.y>y0-30&&o.y<y1+70)tall.push(o)}}
