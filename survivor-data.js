@@ -30,7 +30,7 @@ const M={};SV.MOVES=M;
 function mv(id,n,t,k,o){M[id]=Object.assign({id,n,t,k,dmg:10,cd:1.2,nn:1,r:40,p:0,sp:320,aoe:0,dur:0,fx:['',''],ev:null,d:''},o)}
 /* --- base --- */
 mv('ember','Ascuas','fire','shot',{dmg:11,cd:1.0,nn:1,r:13,sp:340,aoe:34,fx:['Ember','Blast_Burn'],ev:'fireblast',d:'Dispara bolas de fuego al enemigo más cercano.'});
-mv('watergun','Pistola Agua','water','shot',{dmg:11,cd:1.0,nn:2,r:12,sp:360,fx:['Bubbles_Blue','Water_Spout_Splash'],ev:'surf',d:'Dos chorros de burbujas en abanico.'});
+mv('watergun','Pistola Agua','water','shot',{dmg:13,cd:1.0,nn:2,r:12,sp:360,fx:['Bubbles_Blue','Water_Spout_Splash'],ev:'surf',d:'Dos chorros de burbujas en abanico.'});
 mv('razorleaf','Hoja Afilada','grass','shot',{dmg:8,cd:0.95,nn:3,r:12,sp:380,p:1,fx:['Razor_Leaf','Leaf_Storm_Hit'],ev:'petal',d:'Tres hojas que atraviesan un enemigo.'});
 mv('thundershock','Impactrueno','electric','chain',{dmg:12,cd:1.3,nn:3,r:170,fx:['','Spark'],ev:'thunder',d:'Descarga que salta entre enemigos cercanos.'});
 mv('tackle','Placaje','normal','slash',{dmg:15,cd:0.85,nn:1,r:62,fx:['','Hit_Neutral'],ev:'gigaimpact',d:'Golpe cuerpo a cuerpo en arco frontal.'});
@@ -44,12 +44,12 @@ mv('irontail','Cola Férrea','steel','slash',{dmg:17,cd:1.0,nn:1,r:68,fx:['','Ir
 mv('hail','Granizo','ice','rain',{dmg:11,cd:1.6,nn:3,r:44,fx:['Hail','Ice_Fang_Hit'],ev:'blizzard',slow:.3,d:'Granizo que cae sobre enemigos aleatorios.'});
 mv('bugbuzz','Zumbido','bug','aura',{dmg:7,cd:0.6,nn:1,r:92,fx:['','Bug_Buzz'],ev:'xscissor',d:'Onda sonora continua alrededor de ti.'});
 mv('sludge','Residuos','poison','zone',{dmg:6,cd:2.2,nn:1,r:56,dur:3.2,fx:['','Poison_Trap_Spike'],ev:'gunkshot',d:'Charcos tóxicos bajo los enemigos.'});
-mv('karatechop','Golpe Kárate','fighting','slash',{dmg:18,cd:0.8,nn:1,r:54,fx:['','Arm_Thrust'],ev:'closecombat',d:'Tajo rápido y fuerte, corto alcance.'});
+mv('karatechop','Golpe Kárate','fighting','slash',{dmg:21,cd:0.8,nn:1,r:54,fx:['','Arm_Thrust'],ev:'closecombat',d:'Tajo rápido y fuerte, corto alcance.'});
 mv('gust','Viento Cortante','flying','boom',{dmg:11,cd:1.4,nn:1,r:18,sp:300,p:9,fx:['Razor_Wind','Hit_Neutral'],ev:'bravebird',dur:1.1,d:'Ráfaga que va y vuelve atravesando enemigos.'});
 mv('fairywind','Viento Feérico','fairy','homing',{dmg:10,cd:1.1,nn:2,r:15,sp:260,fx:['Light_Ball_Pink','Mirror_Shot_Hit'],ev:'triattack',d:'Destellos hada que buscan a su presa.'});
 mv('leechseed','Drenadoras','grass','zone',{dmg:5,cd:2.6,nn:1,r:62,dur:3.5,heal:.6,fx:['','Synthesis_Sparkle'],ev:null,d:'Semillas que roban vida y te curan.'});
 mv('protect','Protección','normal','guard',{dmg:0,cd:11,nn:1,r:34,dur:1.3,fx:['','Protect'],ev:null,d:'Escudo que te vuelve invulnerable un instante.'});
-mv('swift','Rapidez','normal','homing',{dmg:9,cd:0.9,nn:3,r:12,sp:300,fx:['Swift_Star','Hit_Neutral'],ev:'hyperbeam',d:'Estrellas que nunca fallan.'});
+mv('swift','Rapidez','normal','homing',{dmg:8,cd:0.9,nn:3,r:12,sp:300,fx:['Swift_Star','Hit_Neutral'],ev:'hyperbeam',d:'Estrellas que nunca fallan.'});
 /* --- evoluciones --- */
 mv('fireblast','Llamarada','fire','shot',{dmg:20,cd:1.0,nn:3,r:18,sp:340,aoe:78,p:1,fx:['Ember','Fire_Blast'],d:'Tres bolas gigantes con explosión enorme.',evo:1});
 mv('surf','Surf','water','burst',{dmg:30,cd:2.4,nn:1,r:190,fx:['','Aqua_Ring'],knock:70,d:'Ola que arrasa a tu alrededor y empuja.',evo:1});
@@ -133,27 +133,27 @@ SV.metaCost=(m,l)=>Math.round(m.base*Math.pow(1.55,l));
 
 /* ---------- Pokémon compañero ---------- */
 /* id → [precio, rasgo] ; precio 0 = disponible. El tipo del primer movimiento sale del tipo de la especie. */
-SV.PARTNERS={4:[0,'Fogoso: +8% daño de fuego'],7:[0,'Tortuga: +10% vida'],1:[0,'Clorofila: regenera 0,2 PS/s'],25:[0,'Estático: +8% velocidad'],133:[0,'Adaptable: evoluciona según tus movimientos'],
+SV.PARTNERS={4:[0,'Fogoso: +8% daño de fuego'],7:[0,'Tortuga: +16% vida'],1:[0,'Clorofila: regenera 0,2 PS/s'],25:[0,'Estático: +8% velocidad'],133:[0,'Adaptable: evoluciona según tus movimientos'],
  63:[300,'Mente aguda: −8% enfriamiento'],92:[300,'Flotante: +6% esquiva'],66:[250,'Fuerte: +8% daño'],74:[250,'Robusto: +2 defensa'],147:[600,'Dragón: +10% daño, +8% vida'],
  143:[700,'Glotón: +20% vida, regenera 0,3 PS/s'],123:[500,'Velocista: +12% velocidad'],54:[200,'Confuso: +10% experiencia'],129:[150,'Magikarp... ¡aguanta! +10% vida'],
  94:[900,'Sombra: +12% daño, −8% vida'],149:[1200,'Dragonite: +10% todo'],150:[2500,'Mewtwo: +15% daño, −10% enfriamiento']};
 /* rasgo de un compañero: los que tienen entrada propia la usan; el resto, uno según su tipo principal */
-const GT={fire:'Fogoso: +8% daño de fuego',water:'Tortuga: +10% vida',grass:'Clorofila: regenera 0,2 PS/s',electric:'Estático: +8% velocidad',psychic:'Mente aguda: −8% enfriamiento',fighting:'Fuerte: +8% daño',
+const GT={fire:'Fogoso: +8% daño de fuego',water:'Tortuga: +16% vida',grass:'Clorofila: regenera 0,2 PS/s',electric:'Estático: +8% velocidad',psychic:'Mente aguda: −8% enfriamiento',fighting:'Fuerte: +8% daño',
  rock:'Robusto: +2 defensa',ground:'Robusto: +2 defensa',steel:'Robusto: +2 defensa',dragon:'Dragón: +10% daño, +8% vida',normal:'Resistente: aguanta +10% vida',ghost:'Flotante: +6% esquiva',dark:'Sombra: +12% daño, −8% vida',
- flying:'Velocista: +12% velocidad',bug:'Confuso: +10% experiencia',poison:'Fuerte: +8% daño',ice:'Mente aguda: −8% enfriamiento',fairy:'Mente aguda: −8% enfriamiento'};
+ flying:'Velocista: +12% velocidad',bug:'Confuso: +10% experiencia',poison:'Fuerte: +8% daño',ice:'Mente aguda: −8% enfriamiento',fairy:'Resistente: aguanta +10% vida'};
 SV.trait=function(d){if(SV.PARTNERS[d])return SV.PARTNERS[d][1];const s=window.SV_SP[d];return s?(GT[s[1][0]]||'Compañero'):'Compañero'};
 /* pasivas únicas: cada compañero cambia la forma de jugar (por especie o, si no tiene propia, según su tipo) */
-SV.PASS={burn:['Llama Viva','Tus ataques de fuego y veneno queman: 25% de prob. de prender al enemigo (+40% de daño en 3 s).'],
- shell:['Caparazón','Al recibir daño liberas una onda que empuja y aturde a los cercanos (cada 7 s).'],
+SV.PASS={burn:['Llama Viva','Tus ataques de fuego y veneno queman: 35% de prob. de prender al enemigo (+60% de daño en 3 s).'],
+ shell:['Caparazón','Al recibir daño liberas una onda que empuja y aturde a los cercanos (cada 5 s).'],
  extra:['Doble Disparo','Tus proyectiles lanzan uno extra.'],
  chain:['Pararrayos','Tus descargas saltan +2 veces y tus golpes tienen 8% de aturdir.'],
- adapt:['Adaptable','+6% de daño por cada tipo distinto entre tus movimientos (hasta +24%).'],
- fury:['Furia','Hasta +30% de daño cuanta menos vida te quede.'],
- barrier:['Barrera','Cada 14 s un escudo anula el siguiente golpe.'],
+ adapt:['Adaptable','+4% de daño por cada tipo distinto entre tus movimientos (hasta +16%).'],
+ fury:['Furia','Hasta +45% de daño cuanta menos vida te quede.'],
+ barrier:['Barrera','Cada 18 s un escudo anula el siguiente golpe.'],
  dodge:['Ligereza','+10% de esquiva y +6% de velocidad.'],
  crit:['Ojo Certero','+12% de crítico y los críticos hacen ×2,5.'],
  frost:['Aura Gélida','Los enemigos cercanos van un 25% más lentos.'],
- heal:['Pulso Feérico','Al subir de nivel recuperas un 30% de tu vida.']};
+ heal:['Pulso Feérico','Al subir de nivel recuperas un 10% de tu vida.']};
 const PT={fire:'burn',poison:'burn',water:'shell',steel:'shell',rock:'shell',ground:'shell',grass:'extra',bug:'extra',electric:'chain',fighting:'fury',dragon:'fury',psychic:'barrier',ghost:'dodge',flying:'dodge',dark:'crit',normal:'adapt',fairy:'heal',ice:'frost'};
 const PO={133:'adapt',150:'barrier',94:'crit',143:'shell',149:'fury',129:'dodge',65:'barrier',92:'dodge'};
 SV.passive=function(d){const s=window.SV_SP[d];const k=PO[d]||(s?PT[s[1][0]]:'adapt')||'adapt';return Object.assign({id:k},{n:SV.PASS[k][0],d:SV.PASS[k][1]})};
