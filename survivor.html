@@ -5,6 +5,10 @@
 :root{color-scheme:dark;--ink:#e8eee8;--gold:#e4c68b;--mint:#9bceb2;--bg:#10212b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:700 14px Nunito,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#mtip{position:fixed;display:none;z-index:6;max-width:270px;pointer-events:none;background:rgba(10,22,30,.96);border:2px solid #4b7d83;border-radius:10px;padding:9px 12px;color:#e8f4f0;font:600 14px/1.35 Nunito,sans-serif;box-shadow:0 6px 18px #000a}
+#mtip .tn{font-weight:900;font-size:16px;color:#fff}#mtip .tn span{font-size:12px;color:#ffd34a;margin-left:4px}#mtip .ts{font-size:12px;color:#9fc4c0;margin-bottom:4px}
+#mtip .tx{margin:2px 0 6px}#mtip .tr{font-size:13px;color:#cfe7e2}#mtip .tr b{color:#ffd86a}#mtip .tu{margin-top:6px;font-size:12.5px;color:#8ce6ff}
+#hudcv{position:fixed;inset:0;display:block;pointer-events:none;z-index:2;image-rendering:auto}
 #cv{position:fixed;inset:0;display:block;image-rendering:auto;touch-action:none}
 .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:10px;z-index:5;overflow:auto}
 .ov{touch-action:pan-y;-webkit-overflow-scrolling:touch}.ov .panel .row{position:sticky;bottom:-16px;background:linear-gradient(transparent,#142630 30%);padding:10px 0 4px}
@@ -44,7 +48,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:700 14
 @media (max-height:480px){.panel{padding:10px}.logo{font-size:38px}.btn{padding:8px 10px;margin-top:6px}.card.pick{min-height:0}.grid3{gap:6px}.card.pick .ico{font-size:24px}.card.pick small{font-size:10.5px}.grid3 .card{padding:6px}.sub{margin:4px 0 6px}}
 img.svi{width:1.2em;height:1.2em;vertical-align:-.22em;image-rendering:pixelated;pointer-events:none}.card .ico img.svi,.card .ico .svi{width:1.15em;height:1.15em;vertical-align:baseline}#pbtn img.svi,#fbtn img.svi{width:26px;height:26px;vertical-align:middle}.chip.s img.svi{width:1.35em;height:1.35em;vertical-align:-.3em}.thk{display:inline-block;vertical-align:middle}
 </style></head><body>
-<canvas id="cv"></canvas>
+<canvas id="cv"></canvas><canvas id="hudcv"></canvas>
 <button id="pbtn" onclick="SVUI.pause()" title="Pausa (Esc)"><img class="svi" src="assets/items/n_orb_slumber.png" alt="Pausa"></button><button id="fbtn" onclick="SVUI.full()" title="Pantalla completa"><img class="svi" src="assets/items/n_psy_ring.png" alt="Pantalla completa"></button>
 <div id="ov" class="ov"></div><div id="tt"></div>
 <script src="survivor-tiles.js"></script><script src="survivor-icons.js"></script><script src="survivor-species.js"></script><script src="survivor-data.js"></script><script src="survivor-bossdata.js"></script><script src="survivor-core.js"></script><script src="survivor-boss.js"></script><script src="survivor-fx.js"></script><script src="survivor-fx2.js"></script>
