@@ -103,7 +103,7 @@ FX2.shock=function(x,y,r,c,l){if(FX2.S&&FX2.S.length>5)return;(FX2.S=FX2.S||[]).
 /* ---------- actualización ---------- */
 FX2.update=function(dt){FX2.q=window.__fxq||0;const P=FX2.P;
  for(let i=P.length-1;i>=0;i--){const p=P[i];p.t+=dt;if(p.t>=p.l){P.splice(i,1);continue}const k=Math.pow(.5,dt*p.d);if(!p.spd){p.vx*=k;p.vy*=k}else{p.vx*=Math.pow(.5,dt*p.d*2);p.vy*=Math.pow(.5,dt*p.d*2)}p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;if(p.wob)p.x+=Math.sin(p.t*9+p.r)*18*dt}
- for(const L of [FX2.D,FX2.B,FX2.L,FX2.S||[]])for(let i=L.length-1;i>=0;i--){const o=L[i];o.t+=dt;if(o.t>=o.l)L.splice(i,1)}
+ for(const L of [FX2.D,FX2.B,FX2.L,FX2.S||[],FX2.SL])for(let i=L.length-1;i>=0;i--){const o=L[i];o.t+=dt;if(o.t>=o.l)L.splice(i,1)}
  FX2.ca=Math.max(0,FX2.ca-dt*1.8)};
 /* ---------- dibujado de partículas y rayos (espacio mundo) ---------- */
 FX2.draw=function(cx,T){const GS=FX.glowSprite;
@@ -119,7 +119,7 @@ FX2.draw=function(cx,T){const GS=FX.glowSprite;
   case'st':{cx.globalCompositeOperation='lighter';cx.globalAlpha=a;cx.fillStyle=p.c;const s=p.s*(.5+.5*Math.sin(p.t*28));cx.beginPath();cx.moveTo(p.x,p.y-s*1.5);cx.lineTo(p.x+s*.28,p.y);cx.lineTo(p.x,p.y+s*1.5);cx.lineTo(p.x-s*.28,p.y);cx.closePath();cx.fill();cx.beginPath();cx.moveTo(p.x-s*1.5,p.y);cx.lineTo(p.x,p.y+s*.28);cx.lineTo(p.x+s*1.5,p.y);cx.lineTo(p.x,p.y-s*.28);cx.closePath();cx.fill();break}
   case'ln':{cx.globalCompositeOperation='lighter';const e=1-Math.pow(1-f,2),dx=Math.cos(p.a),dy=Math.sin(p.a),d0=p.spd?0:p.len*.35*e,d1=p.spd?p.len:p.len*(.35+e*.9);cx.globalAlpha=a;cx.strokeStyle=p.c;cx.lineWidth=p.s*(1-f*.6);cx.lineCap='round';cx.beginPath();cx.moveTo(p.x+dx*d0,p.y+dy*d0);cx.lineTo(p.x+dx*d1*(p.spd?1:1),p.y+dy*d1);cx.stroke();break}
   case'stb':{cx.globalCompositeOperation='lighter';cx.globalAlpha=a;cx.fillStyle=p.c;const s=p.s*(.4+f*.8);for(let i=0;i<4;i++){cx.save();cx.translate(p.x,p.y);cx.rotate(i*Math.PI/4);cx.beginPath();cx.moveTo(-s,0);cx.lineTo(0,-s*.1);cx.lineTo(s,0);cx.lineTo(0,s*.1);cx.closePath();cx.fill();cx.restore()}break}}}
- for(const b of FX2.B)drawBolt(cx,b);
+ for(const b of FX2.B)drawBolt(cx,b);drawSlashes(cx);
  /* ondas de choque: anillo con refracción (borde luminoso + borde oscuro) */
  for(const s of FX2.S||[]){const f=s.t/s.l,e=1-Math.pow(1-f,2.4),r=s.r*e,a=(1-f);cx.globalCompositeOperation='lighter';cx.globalAlpha=a*.55;cx.strokeStyle=s.c;cx.lineWidth=Math.max(1,10*(1-f));cx.beginPath();cx.arc(s.x,s.y,r,0,TAU);cx.stroke();cx.globalAlpha=a*.9;cx.strokeStyle='#fff';cx.lineWidth=Math.max(.8,2.4*(1-f));cx.stroke();cx.globalCompositeOperation='source-over';cx.globalAlpha=a*.3;cx.strokeStyle='#000';cx.lineWidth=Math.max(1,5*(1-f));cx.beginPath();cx.arc(s.x,s.y,r*.93,0,TAU);cx.stroke()}
  cx.globalAlpha=1;cx.globalCompositeOperation='source-over'};
@@ -181,6 +181,38 @@ FX2.charge=function(x,y,r,type){const [c1,c2,c3]=pal(type);FX2.light(x,y,r*4,c1,
 FX2.pillar=function(cx,s,type,f){const [c1,c2,c3]=pal(type),w=s.r*(.35+.65*f);cx.globalCompositeOperation='lighter';
  const g=cx.createLinearGradient(0,s.y-260,0,s.y);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,c1);cx.fillStyle=g;cx.globalAlpha=.1+.35*f*f;cx.fillRect(s.x-w*.5,s.y-260,w,260);
  cx.globalAlpha=.3+.5*f;cx.fillStyle=c3;cx.fillRect(s.x-w*.08,s.y-260,w*.16,260);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';FX2.lt(s.x,s.y,s.r*1.6,c1,.35*f)};
+
+/* ================= ATAQUES DEL JUGADOR POR CATEGORÍA ================= */
+FX2.SL=[];
+/* tajo: media luna barrida con borde incandescente y chispas */
+FX2.slash=function(x,y,a,r,type){const [c1,c2,c3]=pal(type);if(FX2.SL.length>8)FX2.SL.shift();FX2.SL.push({x,y,a,r,t:0,l:.28,c1,c2,c3,w:1.05});FX2.light(x+Math.cos(a)*r*.5,y+Math.sin(a)*r*.5,r*1.2,c1,.2,.6)};
+function drawSlashes(cx){for(const q of FX2.SL){const f=q.t/q.l,head=Math.min(1,f/.45),a0=q.a-q.w,a1=a0+2*q.w*head,fade=1-Math.max(0,(f-.3)/.7);if(fade<=0)continue;
+ cx.save();cx.translate(q.x,q.y);cx.globalCompositeOperation='lighter';
+ for(const [k,col,al] of [[1,q.c1,.35],[.78,q.c2,.6],[.55,q.c3,.95]]){const ro=q.r*(.92+.12*f),ri=q.r*(.5+.18*k);cx.globalAlpha=al*fade;cx.fillStyle=col;cx.beginPath();cx.arc(0,0,ro*k+ (1-k)*6,a0,a1);cx.arc(Math.cos(q.a)*-q.r*.22,Math.sin(q.a)*-q.r*.22,ri,a1,a0,true);cx.closePath();cx.fill()}
+ cx.globalAlpha=fade;cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(0,0,q.r*(.92+.12*f),Math.max(a0,a1-.5),a1);cx.stroke();cx.restore();
+ if(f<.5&&R()<.7)pt('e',q.x+Math.cos(a1)*q.r,q.y+Math.sin(a1)*q.r,Math.cos(a1+1.57)*90,Math.sin(a1+1.57)*90,.3,2,q.c2,{d:2.4,c2:q.c3})}
+ cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
+/* aura: anillo y motas orbitando hacia fuera */
+FX2.aura=function(x,y,r,type){const [c1,c2]=pal(type);FX2.shock(x,y,r,c1,.45);FX2.light(x,y,r*1.4,c1,.3,.5);for(let i=0,n=nq(14);i<n;i++){const a=i/n*TAU,sp=r*1.6;pt('wp',x+Math.cos(a)*r*.2,y+Math.sin(a)*r*.2,Math.cos(a)*sp+Math.cos(a+1.57)*60,Math.sin(a)*sp+Math.sin(a+1.57)*60,.5,2.6,i%2?c1:c2,{d:2.2})}};
+/* zona persistente por tipo */
+FX2.zone=function(cx,z,T,dt,a){const [c1,c2,c3]=pal(z.type),r=z.r,t=z.t;cx.save();cx.translate(z.x,z.y);cx.globalCompositeOperation='lighter';let s=(z.x*7+z.y*13)|0||1;const rn=()=>(s=(s*16807)%2147483647)/2147483647;
+ switch(z.type){
+ case'fire':case'dragon':for(let i=0;i<9;i++){const an=rn()*TAU,d=Math.sqrt(rn())*r*.85,x=Math.cos(an)*d,y=Math.sin(an)*d*.7,h=(10+rn()*16)*(.7+.3*Math.sin(T*9+i*2));cx.globalAlpha=a*.7;const g=cx.createLinearGradient(0,y,0,y-h);g.addColorStop(0,c1);g.addColorStop(1,'rgba(255,200,80,0)');cx.fillStyle=g;cx.beginPath();cx.moveTo(x-5,y);cx.quadraticCurveTo(x-2+Math.sin(T*7+i)*3,y-h*.6,x,y-h);cx.quadraticCurveTo(x+2,y-h*.5,x+5,y);cx.fill()}
+  if(R()<dt*10)pt('e',z.x+(R()-.5)*r*1.4,z.y+(R()-.5)*r*.8,0,-30,.8,2,c1,{g:-30,d:1,c2});break;
+ case'water':for(let i=0;i<3;i++){const ph=(T*.7+i/3)%1;cx.globalAlpha=a*.6*(1-ph);cx.strokeStyle=c2;cx.lineWidth=2;cx.beginPath();cx.ellipse(0,0,r*ph,r*ph*.62,0,0,TAU);cx.stroke()}
+  if(R()<dt*8)pt('dr',z.x+(R()-.5)*r,z.y+(R()-.5)*r*.6,0,-70,.5,1.8,c2,{g:260,d:.3});break;
+ case'ice':for(let i=0;i<8;i++){const an=rn()*TAU,d=Math.sqrt(rn())*r*.8,x=Math.cos(an)*d,y=Math.sin(an)*d*.7,h=(8+rn()*14)*Math.min(1,t*4);cx.globalAlpha=a*.75;cx.fillStyle=c2;cx.beginPath();cx.moveTo(x-3,y);cx.lineTo(x,y-h);cx.lineTo(x+3,y);cx.fill();cx.globalAlpha=a*.5;cx.fillStyle='#fff';cx.beginPath();cx.moveTo(x-1,y);cx.lineTo(x,y-h);cx.lineTo(x+1,y);cx.fill()}
+  if(R()<dt*8)pt('st',z.x+(R()-.5)*r*1.4,z.y+(R()-.5)*r*.8,0,-8,.6,2.4,'#fff');break;
+ case'electric':if(R()<dt*7){const an=R()*TAU,d=R()*r;FX2.bolt(z.x+Math.cos(an)*d,z.y+Math.sin(an)*d*.7,z.x+Math.cos(an)*d+(R()-.5)*30,z.y+Math.sin(an)*d*.7-26-R()*20,c1,1.4,.12,0)}break;
+ case'poison':if(R()<dt*9)pt('bb',z.x+(R()-.5)*r*1.4,z.y+(R()-.5)*r*.8,0,-22,.9,2+R()*2.4,c2);cx.globalCompositeOperation='source-over';cx.globalAlpha=a*.25;cx.fillStyle='#4a1a66';cx.beginPath();cx.ellipse(0,0,r*.9,r*.55,0,0,TAU);cx.fill();break;
+ case'grass':if(R()<dt*10)pt('lf',z.x+(R()-.5)*r*1.4,z.y+(R()-.5)*r*.8,(R()-.5)*20,-24,1,2.6,R()<.5?c1:c2,{g:-6,d:.8,vr:4});break;
+ default:cx.globalAlpha=a*.5;cx.strokeStyle=c1;cx.lineWidth=1.6;cx.rotate(T*.7);for(let i=0;i<6;i++){const an=i/6*TAU;cx.beginPath();cx.moveTo(Math.cos(an)*r*.3,Math.sin(an)*r*.3*.7);cx.lineTo(Math.cos(an+.5)*r*.85,Math.sin(an+.5)*r*.85*.7);cx.stroke()}
+  if(R()<dt*8)pt('wp',z.x+(R()-.5)*r*1.4,z.y+(R()-.5)*r*.8,0,-18,.9,2.6,c1)}
+ cx.restore();cx.globalAlpha=1;cx.globalCompositeOperation='source-over';FX2.lt(z.x,z.y,r*1.1,c1,.3*a)};
+/* escudo hexagonal de Protección */
+FX2.shield=function(cx,x,y,T){cx.save();cx.translate(x,y);cx.globalCompositeOperation='lighter';const r=28;
+ for(let i=0;i<6;i++){const a0=i/6*TAU+T*.8,a1=(i+1)/6*TAU+T*.8;cx.globalAlpha=.25+.2*Math.sin(T*6+i);cx.fillStyle='#8ce6ff';cx.beginPath();cx.moveTo(0,0);cx.lineTo(Math.cos(a0)*r,Math.sin(a0)*r);cx.lineTo(Math.cos(a1)*r,Math.sin(a1)*r);cx.closePath();cx.fill();cx.globalAlpha=.9;cx.strokeStyle='#dffaff';cx.lineWidth=1.2;cx.stroke()}
+ cx.restore();cx.globalAlpha=1;cx.globalCompositeOperation='source-over';FX2.lt(x,y,60,'#8ce6ff',.4)};
 /* ================= ARENAS DE JEFE ================= */
 const AR={ /* dex → estilo */
  144:'ice',146:'volcano',145:'storm',151:'psychic',150:'psychic',1150:'psychic',386:'psychic',149:'dragon',130:'sea',99:'sea',1160:'sea',94:'ghost',487:'void',448:'fight',257:'volcano',95:'rock',241:'meadow'};

@@ -210,12 +210,12 @@ function fireMove(pm,bondParent){
    for(let i=0;i<n&&cur;i++){hit.add(cur.id);G.arcs.push({x1:last.x,y1:last.y,x2:cur.x,y2:cur.y,t:0,col:TY[m.t][2]});fxAdd(m.fx[1],cur.x,cur.y,46,.35);hitEnemy(cur,dmg*(1-.12*i),m.t);
     last=cur;cur=nearest(cur.x,cur.y,m.r*area,hit)}break}
   case'slash':{const rr0=m.r*area;if(!G.E.some(e=>!e.dying&&dist2(e,P)<(rr0+90)*(rr0+90)))return false;const ang=tgt?dir:(P.vx||P.vy?Math.atan2(P.vy,P.vx):P.lastAng||0);P.lastAng=ang;const rr=m.r*area;
-   for(let k=0;k<(m.nn>1&&m.evo?2:1);k++){const a2=ang+(k?Math.PI:0);fxAdd(m.fx[1],P.x+Math.cos(a2)*rr*.55,P.y+Math.sin(a2)*rr*.55,rr*1.25,.35);
+   for(let k=0;k<(m.nn>1&&m.evo?2:1);k++){const a2=ang+(k?Math.PI:0);emit('slash',P.x,P.y,a2,rr,m.t);fxAdd(m.fx[1],P.x+Math.cos(a2)*rr*.55,P.y+Math.sin(a2)*rr*.55,rr*1.25,.35);
     for(const e of G.E){if(e.dying)continue;const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);if(d>rr+e.r)continue;let da=Math.abs(((Math.atan2(dy,dx)-a2+Math.PI*3)%TAU)-Math.PI);if(da<1.05||d<e.r+14)hitEnemy(e,dmg,m.t,{kx:dx/(d||1),ky:dy/(d||1),kb:50})}}
    break}
   case'burst':{const rr=m.r*area;if(!G.E.some(e=>!e.dying&&dist2(e,P)<(rr*1.1+30)*(rr*1.1+30)))return false;emit('burst',P.x,P.y,rr,m.t);fxAdd(m.fx[1],P.x,P.y,rr*2.1,.6);G.shake=Math.max(G.shake,.12);
    for(const e of G.E){if(e.dying)continue;const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);if(d<=rr+e.r)hitEnemy(e,dmg,m.t,{kx:dx/(d||1),ky:dy/(d||1),kb:m.knock||0,stun:m.stun})}break}
-  case'aura':{const rr=m.r*area;if(!G.E.some(e=>!e.dying&&dist2(e,P)<(rr*1.1+30)*(rr*1.1+30)))return false;fxAdd(m.fx[1],P.x,P.y,rr*2.1,.5,{follow:1,al:.38});
+  case'aura':{const rr=m.r*area;if(!G.E.some(e=>!e.dying&&dist2(e,P)<(rr*1.1+30)*(rr*1.1+30)))return false;emit('aura',P.x,P.y,rr,m.t);fxAdd(m.fx[1],P.x,P.y,rr*2.1,.5,{follow:1,al:.38});
    for(const e of G.E){if(e.dying)continue;if(dist2(e,P)<=(rr+e.r)*(rr+e.r))hitEnemy(e,dmg,m.t,{slow:m.slow,nocrit:1})}break}
   case'beam':{if(!tgt)return false;const len=m.len*area,w=m.r*area;
    for(let i=0;i<n;i++){const a=dir+(n>1?(i-(n-1)/2)*.38:0);G.beams.push({x:P.x,y:P.y,a,len,w,t:0,dur:m.dur||.3,col:TY[m.t][2],fx:m.fx[1],dmg,type:m.t,done:false,follow:1})}break}
