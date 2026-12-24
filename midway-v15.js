@@ -36,15 +36,15 @@ window.ECOS_MIDWAY15=function(A){
  // ---------- Cambios de reglas globales ----------
  A.bossFloor=function(){const m=M();if(m)return m.kind==='boss'||m.kind==='final';return old.bossFloor();};
  A.stage=function(){const s=old.stage();const m=M();if(!m)return s;
-  if(m.kind==='boss'||m.kind==='final'){const def=m.bossDef||ECOS_STAGES[13];return{...s,...def,tile:s.tile,zone:s.zone,color:def.color||s.color,pool:s.pool};}
+  if(m.kind==='boss'||m.kind==='final'){const def=m.bossDef||ECOS_STAGES[m.bi==null?13:m.bi];return{...s,...def,tile:s.tile,zone:s.zone,color:def.color||s.color,pool:s.pool};}
   return s;};
- function pickBoss(g,m){const act=m.act;if(m.kind==='final')return ECOS_STAGES[13];const list=BOSS_POOL[act],r=A.seeded(g.seed+act*991)();return ECOS_STAGES[list[Math.floor(r*list.length)]];}
+ function pickBoss(g,m){const act=m.act;if(m.kind==='final')return 13;const list=BOSS_POOL[act],r=A.seeded(g.seed+act*991)();return list[Math.floor(r*list.length)];}
 
  A.nextFloor=function(first=false){
   const g=A.g;if(!g)return;
   if(!g.mw15)g.mw15=newRun(g);
   const m=g.mw15;m.kind=KIND[m.room];m.act=actOf(m.room);m.phase='intro';m.t=3;m.safe=null;m.rt=0;m.rosh=false;m.spawnT=0;m.elites=0;m.bossSpawned=false;m.roomKills=0;m.lastKills=g.kills||0;m.ready=0;
-  m.tmax=m.kind==='combat'?70+m.act*8:0;m.bossDef=(m.kind==='boss'||m.kind==='final')?pickBoss(g,m):null;
+  m.tmax=m.kind==='combat'?70+m.act*8:0;m.bi=(m.kind==='boss'||m.kind==='final')?pickBoss(g,m):null;m.bossDef=m.bi==null?null:ECOS_STAGES[m.bi];
   g.floor=1+(m.room-1)*3;g.revision++;
   A.enemies=[];A.shots=[];A.effects=[];A.loot=[];A.hazards=[];A.tasks=[];
   buildArena(g);
@@ -131,7 +131,7 @@ window.ECOS_MIDWAY15=function(A){
 
  // ---------- Red ----------
  A.cleanActor=function(a){const o=old.cleanActor.call(this,a);if(a.pid){o.lives=a.lives;o.respawn=a.respawn;o.gold=a.gold;}if(a.roshan)o.roshan=1;if(a.elite)o.elite=1;return o;};
- const pubM=m=>m&&({room:m.room,kind:m.kind,act:m.act,phase:m.phase,t:m.t,tmax:m.tmax,safe:m.safe,rt:m.rt,rosh:m.rosh});
+ const pubM=m=>m&&({bi:m.bi,room:m.room,kind:m.kind,act:m.act,phase:m.phase,t:m.t,tmax:m.tmax,safe:m.safe,rt:m.rt,rosh:m.rosh});
  A.packWorld=function(){const w=old.packWorld.call(this);w.mw15=pubM(A.g.mw15);return w;};
  A.packState=function(){const s=old.packState.call(this);s.mw15=pubM(A.g.mw15);return s;};
  A.applyState=function(s){const g=A.g;old.applyState.call(this,s);if(g&&s.mw15&&g.mw15&&s.runId===g.runId&&s.floor===g.floor)Object.assign(g.mw15,s.mw15);};
@@ -155,7 +155,7 @@ window.ECOS_MIDWAY15=function(A){
  A.hud=function(){old.hud.call(this);const g=A.g,m=g&&g.mw15;if(!m)return;const f=$('floor'),goal=$('goal');if(f)f.textContent='SALA '+m.room+' / '+ROOMS+' · '+A.stage().zone;if(goal)goal.textContent=m.phase==='backstage'?'Backstage':m.phase==='run'?'Corre al Backstage':m.kind==='combat'?'Sobrevive':'Derrota al jefe';};
 
  // ---------- Render: Backstage / marcador de clic ----------
- const marks=[];A.v15={marks};
+ const marks=[];const mouse={target:null,chase:null,held:false,sx:0,sy:0,err:0};A.v15={marks,mouse};
  A.render=function(alpha){old.render.call(this,alpha);const g=A.g,m=g&&g.mw15,ctx=A.ctx;if(!g||A.state!=='play')return;
   ctx.save();ctx.translate(A.VW/2,A.VH/2);ctx.scale(A.zoom,A.zoom);ctx.translate(-A.camera.x,-A.camera.y);
   if(m&&m.safe&&(m.phase==='run')){const s=m.safe,p=.5+.5*Math.sin(A.clock*4);ctx.fillStyle=`rgba(90,230,120,${.14+.1*p})`;ctx.strokeStyle='#8cf2a0';ctx.lineWidth=3;ctx.setLineDash([12,8]);ctx.beginPath();ctx.ellipse(s.x,s.y,s.r,s.r*.62,0,0,7);ctx.fill();ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#d9ffe0';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText('BACKSTAGE',s.x,s.y+5);}
@@ -163,7 +163,7 @@ window.ECOS_MIDWAY15=function(A){
   ctx.restore();};
 
  // ---------- Movimiento con clic derecho (estilo Dota) ----------
- const mouse={target:null,chase:null,held:false,sx:0,sy:0,err:0};
+
  function toWorld(e){const r=A.cv.getBoundingClientRect(),px=(e.clientX-r.left)*(A.VW/r.width),py=(e.clientY-r.top)*(A.VH/r.height);return{x:A.camera.x+(px-A.VW/2)/A.zoom,y:A.camera.y+(py-A.VH/2)/A.zoom};}
  function issue(e){const w=toWorld(e);if(!A.me()||A.me().down)return;
   const en=A.enemies.find(x=>x.hp>0&&dist(x,w)<x.r+26);
@@ -192,5 +192,7 @@ window.ECOS_MIDWAY15=function(A){
   const ang=Math.atan2(dy,dx)+mouse.err;let o=Math.round(ang/(Math.PI/4));mouse.err=ang-o*(Math.PI/4);o=((o%8)+8)%8;
   const [ox,oy]=OCT[o];if(ox>0)m|=BIT.r;if(ox<0)m|=BIT.l;if(oy>0)m|=BIT.d;if(oy<0)m|=BIT.u;
   return m;};
+
+ A.guide=function(){A.panel('<div class="eyebrow">MODO MIDWAY</div><h2>Quince salas de caos cooperativo</h2><p>Tres actos de tres combates y un jefe, con dos Sideshows y un gran final.<br>En cada combate la arena se llena de enemigos: sobrevive hasta que acabe el tiempo y corre al óvalo verde del Backstage. Si te demoras, aparece R\'shan Cósmico y te persigue.<br>Empiezas con 2 vidas. Al caer reapareces a los pocos segundos; sin vidas esperas a la siguiente sala. Si todo el equipo se queda sin vidas, la función termina.<br>Mueves con el clic derecho (mantenlo para seguir el cursor; sobre un enemigo lo persigues y atacas). Q W E R son habilidades, D la técnica de clase, A ataca y Espacio esquiva. Puedes cambiarlo en Controles.<br>En el Backstage descansas y cobras oro por sala.</p><button id="guideBackMw">Volver</button>');$('guideBackMw').onclick=A.menu;};
  window.ECOS_MIDWAY=true;window.ECOS_A=A;
 };
