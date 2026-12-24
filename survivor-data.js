@@ -48,6 +48,11 @@ mv('karatechop','Golpe Kárate','fighting','slash',{dmg:21,cd:0.8,nn:1,r:54,fx:[
 mv('gust','Viento Cortante','flying','boom',{dmg:11,cd:1.4,nn:1,r:18,sp:300,p:9,fx:['Razor_Wind','Hit_Neutral'],ev:'bravebird',dur:1.1,d:'Ráfaga que va y vuelve atravesando enemigos.'});
 mv('fairywind','Viento Feérico','fairy','homing',{dmg:10,cd:1.1,nn:2,r:15,sp:260,fx:['Light_Ball_Pink','Mirror_Shot_Hit'],ev:'triattack',d:'Destellos hada que buscan a su presa.'});
 mv('leechseed','Drenadoras','grass','zone',{dmg:5,cd:2.6,nn:1,r:62,dur:3.5,heal:.6,fx:['','Synthesis_Sparkle'],ev:null,d:'Semillas que roban vida y te curan.'});
+mv('dig','Excavar','ground','dig',{dmg:26,cd:60,nn:1,r:46,dur:4,fx:['',''],ev:null,d:'Te metes bajo tierra 4 s: invulnerable, más veloz y dañas todo lo que cruzas. Emerges con una explosión que aturde.'});
+mv('whirlpool','Torbellino','water','vortex',{dmg:9,cd:9,nn:1,r:80,dur:3.5,fx:['',''],ev:null,d:'Un remolino arrastra a los enemigos hacia su centro y los daña sin parar. Ideal para juntarlos.'});
+mv('quickattack','Ataque Rápido','normal','dash',{dmg:24,cd:4,nn:1,r:30,len:150,fx:['',''],ev:null,d:'Te lanzas en línea recta, dañas a quien cruces y eres intocable un instante.'});
+mv('substitute','Sustituto','normal','decoy',{dmg:40,cd:16,nn:1,r:110,dur:5,fx:['',''],ev:null,d:'Deja un señuelo que atrae a los enemigos cercanos 5 s y explota al terminar.'});
+mv('toxicspikes','Púas Tóxicas','poison','trap',{dmg:20,cd:5,nn:1,r:55,dur:25,fx:['',''],ev:null,d:'Siembras minas que explotan al pisarlas: dañan, envenenan y ralentizan. Controlas el terreno.'});
 mv('protect','Protección','normal','guard',{dmg:0,cd:11,nn:1,r:34,dur:1.3,fx:['','Protect'],ev:null,d:'Escudo que te vuelve invulnerable un instante.'});
 mv('swift','Rapidez','normal','homing',{dmg:8,cd:0.9,nn:3,r:12,sp:300,fx:['Swift_Star','Hit_Neutral'],ev:'hyperbeam',d:'Estrellas que nunca fallan.'});
 /* --- evoluciones --- */
@@ -80,7 +85,7 @@ SV.MAXLV=5;SV.MOVE_SLOTS=5;
 SV.moveStat=function(m,lv){const e=m.evo?SV.MAXLV:lv;const L=Math.max(1,Math.min(SV.MAXLV,lv));
  return{dmg:m.dmg*(1+.25*(L-1)),cd:m.cd*(1-.06*(L-1)),nn:m.nn+(L>=3?1:0)+(L>=5?1:0),r:m.r*(1+.12*Math.floor((L-1)/2)),aoe:m.aoe?m.aoe*(1+.1*(L-1)):0}};
 SV.upText=function(m,lv){/* qué mejora el nivel lv (2-5) */
- const cnt=({shot:'proyectil',homing:'proyectil',chain:'salto',slash:'golpe',beam:'rayo',boom:'ráfaga',zone:'charco',rain:'impacto',orbit:'roca',aura:'',burst:'',guard:''})[m.k];
+ const cnt=({shot:'proyectil',homing:'proyectil',chain:'salto',slash:'golpe',beam:'rayo',boom:'ráfaga',zone:'charco',rain:'impacto',orbit:'roca',aura:'',burst:'',guard:'',dig:'',vortex:'',dash:'',decoy:'',trap:'mina'})[m.k];
  if(lv===2||lv===4)return '+25% daño'+(lv===4?', −6% enfriamiento':'');
  if(lv===3)return cnt?'+1 '+cnt+', +12% área':'+12% área';
  if(lv===5)return cnt?'+1 '+cnt+', +12% área, MAX':'+12% área, MAX';return''};
@@ -92,7 +97,7 @@ function it(id,n,ico,d,o){I[id]=Object.assign({id,n,ico,d,max:3},o)}
 const TI={fire:['Carbón',':h_charcoal:'],water:['Agua Mística',':h_mystic_water:'],grass:['Semilla Milagro',':h_miracle_seed:'],electric:['Imán',':magnet:'],normal:['Pañuelo Seda',':silk_scarf:'],psychic:['Cuchara Torcida',':twisted_spoon:'],
  ghost:['Hechizo',':h_spell_tag:'],dragon:['Colmillo Dragón',':h_dragon_fang:'],rock:['Piedra Dura',':hard_stone:'],ground:['Arena Fina',':h_soft_sand:'],dark:['Gafas Negras',':black_glasses:'],steel:['Revest. Metálico',':metal_powder:'],
  ice:['Antiderretir',':h_never_melt_ice:'],bug:['Polvo Plata',':silver_powder:'],poison:['Flecha Venenosa',':h_poison_barb:'],fighting:['Cinta Negra',':black_belt:'],flying:['Pico Afilado',':h_sharp_beak:'],fairy:['Placa Duende',':h_pixie_plate:']};
-for(const t in TI)it('t_'+t,TI[t][0],TI[t][1],'+15% daño de movimientos de tipo '+SV.TYPES[t][0]+' por nivel. Necesario para evolucionarlos.',{type:t});
+for(const t in TI)it('t_'+t,TI[t][0],TI[t][1],'+15% daño de movimientos de tipo '+SV.TYPES[t][0]+' por nivel. Necesario para evolucionarlos. Con un movimiento de este tipo al máximo, tus golpes aplican aura elemental y desatan reacciones.',{type:t});
 it('leftovers','Restos',':leftovers:','Recuperas 0,4% de tu vida por segundo por nivel.',{regen:.004});
 it('band','Cinta Fuerte',':choice_band:','+10% daño a todos los movimientos por nivel.',{dmg:.10});
 it('orb','Vidasfera',':h_life_orb:','+18% daño por nivel, pero −6% de vida máxima.',{dmg:.18,hp:-.06});
