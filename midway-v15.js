@@ -43,7 +43,7 @@ window.ECOS_MIDWAY15=function(A){
  A.nextFloor=function(first=false){
   const g=A.g;if(!g)return;
   if(!g.mw15)g.mw15=newRun(g);
-  const m=g.mw15;m.kind=KIND[m.room];m.act=actOf(m.room);m.phase='intro';m.t=3;m.safe=null;m.rt=0;m.rosh=false;m.spawnT=0;m.elites=0;m.bossSpawned=false;m.roomKills=0;m.lastKills=g.kills||0;m.ready=0;
+  const m=g.mw15;m.kind=KIND[m.room];m.act=actOf(m.room);m.phase='intro';m.t=3;m.safe=null;m.rt=0;m.rosh=false;m.spawnT=0;m.elites=0;m.bossSpawned=false;m.roomKills=0;m.lastKills=g.kills||0;m.ready={};m.deaths=0;m.fightT=0;
   m.tmax=m.kind==='combat'?70+m.act*8:0;m.bi=(m.kind==='boss'||m.kind==='final')?pickBoss(g,m):null;m.bossDef=m.bi==null?null:ECOS_STAGES[m.bi];
   g.floor=1+(m.room-1)*3;g.revision++;
   A.enemies=[];A.shots=[];A.effects=[];A.loot=[];A.hazards=[];A.tasks=[];
@@ -86,7 +86,7 @@ window.ECOS_MIDWAY15=function(A){
   if(!M())return old.damage.call(this,a,d,...r);
   const wasDown=a.down,fin=A.finish;A.finish=()=>{};
   try{old.damage.call(this,a,d,...r);}finally{A.finish=fin;}
-  if(!wasDown&&a.down&&host()){a.lives=Math.max(0,(a.lives||0)-1);if(a.lives>0){a.respawn=5.5;A.toast(a.name+' reaparece en 5 s · Vidas: '+a.lives);}else{a.respawn=0;A.toast(a.name+' no tiene más vidas hasta la próxima sala.');}}
+  if(!wasDown&&a.down&&host()){if(M())M().deaths=(M().deaths||0)+1;a.lives=Math.max(0,(a.lives||0)-1);if(a.lives>0){a.respawn=5.5;A.toast(a.name+' reaparece en 5 s · Vidas: '+a.lives);}else{a.respawn=0;A.toast(a.name+' no tiene más vidas hasta la próxima sala.');}}
  };
  function lifeStep(dt){const g=A.g;
   for(const a of A.players){if(a.disconnected)continue;if(a.down&&a.respawn>0){a.respawn-=dt;if(a.respawn<=0){a.respawn=0;a.down=false;a.revive=0;a.hp=Math.round(a.max*.6);a.inv=4;a.action=null;A.fx('star',a.x,a.y,3,.7);}}}
@@ -101,15 +101,18 @@ window.ECOS_MIDWAY15=function(A){
  function startRun(){const m=M();m.phase='run';m.safe=pickSafe();m.rt=m.kind==='combat'?20:0;
   for(const e of A.enemies)if(!e.boss&&e.hp>0&&!e.roshan){e.hp=0;e.dead=.5;A.fx('smash',e.x,e.y,1,.4);}
   A.toast(m.kind==='combat'?'¡Tiempo! Corran al Backstage (óvalo verde).':'¡Jefe vencido! Vayan al Backstage.');}
- function startBackstage(){const g=A.g,m=M();m.phase='backstage';m.t=m.kind==='sideshow'?25:14;m.safe=null;
-  A.enemies=A.enemies.filter(e=>false);A.shots=A.shots.filter(b=>!b.hostile);A.hazards=[];
-  const gold=Math.round(110+m.room*38+m.roomKills*1.2);
+ function stars(m){if(m.kind==='sideshow')return 0;if(m.kind==='combat'){const k=.55+.06*m.room,th=[30,60,90].map(x=>Math.round(x*k));return th.filter(x=>m.roomKills>=x).length;}return 1+(m.deaths?0:1)+((m.fightT||999)<120?1:0);}
+ function startBackstage(){const g=A.g,m=M();m.phase='backstage';m.safe=null;m.ready={};m.t=m.kind==='sideshow'?25:55;
+  A.enemies=[];A.shots=A.shots.filter(b=>!b.hostile);A.hazards=[];
+  const st=stars(m);m.stars=st;g.stars=(g.stars||0)+st;const noDeath=!m.deaths&&m.kind!=='sideshow';
+  const base=Math.round((110+m.room*38)*.5),bonus=st*(30+m.room*10);let gold=Math.round((base+bonus)*(noDeath?1.1:1));if(m.kind==='sideshow')gold=Math.round(110+m.room*38);
   for(const a of A.players){if(a.disconnected)continue;a.gold=(a.gold||0)+gold;
    if(a.down){a.down=false;a.respawn=0;a.hp=Math.round(a.max*.5);a.inv=2;}
    a.hp=Math.min(a.max,a.hp+Math.round(a.max*.3));
    if(m.kind!=='sideshow')A.gainXP(a,30+m.room*8);}
   A.award(m.kind==='boss'?30:m.kind==='final'?80:10);
-  A.toast('Backstage · +'+gold+' de oro · siguiente sala en '+m.t+' s');}
+  if(A.v15.hooks.backstage)A.v15.hooks.backstage(m);
+  A.toast('Backstage · '+(m.kind==='sideshow'?'':'★'.repeat(st)+'☆'.repeat(3-st)+' · ')+'+'+gold+' de oro'+(noDeath?' (sin caídas +10 %)':''));}
  function advance(){const m=M(),g=A.g;if(m.room>=ROOMS){A.finish(true);return;}m.room++;A.nextFloor(false);}
 
  function mwStep(dt){const g=A.g,m=g.mw15,ps=A.active();
@@ -117,7 +120,7 @@ window.ECOS_MIDWAY15=function(A){
   const dk=(g.kills||0)-m.lastKills;if(dk>0){m.lastKills=g.kills;m.roomKills+=dk;for(const a of A.players)if(!a.disconnected)a.gold=(a.gold||0)+dk*(1.2+m.room*.2);}
   lifeStep(dt);if(g.ended)return;
   if(m.phase==='intro'){m.t-=dt;if(m.t<=0){if(m.kind==='combat'){m.phase='fight';m.t=m.tmax;}else if(m.kind==='sideshow'){startBackstage();}else{m.phase='fight';m.t=0;spawnBossNow();}}return;}
-  if(m.phase==='fight'){
+  if(m.phase==='fight'){m.fightT=(m.fightT||0)+dt;
    if(m.kind==='combat'){m.t-=dt;spawnWave(dt);if(m.t<=0){m.t=0;startRun();}}
    else{if(m.bossSpawned&&!A.enemies.some(e=>e.boss&&e.hp>0))startRun();}
    return;}
@@ -125,13 +128,13 @@ window.ECOS_MIDWAY15=function(A){
    if(m.kind==='combat'){m.rt-=dt;if(!m.rosh&&m.rt<=0){m.rosh=true;spawnRoshan();}}
    if(ps.length&&ps.every(a=>inSafe(a,m.safe)))startBackstage();
    return;}
-  if(m.phase==='backstage'){m.t-=dt;if(m.t<=0)advance();}
+  if(m.phase==='backstage'){m.t-=dt;if(A.v15.hooks.allReady&&A.v15.hooks.allReady(m)&&m.t>2)m.t=2;if(m.t<=0)advance();}
  }
  A.step=function(dt){old.step.call(this,dt);const g=A.g;if(!g||!g.mw15||A.state!=='play'||g.paused||g.ended||g.assetLoading||!host())return;mwStep(dt);};
 
  // ---------- Red ----------
  A.cleanActor=function(a){const o=old.cleanActor.call(this,a);if(a.pid){o.lives=a.lives;o.respawn=a.respawn;o.gold=a.gold;}if(a.roshan)o.roshan=1;if(a.elite)o.elite=1;return o;};
- const pubM=m=>m&&({bi:m.bi,room:m.room,kind:m.kind,act:m.act,phase:m.phase,t:m.t,tmax:m.tmax,safe:m.safe,rt:m.rt,rosh:m.rosh});
+ const pubM=m=>m&&({stars:m.stars,ready:m.ready,bi:m.bi,room:m.room,kind:m.kind,act:m.act,phase:m.phase,t:m.t,tmax:m.tmax,safe:m.safe,rt:m.rt,rosh:m.rosh});
  A.packWorld=function(){const w=old.packWorld.call(this);w.mw15=pubM(A.g.mw15);return w;};
  A.packState=function(){const s=old.packState.call(this);s.mw15=pubM(A.g.mw15);return s;};
  A.applyState=function(s){const g=A.g;old.applyState.call(this,s);if(g&&s.mw15&&g.mw15&&s.runId===g.runId&&s.floor===g.floor)Object.assign(g.mw15,s.mw15);};
@@ -148,14 +151,14 @@ window.ECOS_MIDWAY15=function(A){
   if(m.phase==='intro'){big=Math.max(1,Math.ceil(m.t));msg='¡Prepárense!';}
   else if(m.phase==='fight'){if(m.kind==='combat'){big=fmt(m.t);msg='Sobrevive hasta que acabe el tiempo';}else{big='';msg='Derrota al jefe';}}
   else if(m.phase==='run'){big=m.kind==='combat'&&!m.rosh?Math.max(0,Math.ceil(m.rt))+' s':'';msg=m.rosh?"¡R'SHAN te persigue! Todos al óvalo verde":'Todos al Backstage (óvalo verde)';}
-  else{big=Math.max(0,Math.ceil(m.t))+' s';msg='Backstage · '+(m.kind==='sideshow'?'Sideshow (próximamente) · descanso':'descansa y prepárate');}
+  else{big=Math.max(0,Math.ceil(m.t))+' s';msg=m.kind==='sideshow'?'Sideshow (próximamente) · descanso':'Backstage · compra en la tienda y pulsa «Listo»';}
   const lives=A.players.filter(p=>!p.disconnected).map(p=>`<span>${A.escape(p.name)} ${'♥'.repeat(Math.max(0,p.lives||0))||'✖'}${p.down&&p.respawn>0?' · '+Math.ceil(p.respawn)+'s':''} · ${Math.floor(p.gold||0)} oro</span>`).join('');
   box.innerHTML=`<div class="r1">${ACT[m.act]} · SALA ${m.room}/${ROOMS} · ${KN[m.kind]}</div><div class="tm ${m.phase==='fight'&&m.t<10&&m.kind==='combat'?'low':''}">${big}</div><div class="ms">${msg}</div><div class="lv">${lives}</div>`;}
  setInterval(drawHud,100);
  A.hud=function(){old.hud.call(this);const g=A.g,m=g&&g.mw15;if(!m)return;const f=$('floor'),goal=$('goal');if(f)f.textContent='SALA '+m.room+' / '+ROOMS+' · '+A.stage().zone;if(goal)goal.textContent=m.phase==='backstage'?'Backstage':m.phase==='run'?'Corre al Backstage':m.kind==='combat'?'Sobrevive':'Derrota al jefe';};
 
  // ---------- Render: Backstage / marcador de clic ----------
- const marks=[];const mouse={target:null,chase:null,held:false,sx:0,sy:0,err:0};A.v15={marks,mouse};
+ const marks=[];const mouse={target:null,chase:null,held:false,sx:0,sy:0,err:0};A.v15={marks,mouse,hooks:{}};
  A.render=function(alpha){old.render.call(this,alpha);const g=A.g,m=g&&g.mw15,ctx=A.ctx;if(!g||A.state!=='play')return;
   ctx.save();ctx.translate(A.VW/2,A.VH/2);ctx.scale(A.zoom,A.zoom);ctx.translate(-A.camera.x,-A.camera.y);
   if(m&&m.safe&&(m.phase==='run')){const s=m.safe,p=.5+.5*Math.sin(A.clock*4);ctx.fillStyle=`rgba(90,230,120,${.14+.1*p})`;ctx.strokeStyle='#8cf2a0';ctx.lineWidth=3;ctx.setLineDash([12,8]);ctx.beginPath();ctx.ellipse(s.x,s.y,s.r,s.r*.62,0,0,7);ctx.fill();ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#d9ffe0';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText('BACKSTAGE',s.x,s.y+5);}
