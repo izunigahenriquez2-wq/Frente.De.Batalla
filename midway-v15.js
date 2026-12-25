@@ -60,6 +60,7 @@ window.ECOS_MIDWAY15=function(A){
   const ids=[...new Set([...A.players.map(a=>a.id),...biome.pool,...(biome.elite||[]),m.bossDef?.id,143,100].filter(Boolean))];
   Promise.all(ids.map(id=>A.loadActor(id).catch(()=>0))).then(()=>{if(A.g?.revision===rev)A.g.assetLoading=false;});
   if(A.NET.role==='host'){A.NET.world(A.packWorld());A.NET.state(A.packState());}
+  if(A.v15.hooks.intro)A.v15.hooks.intro(m);
   A.hud();
  };
 
@@ -119,7 +120,7 @@ window.ECOS_MIDWAY15=function(A){
   // oro por bajas
   const dk=(g.kills||0)-m.lastKills;if(dk>0){m.lastKills=g.kills;m.roomKills+=dk;for(const a of A.players)if(!a.disconnected)a.gold=(a.gold||0)+dk*(1.2+m.room*.2);}
   lifeStep(dt);if(g.ended)return;
-  if(m.phase==='intro'){m.t-=dt;if(m.t<=0){if(m.kind==='combat'){m.phase='fight';m.t=m.tmax;}else if(m.kind==='sideshow'){startBackstage();}else{m.phase='fight';m.t=0;spawnBossNow();}}return;}
+  if(m.phase==='intro'){if(A.v15.hooks.holdIntro&&A.v15.hooks.holdIntro(m,dt))return;m.t-=dt;if(m.t<=0){if(m.kind==='combat'){m.phase='fight';m.t=m.tmax;}else if(m.kind==='sideshow'){startBackstage();}else{m.phase='fight';m.t=0;spawnBossNow();}}return;}
   if(m.phase==='fight'){m.fightT=(m.fightT||0)+dt;
    if(m.kind==='combat'){m.t-=dt;spawnWave(dt);if(m.t<=0){m.t=0;startRun();}}
    else{if(m.bossSpawned&&!A.enemies.some(e=>e.boss&&e.hp>0))startRun();}
@@ -137,7 +138,7 @@ window.ECOS_MIDWAY15=function(A){
  const pubM=m=>m&&({stars:m.stars,ready:m.ready,bi:m.bi,room:m.room,kind:m.kind,act:m.act,phase:m.phase,t:m.t,tmax:m.tmax,safe:m.safe,rt:m.rt,rosh:m.rosh});
  A.packWorld=function(){const w=old.packWorld.call(this);w.mw15=pubM(A.g.mw15);return w;};
  A.packState=function(){const s=old.packState.call(this);s.mw15=pubM(A.g.mw15);return s;};
- A.applyState=function(s){const g=A.g;old.applyState.call(this,s);if(g&&s.mw15&&g.mw15&&s.runId===g.runId&&s.floor===g.floor)Object.assign(g.mw15,s.mw15);};
+ A.applyState=function(s){const g=A.g,fresh=g&&s.runId===g.runId&&s.floor===g.floor&&!(g.lastSeq&&s.seq<=g.lastSeq);old.applyState.call(this,s);if(fresh&&s.mw15&&g.mw15)Object.assign(g.mw15,s.mw15);};
 
  // ---------- HUD (DOM) ----------
  const css=document.createElement('style');css.textContent=`body[data-screen="game"] .floorHud{visibility:hidden}#mw15hud{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:6;text-align:center;pointer-events:none;font-family:system-ui,sans-serif;text-shadow:0 2px 4px #000c;color:#f3e6bf}
@@ -196,6 +197,6 @@ window.ECOS_MIDWAY15=function(A){
   const [ox,oy]=OCT[o];if(ox>0)m|=BIT.r;if(ox<0)m|=BIT.l;if(oy>0)m|=BIT.d;if(oy<0)m|=BIT.u;
   return m;};
 
- A.guide=function(){A.panel('<div class="eyebrow">MODO MIDWAY</div><h2>Quince salas de caos cooperativo</h2><p>Tres actos de tres combates y un jefe, con dos Sideshows y un gran final.<br>En cada combate la arena se llena de enemigos: sobrevive hasta que acabe el tiempo y corre al óvalo verde del Backstage. Si te demoras, aparece R\'shan Cósmico y te persigue.<br>Empiezas con 2 vidas. Al caer reapareces a los pocos segundos; sin vidas esperas a la siguiente sala. Si todo el equipo se queda sin vidas, la función termina.<br>Mueves con el clic derecho (mantenlo para seguir el cursor; sobre un enemigo lo persigues y atacas). Q W E R son habilidades, D la técnica de clase, A ataca y Espacio esquiva. Puedes cambiarlo en Controles.<br>En el Backstage descansas y cobras oro por sala.</p><button id="guideBackMw">Volver</button>');$('guideBackMw').onclick=A.menu;};
+ A.guide=function(){A.panel('<div class="eyebrow">MODO MIDWAY</div><h2>Quince salas de caos cooperativo</h2><p>Tres actos de tres combates y un jefe, con dos Sideshows y un gran final.<br>En cada combate la arena se llena de enemigos: sobrevive hasta que acabe el tiempo y corre al óvalo verde del Backstage. Si te demoras, aparece R\'shan Cósmico y te persigue.<br>Empiezas con 2 vidas. Al caer reapareces a los pocos segundos; sin vidas esperas a la siguiente sala. Si todo el equipo se queda sin vidas, la función termina.<br>Mueves con el clic derecho (mantenlo para seguir el cursor; sobre un enemigo lo persigues y atacas). Q W E R son habilidades, D la técnica de clase, A ataca y Espacio esquiva. Puedes cambiarlo en Controles.<br>En el Backstage descansas, cobras oro y compras en la tienda (objetos, rerolls, vidas y Aumentos).<br>Al empezar cada sala eliges un Souvenir según tu tipo y clase; los jefes de acto te dan un Aumento.</p><button id="guideBackMw">Volver</button>');$('guideBackMw').onclick=A.menu;};
  window.ECOS_MIDWAY=true;window.ECOS_A=A;
 };
