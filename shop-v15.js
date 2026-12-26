@@ -7,7 +7,7 @@ window.ECOS_SHOP15=function(A){
  const BASE={c:30,m:36,r:72,l:170,u:400},RN={c:'Común',m:'Mágico',r:'Raro',l:'Legendario',u:'Único'};
  const rar=k=>(L&&I[k]?L.rarityOf(I[k]):'c'),host=()=>A.NET.role!=='client';
  const M=()=>A.g&&A.g.mw15;
- const price=(k,mul=1)=>Math.round((BASE[rar(k)]||30)*2*(1+(A.g?A.g.floor:1)*.012)*mul);
+ const price=(k,mul=1)=>Math.round((BASE[rar(k)]||30)*2*(1+(A.g?A.g.floor:1)*.012)*mul*(A.v15.priceMul?A.v15.priceMul():1));
  const lifeCost=a=>Math.min(800,500+100*(a.lifeBuys||0));
  const rrCost=a=>(a.freeRR>0)?0:Math.min(400,75+25*((a.shop&&a.shop.rr)||0));
  const CONS={potion:25,ether:25};
