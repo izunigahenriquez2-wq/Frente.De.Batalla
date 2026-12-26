@@ -115,11 +115,11 @@ window.ECOS_MIDWAY15=function(A){
  function startRun(){const m=M();m.phase='run';m.safe=pickSafe();m.rt=m.kind==='combat'?20:0;
   for(const e of A.enemies)if(!e.boss&&e.hp>0&&!e.roshan){e.hp=0;e.dead=.5;A.fx('smash',e.x,e.y,1,.4);}
   A.toast(m.kind==='combat'?'¡Tiempo! Corran al Backstage (óvalo verde).':'¡Jefe vencido! Vayan al Backstage.');}
- function stars(m){if(m.kind==='sideshow')return 0;if(m.kind==='combat'){const k=.55+.06*m.room,th=[30,60,90].map(x=>Math.round(x*k));return th.filter(x=>m.roomKills>=x).length;}return 1+(m.deaths?0:1)+((m.fightT||999)<120?1:0);}
+ function stars(m){if(m.kind==='sideshow')return m.ssStars||0;if(m.kind==='combat'){const k=.55+.06*m.room,th=[30,60,90].map(x=>Math.round(x*k));return th.filter(x=>m.roomKills>=x).length;}return 1+(m.deaths?0:1)+((m.fightT||999)<120?1:0);}
  function startBackstage(){const g=A.g,m=M();m.phase='backstage';m.safe=null;m.ready={};m.t=m.kind==='sideshow'?25:55;
   A.enemies=[];A.shots=A.shots.filter(b=>!b.hostile);A.hazards=[];
   const st=stars(m);m.stars=st;g.stars=(g.stars||0)+st;const noDeath=!m.deaths&&m.kind!=='sideshow';
-  const base=Math.round((110+m.room*38)*.5),bonus=st*(30+m.room*10);let gold=Math.round((base+bonus)*(noDeath?1.1:1));if(m.kind==='sideshow')gold=Math.round(110+m.room*38);
+  const base=Math.round((110+m.room*38)*.5),bonus=st*(30+m.room*10);let gold=Math.round((base+bonus)*(noDeath?1.1:1));if(m.kind==='sideshow')gold=Math.round((110+m.room*38)*.6+(m.ssGold||0)+bonus);
   for(const a of A.players){if(a.disconnected)continue;a.gold=(a.gold||0)+gold;
    if(a.down){a.down=false;a.respawn=0;a.hp=Math.round(a.max*.5);a.inv=2;}
    a.hp=Math.min(a.max,a.hp+Math.round(a.max*.3));
@@ -133,7 +133,8 @@ window.ECOS_MIDWAY15=function(A){
   // oro por bajas
   const dk=(g.kills||0)-m.lastKills;if(dk>0){m.lastKills=g.kills;m.roomKills+=dk;for(const a of A.players)if(!a.disconnected)a.gold=(a.gold||0)+dk*(1.2+m.room*.2);}
   lifeStep(dt);if(g.ended)return;if(m.bannerT>0)m.bannerT-=dt;encoreStep(dt);
-  if(m.phase==='intro'){if(A.v15.hooks.holdIntro&&A.v15.hooks.holdIntro(m,dt))return;m.t-=dt;if(m.t<=0){if(m.kind==='combat'){m.phase='fight';m.t=m.tmax;}else if(m.kind==='sideshow'){startBackstage();}else{m.phase='fight';m.t=0;spawnBossNow();}}return;}
+  if(m.phase==='intro'){if(A.v15.hooks.holdIntro&&A.v15.hooks.holdIntro(m,dt))return;m.t-=dt;if(m.t<=0){if(m.kind==='combat'){m.phase='fight';m.t=m.tmax;}else if(m.kind==='sideshow'){m.phase='fight';m.t=0;if(A.v15.hooks.ssStart)A.v15.hooks.ssStart(m);else startBackstage();}else{m.phase='fight';m.t=0;spawnBossNow();}}return;}
+  if(m.phase==='fight'&&m.kind==='sideshow'){if(!A.v15.hooks.ssStep||A.v15.hooks.ssStep(m,dt))startBackstage();return;}
   if(m.phase==='fight'){m.fightT=(m.fightT||0)+dt;
    if(m.kind==='combat'){m.t-=dt;spawnWave(dt);if(m.t<=0){m.t=0;startRun();}}
    else{if(m.bossSpawned&&!A.enemies.some(e=>e.boss&&e.hp>0))startRun();}
@@ -148,7 +149,7 @@ window.ECOS_MIDWAY15=function(A){
 
  // ---------- Red ----------
  A.cleanActor=function(a){const o=old.cleanActor.call(this,a);if(a.pid){o.lives=a.lives;o.respawn=a.respawn;o.gold=a.gold;}if(a.roshan)o.roshan=1;if(a.elite)o.elite=1;return o;};
- const pubM=m=>m&&({fx:m.fx,form:m.form,banner:m.bannerT>0?m.banner:'',encoreT:m.encoreT,stars:m.stars,ready:m.ready,bi:m.bi,room:m.room,kind:m.kind,act:m.act,phase:m.phase,t:m.t,tmax:m.tmax,safe:m.safe,rt:m.rt,rosh:m.rosh});
+ const pubM=m=>m&&({ss:m.ss,fx:m.fx,form:m.form,banner:m.bannerT>0?m.banner:'',encoreT:m.encoreT,stars:m.stars,ready:m.ready,bi:m.bi,room:m.room,kind:m.kind,act:m.act,phase:m.phase,t:m.t,tmax:m.tmax,safe:m.safe,rt:m.rt,rosh:m.rosh});
  A.packWorld=function(){const w=old.packWorld.call(this);w.mw15=pubM(A.g.mw15);return w;};
  A.packState=function(){const s=old.packState.call(this);s.mw15=pubM(A.g.mw15);return s;};
  A.applyState=function(s){const g=A.g,fresh=g&&s.runId===g.runId&&s.floor===g.floor&&!(g.lastSeq&&s.seq<=g.lastSeq);old.applyState.call(this,s);if(fresh&&s.mw15&&g.mw15)Object.assign(g.mw15,s.mw15);};
@@ -163,16 +164,17 @@ window.ECOS_MIDWAY15=function(A){
  function drawHud(){const g=A.g,m=g&&g.mw15,box=hudBox();if(!box)return;if(!m||A.state!=='play'){box.style.display='none';return;}box.style.display='block';
   let big='',msg='';
   if(m.phase==='intro'){big=Math.max(1,Math.ceil(m.t));msg=A.players.some(p=>p.pq&&p.pq.length&&p.pq[0].k==='sv')?'Elige tu souvenir…':'¡Prepárense!';}
+  else if(m.phase==='fight'&&m.kind==='sideshow'){big=m.ss&&m.ss.big!=null?m.ss.big:'';msg=m.ss&&m.ss.msg||'';}
   else if(m.phase==='fight'){if(m.kind==='combat'){big=fmt(m.t);msg='Sobrevive hasta que acabe el tiempo';}else{big='';msg=m.banner||(m.form===2?'EL BIS · derrota a IronJaw':m.kind==='final'?'Derrota a IronJaw':'Derrota al jefe');}}
   else if(m.phase==='run'){big=m.kind==='combat'&&!m.rosh?Math.max(0,Math.ceil(m.rt))+' s':'';msg=m.rosh?"¡GIRATINA te persigue! Todos al óvalo verde":'Todos al Backstage (óvalo verde)';}
-  else{big=Math.max(0,Math.ceil(m.t))+' s';msg=m.kind==='sideshow'?'Sideshow (próximamente) · descanso':'Backstage · compra en la tienda y pulsa «Listo»';}
+  else{big=Math.max(0,Math.ceil(m.t))+' s';msg=m.kind==='sideshow'?'Backstage · compra en la tienda y pulsa «Listo»':'Backstage · compra en la tienda y pulsa «Listo»';}
   const lives=A.players.filter(p=>!p.disconnected).map(p=>`<span>${A.escape(p.name)} ${'♥'.repeat(Math.max(0,p.lives||0))||'✖'}${p.down&&p.respawn>0?' · '+Math.ceil(p.respawn)+'s':''} · ${Math.floor(p.gold||0)} oro</span>`).join('');
   box.innerHTML=`<div class="r1">${ACT[m.act]} · SALA ${m.room}/${ROOMS} · ${KN[m.kind]}</div><div class="tm ${m.phase==='fight'&&m.t<10&&m.kind==='combat'?'low':''}">${big}</div><div class="ms">${msg}</div><div class="lv">${lives}</div>`;}
  setInterval(drawHud,100);
  A.hud=function(){old.hud.call(this);const g=A.g,m=g&&g.mw15;if(!m)return;const f=$('floor'),goal=$('goal');if(f)f.textContent='SALA '+m.room+' / '+ROOMS+' · '+A.stage().zone;if(goal)goal.textContent=m.phase==='backstage'?'Backstage':m.phase==='run'?'Corre al Backstage':m.kind==='combat'?'Sobrevive':'Derrota al jefe';};
 
  // ---------- Render: Backstage / marcador de clic ----------
- const marks=[];const mouse={target:null,chase:null,held:false,sx:0,sy:0,err:0};A.v15={marks,mouse,hooks:{}};
+ const marks=[];const mouse={target:null,chase:null,held:false,sx:0,sy:0,err:0};A.v15={marks,mouse,hooks:{},tileOk:(x,y)=>tileOk(x,y)};
  A.render=function(alpha){old.render.call(this,alpha);const g=A.g,m=g&&g.mw15,ctx=A.ctx;if(!g||A.state!=='play')return;
   ctx.save();ctx.translate(A.VW/2,A.VH/2);ctx.scale(A.zoom,A.zoom);ctx.translate(-A.camera.x,-A.camera.y);
   if(m&&m.safe&&(m.phase==='run')){const s=m.safe,p=.5+.5*Math.sin(A.clock*4);ctx.fillStyle=`rgba(90,230,120,${.14+.1*p})`;ctx.strokeStyle='#8cf2a0';ctx.lineWidth=3;ctx.setLineDash([12,8]);ctx.beginPath();ctx.ellipse(s.x,s.y,s.r,s.r*.62,0,0,7);ctx.fill();ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#d9ffe0';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText('BACKSTAGE',s.x,s.y+5);}
