@@ -25,7 +25,7 @@ window.ECOS_MIDWAY15=function(A){
   const x0=4,y0=4,w=48,h=32;for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)g.map[y*MW+x]=1;
   const cx=28,cy=20;
   // pilares para romper líneas de visión
-  const n=6+Math.floor(rng()*6);
+  const n=g.mw15.room===10?0:6+Math.floor(rng()*6);
   for(let i=0;i<n;i++){const px=x0+3+Math.floor(rng()*(w-8)),py=y0+3+Math.floor(rng()*(h-8));if(Math.hypot(px-cx,py-cy)<7)continue;const s=1+Math.floor(rng()*2);for(let yy=0;yy<=s;yy++)for(let xx=0;xx<=s;xx++)g.map[(py+yy)*MW+px+xx]=0;}
   g.rooms=[{x:x0,y:y0,w,h,cx,cy}];g.spawn={x:cx*T+24,y:cy*T+24};g.stairs={x:-9000,y:-9000};g.spawnPoints=[];
   g.chests=[];g.events=[];g.traps=[];g.water=[];g.gates=[];g.obstacles=[];g.bossDefeated=false;g.blueWave=0;g.stairsKnown=false;g.secret=null;g.v13=null;g.altar=null;g.floorMod=null;g.npc12=null;
