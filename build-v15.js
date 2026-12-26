@@ -65,7 +65,7 @@ window.ECOS_BUILD15=function(A){
   if(before>0){
    if(f.splash){for(const x of A.enemies){if(x!==e&&x.hp>0&&!x.sub&&dist(x,e)<95)old.hurt.call(this,x,dd*f.splash,owner,{b15:1});}}
    if(f.chain){let best=null,bd=240;for(const x of A.enemies){if(x!==e&&x.hp>0&&!x.sub){const q=dist(x,e);if(q<bd){bd=q;best=x;}}}if(best){old.hurt.call(this,best,dd*f.chain,owner,{b15:1});A.fx('spark',best.x,best.y,1,.25);}}
-   if(f.burn&&e.hp>0){e.b15=Math.max(e.b15||0,3);e.b15d=Math.max(e.b15d||0,dd*f.burn/6);e.b15o=owner;}
+   if(f.burn&&e.hp>0){e.b15=Math.max(e.b15||0,3);e.b15d=Math.max(e.b15d||0,dd*f.burn/6);e.b15o=owner.pid;}
   }
   if(before>0&&e.hp<=0&&!e.sub&&!e.fled){
    if(f.onKillHeal)owner.hp=Math.min(owner.max,owner.hp+owner.max*f.onKillHeal);
@@ -76,7 +76,7 @@ window.ECOS_BUILD15=function(A){
  A.step=function(dt){old.step.call(this,dt);const g=A.g;if(!g||!g.mw15||!host()||A.state!=='play'||g.paused||g.ended||g.assetLoading)return;
   for(const a of A.players){if(a.down||a.disconnected||!a.sv)continue;const f=agg(a);if(f.regenPct&&a.hp<a.max)a.hp=Math.min(a.max,a.hp+a.max*f.regenPct*dt);}
   tick+=dt;if(tick<.5)return;const step=tick;tick=0;
-  for(const e of A.enemies){if(!(e.b15>0)||e.hp<=0)continue;e.b15-=step;if(e.b15d&&e.b15o)old.hurt.call(this,e,e.b15d,e.b15o,{b15:1,dot:1});if(e.b15<=0){e.b15=0;e.b15d=0;}}};
+  for(const e of A.enemies){if(!(e.b15>0)||e.hp<=0)continue;e.b15-=step;const ow=A.players.find(x=>x.pid===e.b15o);if(e.b15d&&ow)old.hurt.call(this,e,e.b15d,ow,{b15:1,dot:1});if(e.b15<=0){e.b15=0;e.b15d=0;}}};
 
  // ---------- ofertas ----------
  const kindOf=a=>(S[a.id]&&S[a.id].kind)||'hit';

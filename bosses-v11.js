@@ -63,6 +63,7 @@ window.ECOS_BOSS11=function(A){
  }
  A.enemy=function(id,x,y,boss=false){const e=old.enemy(id,x,y,boss);if(boss){const dk=pendingDk;pendingDk=null;prep(e,dk||'');}return e;};
  function spawnBossEntity(id,x,y,dk){pendingDk=dk;const e=A.enemy(id,x,y,true);A.enemies.push(e);A.loadActor(id).catch(()=>{});return e;}
+ A.spawnBossEntity=spawnBossEntity;
 
  // ================= diálogos al estilo Mystery Dungeon =================
  const EMO=['Normal','Pain','Dizzy','Crying','Joyous','Angry','Teary-Eyed','Happy'];

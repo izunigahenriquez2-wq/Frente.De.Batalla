@@ -57,7 +57,7 @@ window.ECOS_MIDWAY15=function(A){
   A.toast(m.kind==='final'?'FINAL · El Gran Telón':m.kind==='boss'?act+' · Jefe de acto':m.kind==='sideshow'?'Sideshow · ¡Intermedio!':act+' · Sala '+m.room+' / '+ROOMS);
   // precarga de sprites
   g.assetLoading=true;const rev=g.revision,biome=window.RPG_BIOMES.filter(b=>b.from<=g.floor).at(-1)||{pool:[],elite:[]};
-  const ids=[...new Set([...A.players.map(a=>a.id),...biome.pool,...(biome.elite||[]),m.bossDef?.id,143,100].filter(Boolean))];
+  const ids=[...new Set([...A.players.map(a=>a.id),...biome.pool,...(biome.elite||[]),m.bossDef?.id,487,100,1160].filter(Boolean))];
   Promise.all(ids.map(id=>A.loadActor(id).catch(()=>0))).then(()=>{if(A.g?.revision===rev)A.g.assetLoading=false;});
   if(A.NET.role==='host'){A.NET.world(A.packWorld());A.NET.state(A.packState());}
   if(A.v15.hooks.intro)A.v15.hooks.intro(m);
@@ -77,11 +77,24 @@ window.ECOS_MIDWAY15=function(A){
   const cap=Math.round((20+m.room*2.4+7*(nP-1))*(.7+.8*prog)),alive=A.enemies.filter(e=>e.hp>0).length;
   if(alive<cap){const n=Math.min(cap-alive,2+Math.floor(m.room/4));for(let i=0;i<n;i++)spawnOne(false);}
   const want=(prog>.3?1:0)+(prog>.65?1:0);while(m.elites<want&&m.room>=2){m.elites++;const k=1+Math.floor(m.room/6);for(let i=0;i<k;i++)spawnOne(true);A.toast('¡Capitanes en la arena!');}}
- function spawnBossNow(){const m=M(),g=A.g;m.bossSpawned=true;A.spawnBoss();const b=A.enemies.find(e=>e.boss);if(b){const k=m.kind==='final'?9:3+m.act*1.6;b.hp*=k;b.max=b.hp;b.bar=b.hp;b.x=g.spawn.x;b.y=g.spawn.y-380;b.prevX=b.x;b.prevY=b.y;}}
+ function spawnBossNow(){const m=M(),g=A.g;m.bossSpawned=true;m.form=1;m.bt=null;m.fx=[];m.encoreT=0;
+  if(m.kind==='final'&&A.spawnBossEntity){const ib=A.spawnBossEntity(1160,g.spawn.x,g.spawn.y-380,'iron');ib.name='Capitán IronJaw';}else A.spawnBoss();const b=A.enemies.find(e=>e.boss);if(b){const k=m.kind==='final'?(m.form?7:9):3+m.act*1.6;b.hp*=k;b.max=b.hp;b.bar=b.hp;b.x=g.spawn.x;b.y=g.spawn.y-380;b.prevX=b.x;b.prevY=b.y;}}
  function spawnRoshan(){const g=A.g,ps=A.active(),c=ps[0]||{x:g.spawn.x,y:g.spawn.y};let p=spawnPos();
-  const e=A.enemy(143,p.x,p.y);e.hp=e.max=e.bar=1e9;e.r=36;e.scale=5;e.name="R'shan Cósmico";e.roshan=true;e.baseSpeed=135;e.damage=60+M().room*4;A.enemies.push(e);
-  A.toast("¡R'SHAN CÓSMICO te persigue! Corre al Backstage.");}
+  const e=A.enemy(487,p.x,p.y);e.hp=e.max=e.bar=1e9;e.r=38;e.scale=4;e.name='Giratina Cósmico';e.roshan=true;e.baseSpeed=135;e.damage=60+M().room*4;A.enemies.push(e);M().gt=4;
+  A.toast('¡GIRATINA CÓSMICO emerge del Mundo Distorsión! Corre al Backstage.');}
+ function giratinaStep(dt){const m=M(),r=A.enemies.find(e=>e.roshan&&e.hp>0);if(!r)return;m.gt=(m.gt||5)-dt;if(m.gt<=0){m.gt=6;r.dashT=.85;A.fx('star',r.x,r.y,3,.5);}if(r.dashT>0){r.dashT-=dt;r.baseSpeed=360;r.flash=.1;}else r.baseSpeed=135;}
 
+ // ---------- Final en dos formas (IronJaw · El Bis) ----------
+ const oldHurt=A.hurt;
+ A.hurt=function(e,d,owner,p){const m=M();
+  if(m&&m.kind==='final'&&e&&e.boss&&m.form===1&&e.hp>0&&!e.invuln&&host()&&d>=e.hp-1){d=Math.max(0,e.hp-1);if(!m.encoreT)beginEncore(e);}
+  return oldHurt.call(this,e,d,owner,p);};
+ function banner(txt,t=4){const m=M();m.banner=txt;m.bannerT=t;}
+ function beginEncore(e){const m=M();m.encoreT=5.5;m.form=1.5;e.hp=Math.max(1,e.hp);e.invuln=true;e.bossState='roar';e.stateTime=9;e.warning=null;e.sched=[];A.hazards=[];A.shots=A.shots.filter(b=>!b.hostile);
+  for(const x of A.enemies)if(!x.boss&&x.hp>0){x.hp=0;x.dead=.4;}m.fx=[];banner('¿VICTORIA?',5);A.toast('¡IronJaw cae de rodillas… pero la función no ha terminado!');A.fx('smash',e.x,e.y,4,.7);}
+ function encoreStep(dt){const m=M(),b=A.enemies.find(e=>e.boss&&(e.hp>0));if(!m||!(m.encoreT>0)||!b)return;m.encoreT-=dt;b.invuln=true;b.hp=Math.max(1,b.hp);
+  if(m.encoreT<=0){m.encoreT=0;m.form=2;b.hp=b.max;b.bar=b.hp;b.invuln=false;b.phase=2;b.bossState='approach';b.stateTime=0;b.name='IronJaw · El Bis';b.damage*=1.25;b.baseSpeed=(b.baseSpeed||140)*1.12;b.tagIcon='🎪';b.sched=[];m.bt=5;
+   banner('¡EL BIS!',4);A.toast('¡EL BIS! IronJaw vuelve con más furia.');A.fx('smash',b.x,b.y,5,.9);for(const a of A.players)if(!a.down&&!a.disconnected)a.hp=Math.min(a.max,a.hp+Math.round(a.max*.35));}}
  // ---------- Vidas ----------
  A.damage=function(a,d,...r){
   if(!M())return old.damage.call(this,a,d,...r);
@@ -119,14 +132,14 @@ window.ECOS_MIDWAY15=function(A){
  function mwStep(dt){const g=A.g,m=g.mw15,ps=A.active();
   // oro por bajas
   const dk=(g.kills||0)-m.lastKills;if(dk>0){m.lastKills=g.kills;m.roomKills+=dk;for(const a of A.players)if(!a.disconnected)a.gold=(a.gold||0)+dk*(1.2+m.room*.2);}
-  lifeStep(dt);if(g.ended)return;
+  lifeStep(dt);if(g.ended)return;if(m.bannerT>0)m.bannerT-=dt;encoreStep(dt);
   if(m.phase==='intro'){if(A.v15.hooks.holdIntro&&A.v15.hooks.holdIntro(m,dt))return;m.t-=dt;if(m.t<=0){if(m.kind==='combat'){m.phase='fight';m.t=m.tmax;}else if(m.kind==='sideshow'){startBackstage();}else{m.phase='fight';m.t=0;spawnBossNow();}}return;}
   if(m.phase==='fight'){m.fightT=(m.fightT||0)+dt;
    if(m.kind==='combat'){m.t-=dt;spawnWave(dt);if(m.t<=0){m.t=0;startRun();}}
    else{if(m.bossSpawned&&!A.enemies.some(e=>e.boss&&e.hp>0))startRun();}
    return;}
   if(m.phase==='run'){
-   if(m.kind==='combat'){m.rt-=dt;if(!m.rosh&&m.rt<=0){m.rosh=true;spawnRoshan();}}
+   if(m.kind==='combat'){m.rt-=dt;if(!m.rosh&&m.rt<=0){m.rosh=true;spawnRoshan();}if(m.rosh)giratinaStep(dt);}
    if(ps.length&&ps.every(a=>inSafe(a,m.safe)))startBackstage();
    return;}
   if(m.phase==='backstage'){m.t-=dt;if(A.v15.hooks.allReady&&A.v15.hooks.allReady(m)&&m.t>2)m.t=2;if(m.t<=0)advance();}
@@ -135,7 +148,7 @@ window.ECOS_MIDWAY15=function(A){
 
  // ---------- Red ----------
  A.cleanActor=function(a){const o=old.cleanActor.call(this,a);if(a.pid){o.lives=a.lives;o.respawn=a.respawn;o.gold=a.gold;}if(a.roshan)o.roshan=1;if(a.elite)o.elite=1;return o;};
- const pubM=m=>m&&({stars:m.stars,ready:m.ready,bi:m.bi,room:m.room,kind:m.kind,act:m.act,phase:m.phase,t:m.t,tmax:m.tmax,safe:m.safe,rt:m.rt,rosh:m.rosh});
+ const pubM=m=>m&&({fx:m.fx,form:m.form,banner:m.bannerT>0?m.banner:'',encoreT:m.encoreT,stars:m.stars,ready:m.ready,bi:m.bi,room:m.room,kind:m.kind,act:m.act,phase:m.phase,t:m.t,tmax:m.tmax,safe:m.safe,rt:m.rt,rosh:m.rosh});
  A.packWorld=function(){const w=old.packWorld.call(this);w.mw15=pubM(A.g.mw15);return w;};
  A.packState=function(){const s=old.packState.call(this);s.mw15=pubM(A.g.mw15);return s;};
  A.applyState=function(s){const g=A.g,fresh=g&&s.runId===g.runId&&s.floor===g.floor&&!(g.lastSeq&&s.seq<=g.lastSeq);old.applyState.call(this,s);if(fresh&&s.mw15&&g.mw15)Object.assign(g.mw15,s.mw15);};
@@ -149,9 +162,9 @@ window.ECOS_MIDWAY15=function(A){
  const ACT=['','ACTO I','ACTO II','ACTO III'],KN={combat:'COMBATE',boss:'JEFE DE ACTO',sideshow:'SIDESHOW',final:'GRAN FINAL'};
  function drawHud(){const g=A.g,m=g&&g.mw15,box=hudBox();if(!box)return;if(!m||A.state!=='play'){box.style.display='none';return;}box.style.display='block';
   let big='',msg='';
-  if(m.phase==='intro'){big=Math.max(1,Math.ceil(m.t));msg='¡Prepárense!';}
-  else if(m.phase==='fight'){if(m.kind==='combat'){big=fmt(m.t);msg='Sobrevive hasta que acabe el tiempo';}else{big='';msg='Derrota al jefe';}}
-  else if(m.phase==='run'){big=m.kind==='combat'&&!m.rosh?Math.max(0,Math.ceil(m.rt))+' s':'';msg=m.rosh?"¡R'SHAN te persigue! Todos al óvalo verde":'Todos al Backstage (óvalo verde)';}
+  if(m.phase==='intro'){big=Math.max(1,Math.ceil(m.t));msg=A.players.some(p=>p.pq&&p.pq.length&&p.pq[0].k==='sv')?'Elige tu souvenir…':'¡Prepárense!';}
+  else if(m.phase==='fight'){if(m.kind==='combat'){big=fmt(m.t);msg='Sobrevive hasta que acabe el tiempo';}else{big='';msg=m.banner||(m.form===2?'EL BIS · derrota a IronJaw':m.kind==='final'?'Derrota a IronJaw':'Derrota al jefe');}}
+  else if(m.phase==='run'){big=m.kind==='combat'&&!m.rosh?Math.max(0,Math.ceil(m.rt))+' s':'';msg=m.rosh?"¡GIRATINA te persigue! Todos al óvalo verde":'Todos al Backstage (óvalo verde)';}
   else{big=Math.max(0,Math.ceil(m.t))+' s';msg=m.kind==='sideshow'?'Sideshow (próximamente) · descanso':'Backstage · compra en la tienda y pulsa «Listo»';}
   const lives=A.players.filter(p=>!p.disconnected).map(p=>`<span>${A.escape(p.name)} ${'♥'.repeat(Math.max(0,p.lives||0))||'✖'}${p.down&&p.respawn>0?' · '+Math.ceil(p.respawn)+'s':''} · ${Math.floor(p.gold||0)} oro</span>`).join('');
   box.innerHTML=`<div class="r1">${ACT[m.act]} · SALA ${m.room}/${ROOMS} · ${KN[m.kind]}</div><div class="tm ${m.phase==='fight'&&m.t<10&&m.kind==='combat'?'low':''}">${big}</div><div class="ms">${msg}</div><div class="lv">${lives}</div>`;}
@@ -197,6 +210,6 @@ window.ECOS_MIDWAY15=function(A){
   const [ox,oy]=OCT[o];if(ox>0)m|=BIT.r;if(ox<0)m|=BIT.l;if(oy>0)m|=BIT.d;if(oy<0)m|=BIT.u;
   return m;};
 
- A.guide=function(){A.panel('<div class="eyebrow">MODO MIDWAY</div><h2>Quince salas de caos cooperativo</h2><p>Tres actos de tres combates y un jefe, con dos Sideshows y un gran final.<br>En cada combate la arena se llena de enemigos: sobrevive hasta que acabe el tiempo y corre al óvalo verde del Backstage. Si te demoras, aparece R\'shan Cósmico y te persigue.<br>Empiezas con 2 vidas. Al caer reapareces a los pocos segundos; sin vidas esperas a la siguiente sala. Si todo el equipo se queda sin vidas, la función termina.<br>Mueves con el clic derecho (mantenlo para seguir el cursor; sobre un enemigo lo persigues y atacas). Q W E R son habilidades, D la técnica de clase, A ataca y Espacio esquiva. Puedes cambiarlo en Controles.<br>En el Backstage descansas, cobras oro y compras en la tienda (objetos, rerolls, vidas y Aumentos).<br>Al empezar cada sala eliges un Souvenir según tu tipo y clase; los jefes de acto te dan un Aumento.</p><button id="guideBackMw">Volver</button>');$('guideBackMw').onclick=A.menu;};
+ A.guide=function(){A.panel('<div class="eyebrow">MODO MIDWAY</div><h2>Quince salas de caos cooperativo</h2><p>Tres actos de tres combates y un jefe, con dos Sideshows y un gran final.<br>En cada combate la arena se llena de enemigos: sobrevive hasta que acabe el tiempo y corre al óvalo verde del Backstage. Si te demoras, aparece Giratina Cósmico y te persigue.<br>Empiezas con 2 vidas. Al caer reapareces a los pocos segundos; sin vidas esperas a la siguiente sala. Si todo el equipo se queda sin vidas, la función termina.<br>Mueves con el clic derecho (mantenlo para seguir el cursor; sobre un enemigo lo persigues y atacas). Q W E R son habilidades, D la técnica de clase, A ataca y Espacio esquiva. Puedes cambiarlo en Controles.<br>En el Backstage descansas, cobras oro y compras en la tienda (objetos, rerolls, vidas y Aumentos).<br>Al empezar cada sala eliges un Souvenir según tu tipo y clase; los jefes de acto te dan un Aumento.</p><button id="guideBackMw">Volver</button>');$('guideBackMw').onclick=A.menu;};
  window.ECOS_MIDWAY=true;window.ECOS_A=A;
 };
