@@ -10,14 +10,17 @@ window.ECOS_CARDS14=function(A){
  function keyOfMove(a,token){const L=A.v6.slots(a);for(let i=0;i<L.length;i++){const m=L[i];if(!m||SLOTK[i]===null&&i<6)continue;if((m.slug||m.name)===token||m.name===token)return i>=6?m.slug:SLOTK[i];}return null;}
  // ---------- Pasivas ----------
  const STAT=[
-  {id:'garra',n:'Garra afilada',d:'+6 % de daño',e:{dmg:.06},max:5,ic:'⚔'},{id:'piel',n:'Piel dura',d:'+8 % de vida máxima',e:{hp:.08},max:5,ic:'♥'},
-  {id:'pies',n:'Pies ligeros',d:'+5 % de velocidad',e:{speed:.05},max:4,ic:'»'},{id:'ojo',n:'Ojo certero',d:'+3 % de crítico',e:{crit:.03},max:5,ic:'◎'},
-  {id:'conc',n:'Concentración',d:'−4 % de recarga',e:{cdr:.04},max:5,ic:'⏱'},{id:'escudo',n:'Escudo natural',d:'+3 % de armadura',e:{armor:.03},max:5,ic:'▣'},
-  {id:'reserva',n:'Reserva de energía',d:'+12 % de PM y +0,3 PM/s',e:{mp:.12,mpRegen:.3},max:4,ic:'✦'},{id:'savia',n:'Savia vital',d:'Regeneras +0,35 PS/s',e:{regen:.35},max:4,ic:'✚'},
-  {id:'colmillo',n:'Colmillo vampírico',d:'+2,5 % de robo de vida',e:{leech:.025},max:4,ic:'☾'},{id:'furia',n:'Furia latente',d:'+12 % de carga de definitiva',e:{ult:.12},max:5,ic:'✹'},
-  {id:'mente',n:'Mente aguda',d:'+8 % de poder de habilidades',e:{skill:.08},max:5,ic:'✺'},{id:'aprendiz',n:'Aprendiz',d:'+8 % de experiencia',e:{xp:.08},max:4,ic:'★'}];
+  {id:'garra',n:'Garra afilada',d:'+6 % de daño',e:{dmg:.06},max:5},{id:'piel',n:'Piel dura',d:'+8 % de vida máxima',e:{hp:.08},max:5},
+  {id:'pies',n:'Pies ligeros',d:'+5 % de velocidad',e:{speed:.05},max:4},{id:'ojo',n:'Ojo certero',d:'+3 % de crítico',e:{crit:.03},max:5},
+  {id:'conc',n:'Concentración',d:'−4 % de recarga',e:{cdr:.04},max:5},{id:'escudo',n:'Escudo natural',d:'+3 % de armadura',e:{armor:.03},max:5},
+  {id:'reserva',n:'Reserva de energía',d:'+12 % de PM y +0,3 PM/s',e:{mp:.12,mpRegen:.3},max:4},{id:'savia',n:'Savia vital',d:'Regeneras +0,35 PS/s',e:{regen:.35},max:4},
+  {id:'colmillo',n:'Colmillo vampírico',d:'+2,5 % de robo de vida',e:{leech:.025},max:4},{id:'furia',n:'Furia latente',d:'+12 % de carga de definitiva',e:{ult:.12},max:5},
+  {id:'mente',n:'Mente aguda',d:'+8 % de poder de habilidades',e:{skill:.08},max:5},{id:'aprendiz',n:'Aprendiz',d:'+8 % de experiencia',e:{xp:.08},max:4}];
+ const IKS={"garra": "choice_band", "piel": "sitrus_berry", "pies": "gold_wings", "ojo": "scope_lens", "conc": "quick_claw", "escudo": "hard_stone", "reserva": "leppa_berry", "savia": "leftovers", "colmillo": "gold_fang", "furia": "talisman", "mente": "twisted_spoon", "aprendiz": "lucky_egg"},IKL={heal:'potion',spark:'orb_light'};
+ for(const s of STAT){s.ik=IKS[s.id];const it=(window.RPG_ITEMS||{})[s.ik];if(it)s.n=it.name;}
  const STATBY=Object.fromEntries(STAT.map(s=>[s.id,s]));
- const LOOT={heal:{n:'Descanso breve',d:'Recuperas el 60 % de PS y PM ahora.',ic:'☕'},spark:{n:'Chispa',d:'Tu definitiva se carga un 50 %.',ic:'⚡'}};
+ const LOOT={heal:{n:'Descanso breve',d:'Recuperas el 60 % de PS y PM ahora.'},spark:{n:'Chispa',d:'Tu definitiva se carga un 50 %.'}};
+ for(const k of Object.keys(LOOT)){LOOT[k].ik=IKL[k];const it=(window.RPG_ITEMS||{})[LOOT[k].ik];if(it)LOOT[k].n=it.name;}
  // ---------- Descripciones ----------
  const STEP=n=>n===2?'+12 % de daño · −4 % de recarga':n===3?'+12 % de daño · −4 % de recarga · ECO: se repite al 60 % tras 0,4 s':n===4?'+12 % de daño · −4 % de recarga':'+12 % de daño · −4 % de recarga · ya puede evolucionar («+»)';
  const CATS={proj:['shot','fan','wave','cone',undefined],melee:['melee','cleave','dash'],beam:['beam'],field:['leech','firezone'],status:['sleep','stun','slow','poison','sound'],aid:['heal','shield','buff','haste','regen','cleanse','blink','mimic','metronome','rest','mewmorph']};
@@ -114,15 +117,15 @@ window.ECOS_CARDS14=function(A){
   if(t==='up'){const m=slotOf(a,k),L=lv(a,k),slot={b:'Ataque básico',q:'Q',e:'E',c:'C',u:'Definitiva'}[k]||'Técnica';return{tag:'Mejora · '+slot,title:m?.name||k,sub:'Nv. '+(L+1)+' → Nv. '+(L+2),text:STEP(L+2),icon:m};}
   if(t==='plus'){const m=slotOf(a,k);return{tag:'Evolución',title:(m?.name||k).replace(/ \+$/,'')+' +',sub:'Nv. 5 · versión «+»',text:plusText(a,k,m),icon:m&&{...m,name:m.name.replace(/ \+$/,'')+' +'}};}
   if(t==='tech'){const m=M[k];return{tag:'Técnica nueva',title:m.name,sub:(m.mana||0)+' PM · '+m.cool+' s'+(m.power?' · Potencia '+m.power:''),text:m.desc||'Una técnica que se suma a tu repertorio (espacios 5–8).',icon:{...m,slug:k}};}
-  if(t==='st'){const s=STATBY[k],n=a.cs[k]||0;return{tag:'Pasiva',title:s.n,sub:n?'Tienes ×'+n:'Nueva',text:s.d,glyph:s.ic};}
-  const s=LOOT[k];return{tag:'Botín',title:s.n,sub:'Un solo uso',text:s.d,glyph:s.ic};
+  if(t==='st'){const s=STATBY[k],n=a.cs[k]||0;return{tag:'Pasiva',title:s.n,sub:n?'Tienes ×'+n:'Nueva',text:s.d,ik:s.ik};}
+  const s=LOOT[k];return{tag:'Botín',title:s.n,sub:'Un solo uso',text:s.d,ik:s.ik};
  }
- function pips(a){if(!a)return;const L=A.v6.slots(a);for(let i=0;i<L.length;i++){const b=$('rpgSlot'+i);if(!b)continue;const k=i>=6?L[i]?.slug:SLOTK[i];let el=b.querySelector('.lvPips');if(!k||!L[i]){if(el)el.remove();continue;}if(!el){el=document.createElement('span');el.className='lvPips';b.appendChild(el);}const n=lv(a,k),p=pl(a,k),t=p?'+':'●'.repeat(n+1)+'○'.repeat(MAXLV-n);if(el.textContent!==t)el.textContent=t;b.classList.toggle('plusSlot',p);}}
+ function pips(a){if(!a)return;const L=A.v6.slots(a);for(let i=0;i<L.length;i++){const b=$('rpgSlot'+i);if(!b)continue;const k=i>=6?L[i]?.slug:SLOTK[i];let el=b.querySelector('.lvPips');if(!k||!L[i]){if(el)el.remove();continue;}if(!el){el=document.createElement('span');el.className='lvPips';b.appendChild(el);}const n=lv(a,k),p=pl(a,k),t=p?'+':'I'.repeat(n+1)+'·'.repeat(MAXLV-n);if(el.textContent!==t)el.textContent=t;b.classList.toggle('plusSlot',p);}}
  let sig='';
  function open(a){
   const c=a.cards,offer=c.offer;A.uiMode='cards';A.keys.clear();if(A.localMode!=='online')A.g.paused=true;sig=a.pid+offer.join()+c.rr+c.vt;
   const cards=offer.map((id,i)=>{const d=describe(a,id),r=rare({t:id.split(':')[0]==='st'?'stat':id.split(':')[0]==='lo'?'loot':id.split(':')[0]});
-   return `<div class="cardBox ${r}"><button class="cardPick" data-cp="${i}"><span class="cardTag">${esc(d.tag)}</span><span class="cardArt">${d.icon?`<img src="${A.v6.icon(d.icon)}" alt="">`:`<b>${esc(d.glyph||'?')}</b>`}</span><strong>${esc(d.title)}</strong><em>${esc(d.sub)}</em><p>${esc(d.text)}</p><kbd>${i+1}</kbd></button><button class="cardVeto" data-cv="${i}" ${c.vt<=0?'disabled':''} title="Descarta esta carta para siempre en esta partida">✕ Vetar (${c.vt})</button></div>`;}).join('');
+   return `<div class="cardBox ${r}"><button class="cardPick" data-cp="${i}"><span class="cardTag">${esc(d.tag)}</span><span class="cardArt">${d.icon?`<img src="${A.v6.icon(d.icon)}" alt="">`:(d.ik&&A.v15&&A.v15.ico?A.v15.ico(d.ik,'ico15 big'):'')}</span><strong>${esc(d.title)}</strong><em>${esc(d.sub)}</em><p>${esc(d.text)}</p><kbd>${i+1}</kbd></button><button class="cardVeto" data-cv="${i}" ${c.vt<=0?'disabled':''} title="Descarta esta carta para siempre en esta partida">Vetar (${c.vt})</button></div>`;}).join('');
   A.panel(`<div class="cardsPanel"><span class="eyebrow">${esc(a.name)} · NIVEL ${a.level}</span><h2>Elige una carta</h2><p class="cardsSub">${c.n>1?'Te quedan '+(c.n-1)+' carta(s) más por elegir.':'Una carta por cada nivel.'}${A.localMode==='online'?' · Tiempo: '+Math.max(0,Math.ceil(c.t))+' s':''}</p><div class="cardRow">${cards}</div><div class="actions"><button id="cardRoll" ${c.rr<=0?'disabled':''}>↻ Otras tres (${c.rr})</button></div></div>`);
   const send=op=>A.requestAction('card',a.pid+'|'+op);
   document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{send('pick|'+b.dataset.cp);if(A.NET.role!=='client')afterLocal();});

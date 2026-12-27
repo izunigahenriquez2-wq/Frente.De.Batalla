@@ -2,21 +2,21 @@
 window.ECOS_STATUS13=function(A){
  const $=id=>document.getElementById(id);
  const EFF=[
-  ['shield','Escudo','🛡️',1,'Recibes mucho menos daño mientras dure.'],
-  ['haste','Agilidad','💨',1,'Te mueves y actúas más rápido.'],
-  ['buff','Frenesí','✨',1,'+35 % de daño y habilidades que se recargan mucho más rápido.'],
-  ['physicalBoost','Ataque ↑','⚔️',1,'Tus ataques físicos hacen más daño.'],
-  ['specialBoost','At. Esp. ↑','🔮',1,'Tus ataques especiales hacen más daño.'],
-  ['defenseBoost','Defensa ↑','🧱',1,'Recibes menos daño.'],
-  ['frenzyLeech','Robo de vida','🩸',1,'Recuperas PS al golpear.'],
-  ['morph','Transformado','🎭',1,'Has tomado la forma de otro Pokémon.'],
-  ['burrow','Sigilo','🌑',1,'Los enemigos no te ven.'],
-  ['quiet','Sigilo','🌑',1,'Los enemigos no te ven.'],
-  ['poison','Veneno','☠️',0,'Pierdes PS cada segundo.'],
-  ['burn','Quemadura','🔥',0,'Pierdes PS cada segundo.'],
-  ['sleep','Dormido','💤',0,'No puedes actuar.'],
-  ['slow','Ralentizado','🐌',0,'Te mueves más despacio.'],
-  ['stun','Aturdido','💫',0,'No puedes actuar.']];
+  ['shield','Escudo','',1,'Recibes mucho menos daño mientras dure.'],
+  ['haste','Agilidad','',1,'Te mueves y actúas más rápido.'],
+  ['buff','Frenesí','',1,'+35 % de daño y habilidades que se recargan mucho más rápido.'],
+  ['physicalBoost','Ataque ↑','',1,'Tus ataques físicos hacen más daño.'],
+  ['specialBoost','At. Esp. ↑','',1,'Tus ataques especiales hacen más daño.'],
+  ['defenseBoost','Defensa ↑','',1,'Recibes menos daño.'],
+  ['frenzyLeech','Robo de vida','',1,'Recuperas PS al golpear.'],
+  ['morph','Transformado','',1,'Has tomado la forma de otro Pokémon.'],
+  ['burrow','Sigilo','',1,'Los enemigos no te ven.'],
+  ['quiet','Sigilo','',1,'Los enemigos no te ven.'],
+  ['poison','Veneno','',0,'Pierdes PS cada segundo.'],
+  ['burn','Quemadura','',0,'Pierdes PS cada segundo.'],
+  ['sleep','Dormido','',0,'No puedes actuar.'],
+  ['slow','Ralentizado','',0,'Te mueves más despacio.'],
+  ['stun','Aturdido','',0,'No puedes actuar.']];
  const css=document.createElement('style');css.textContent=`
  #fxStrip13{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:min(560px,calc(100% - 24px));z-index:6;pointer-events:none}
  #fxStrip13 .ef{display:flex;align-items:center;gap:4px;padding:2px 8px 2px 5px;border-radius:14px;font:800 12px Nunito,system-ui,sans-serif;background:#0d1b26e6;border:1px solid #6fe0a0;color:#d9ffe8;box-shadow:0 2px 6px #0008}
@@ -33,7 +33,7 @@ window.ECOS_STATUS13=function(A){
   if(a.shield>0)a.shieldMax=Math.max(a.shieldMax||0,a.shield);else a.shieldMax=0;
   const bar=$('life')?.parentElement;if(bar){let s=bar.querySelector('.shieldBar13');if(!s){s=document.createElement('i');s.className='shieldBar13';bar.appendChild(s);}
    s.style.width=a.shield>0?Math.max(4,Math.min(100,a.shield/(a.shieldMax||a.shield)*100))+'%':'0%';
-   const hp=$('hp');if(hp){let t=$('shieldTag13');if(a.shield>0){if(!t){t=document.createElement('span');t.id='shieldTag13';hp.appendChild(t);}t.textContent='🛡 '+a.shield.toFixed(1)+'s';}else t?.remove();}}
+   const hp=$('hp');if(hp){let t=$('shieldTag13');if(a.shield>0){if(!t){t=document.createElement('span');t.id='shieldTag13';hp.appendChild(t);}t.textContent='Escudo '+a.shield.toFixed(1)+'s';}else t?.remove();}}
   // efectos
   let st=$('fxStrip13');if(!st){const sk=$('skills');if(!sk)return;st=document.createElement('div');st.id='fxStrip13';sk.parentElement.insertBefore(st,sk);}
   const seen=new Set();let html='';

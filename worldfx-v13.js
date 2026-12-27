@@ -3,7 +3,7 @@ window.ECOS_WORLDFX13=function(A){
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const KINDS=[['storm',/Trueno|Eléctrico|Estruendo|Onda/i],['snow',/Gélido|Escarchado|Nevado|Carámbanos|Cordillera/i],['heat',/Magma|Llama|Penuria|Desierto|Arenas|Meteor/i],['rain',/Mar |Laguna|Cascada/i],['fog',/Turbio|Tóxicas|Sombrío|Abismo|Umbría|Crepuscular|Aullidos|Vacío|Lunar|Místico/i]];
  const kindOf=()=>{const n=A.v4?.biome?.name||'';for(const [k,r] of KINDS)if(r.test(n))return k;return null;};
- const MSG={storm:'⚡ Tormenta eléctrica: huye de los círculos marcados.',snow:'❄ Nevada: el aire corta, pero no hay más peligro que el frío.',heat:'🔥 Calor sofocante: cada cierto tiempo llega una ola de calor.',rain:'🌧 Lluvia: sube la marea; el suelo se vuelve resbaladizo.',fog:'🌫 Niebla espesa: se ve menos de lo que parece.'};
+ const MSG={storm:'Tormenta eléctrica: huye de los círculos marcados.',snow:'Nevada: el aire corta, pero no hay más peligro que el frío.',heat:'Calor sofocante: cada cierto tiempo llega una ola de calor.',rain:'Lluvia: sube la marea; el suelo se vuelve resbaladizo.',fog:'Niebla espesa: se ve menos de lo que parece.'};
  // Overlay
  let cv=null,ctx=null,parts=[],lastK=null,flash=0,t0=0;
  function mount(){const g=document.querySelector('canvas:not(#fxv13)');if(!g)return false;if(!cv){cv=document.createElement('canvas');cv.id='fxv13';cv.style.cssText='position:fixed;pointer-events:none;z-index:5;';document.body.appendChild(cv);ctx=cv.getContext('2d');}
@@ -30,14 +30,14 @@ window.ECOS_WORLDFX13=function(A){
    g.bolt=g.bolt.filter(b=>b.t>0);}
   if(k==='heat'){g.heatC=(g.heatC||0)+dt;if(g.heatW>0){g.heatW-=dt;g.heatT=(g.heatT||0)+dt;if(g.heatT>=1){g.heatT=0;for(const p of ps)A.damage(p,Math.round(p.max*.02),'fire',Math.round(3+g.floor*.72));}}
    else if(g.heatC>26){g.heatC=0;g.heatW=4;A.toast('¡Ola de calor! Aguanta unos segundos.');}}
-  if(k==='rain'){g.wetC=(g.wetC||0)+dt;if(g.wetC>22){g.wetC=0;g.tideW=5;A.toast('🌊 Sube la marea: te mueves más despacio unos segundos.');}if(g.tideW>0){g.tideW-=dt;for(const p of ps)p.slow=Math.max(p.slow||0,.3);}}
+  if(k==='rain'){g.wetC=(g.wetC||0)+dt;if(g.wetC>22){g.wetC=0;g.tideW=5;A.toast('Sube la marea: te mueves más despacio unos segundos.');}if(g.tideW>0){g.tideW-=dt;for(const p of ps)p.slow=Math.max(p.slow||0,.3);}}
   return out;};
  // Insignias de rol
- const BADGE={healer:['✚','#7dffa0'],controller:['◎','#d09cff'],charger:['»','#ff7a6a'],guard:['▣','#b9c3cf'],bomber:['✹','#ffb347'],skirmisher:['➶','#7fe6ff']};
+ const BADGE={healer:['Sana','#7dffa0'],controller:['Control','#d09cff'],charger:['Embiste','#ff7a6a'],guard:['Guardia','#b9c3cf'],bomber:['Bomba','#ffb347'],skirmisher:['Acecha','#7fe6ff']};
  const prev=window.ECOS_BOSS11_DRAW;
  window.ECOS_BOSS11_DRAW=function(api){prev?.(api);const{label,onScreen}=api;
   for(const e of A.enemies||[]){if(e.hp<=0||e.boss||!BADGE[e.role]||!onScreen(e)||!A.seen(e))continue;const b=BADGE[e.role];label('role-'+(e.eid||e.id)+'-'+e.role,b[0],e.x,e.y-(e.bigH||48)*.55-14,b[1]);}
-  for(const b of A.g?.bolt||[])if(b.t>0&&onScreen(b))label('bolt-'+Math.round(b.x)+'-'+Math.round(b.y),'⚡',b.x,b.y,'#fff3a0');};
+  for(const b of A.g?.bolt||[])if(b.t>0&&onScreen(b))label('bolt-'+Math.round(b.x)+'-'+Math.round(b.y),'Rayo',b.x,b.y,'#fff3a0');};
  // Textos con humor
  const LORE={apple:'«Una al día mantiene lejos al Pokémon salvaje… si se la lanzas.»',gold_apple:'«Tan brillante que el Rattata del barrio ya te vigila.»',night_grain:'«Sabe a insomnio con sirope.»',crisp_bread:'«Se oye crujir a tres pisos de distancia.»',noise_horn:'«Hecho con el cuerno de un Pokémon que nunca aprendió a callarse.»',blast_seed:'«No la guardes en el bolsillo del pantalón.»',sleep_seed:'«Receta de la abuela Snorlax: una cabezadita y a dormir.»',moomoo_milk:'«Fresca de Miltank, sin preguntas sobre el proceso.»',green_tonic:'«Huele a hierbas y a malas decisiones.»',golden_flask:'«El etiquetado dice "no apto para Magikarp".»',gold_berry:'«Dicen que una vez costó un reino. Hoy cuesta dos monedas.»',coral_twig:'«Un recuerdo de Corsola… que ella reclamará.»',gold_fang:'«Colmillo de capitán. Aún sonríe.»',pebble:'«Una piedra. Te mira con cariño.»',frambu_berry:'«Picante. Muy picante. Ya lo dijimos.»'};
  const I=window.RPG_ITEMS;if(I)for(const [k,v] of Object.entries(LORE))if(I[k]&&!I[k].lore){I[k].lore=v;if(I[k].desc&&!I[k].desc.includes(v))I[k].desc+=' '+v;}

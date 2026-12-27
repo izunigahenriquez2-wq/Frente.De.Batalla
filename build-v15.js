@@ -1,4 +1,4 @@
-// V15 · Build de la run: Souvenirs (por tipo y clase, uno al empezar cada sala) y Aumentos (por rareza, desde la tienda o jefes).
+// V15 · Build de la run: Botines (por tipo y clase, uno al empezar cada sala) y Reliquias (por rareza, desde el bazar o jefes).
 window.ECOS_BUILD15=function(A){
  'use strict';
  const $=id=>document.getElementById(id),esc=A.escape,S=window.RPG_SPECIES;
@@ -12,31 +12,33 @@ window.ECOS_BUILD15=function(A){
  const fmt=(k,v)=>{const [t,u]=LBL[k]||[k,'%'];return u==='n'?'+'+v+' '+t:u==='s'?'−'+v+' '+t:u==='%1'?'+'+(Math.round(v*1000)/10)+' % '+t:'+'+Math.round(v*100)+' % '+t;};
  const describe=m=>Object.entries(m).map(([k,v])=>fmt(k,v)).join(' · ');
  const SV={},AUG={};
+ // Cada botín y reliquia usa un objeto Pokémon real: el nombre sale del propio objeto, así icono y nombre siempre coinciden.
+ const IT=window.RPG_ITEMS||{},nm=k=>(IT[k]&&IT[k].name)||k;
  const KIND={
-  fire:['🔥','Fuego',[['Brasas Vivas',{burn:.6}],['Llamarada Final',{splash:.35}],['Corazón de Magma',{dmg:.1,lowHp:.15}]]],
-  water:['💧','Agua',[['Marea Viva',{leech:.05,regenPct:.003}],['Ola Expansiva',{splash:.3}],['Presión Abisal',{skill:.12,mp:.08}]]],
-  leaf:['🌿','Planta',[['Savia Curativa',{onKillHeal:.03,regenPct:.003}],['Espinas Vivas',{chain:.35}],['Fotosíntesis',{regenPct:.006,hp:.08}]]],
-  spark:['⚡','Eléctrico',[['Cadena Eléctrica',{chain:.5}],['Sobrecarga',{crit:.08,speed:.05}],['Pararrayos',{mpOnHit:2,cdr:.06}]]],
-  hit:['⭐','Normal',[['Adaptabilidad',{dmg:.08,hp:.08}],['Ímpetu Normal',{speed:.08,onKillCd:.4}],['Golpe Doble',{crit:.1,execute:.2}]]],
-  psychic:['🔮','Psíquico',[['Mente Abierta',{skill:.15,mp:.12}],['Premonición',{cdr:.08,armor:.05}],['Fuerza Psíquica',{execute:.25,mpRegen:1}]]]};
+  fire:['Fuego',[['crest_fire',{burn:.6}],['charcoal',{splash:.35}],['talisman',{dmg:.1,lowHp:.15}]]],
+  water:['Agua',[['crest_water',{leech:.05,regenPct:.003}],['sea_incense',{splash:.3}],['coral_twig',{skill:.12,mp:.08}]]],
+  leaf:['Planta',[['crest_grass',{onKillHeal:.03,regenPct:.003}],['thorn_green',{chain:.35}],['magic_sprout',{regenPct:.006,hp:.08}]]],
+  spark:['Eléctrico',[['crest_electric',{chain:.5}],['magnet',{crit:.08,speed:.05}],['orb_light',{mpOnHit:2,cdr:.06}]]],
+  hit:['Normal',[['crest_normal',{dmg:.08,hp:.08}],['silk_scarf',{speed:.08,onKillCd:.4}],['scope_lens',{crit:.1,execute:.2}]]],
+  psychic:['Psíquico',[['crest_psychic',{skill:.15,mp:.12}],['psy_ring',{cdr:.08,armor:.05}],['twisted_spoon',{execute:.25,mpRegen:1}]]]};
  const JOB={
-  guardian:['🛡️','Guardián',[['Bastión Viviente',{hp:.12,armor:.05}],['Represalia',{dmg:.08,lowHp:.2}],['Muro Imparable',{armor:.07,regenPct:.004}]]],
-  striker:['⚔️','Atacante',[['Instinto Asesino',{crit:.08,execute:.2}],['Furia Desatada',{dmg:.1,speed:.04}],['Cazador de Jefes',{vsBoss:.2,vsElite:.2}]]],
-  support:['✨','Apoyo',[['Aura Serena',{heal:.15,mpRegen:1}],['Segunda Oportunidad',{onKillHeal:.03,leech:.03}],['Sintonía',{cdr:.08,skill:.1}]]],
-  explorer:['🧭','Explorador',[['Ojo de Buscador',{xp:.15,crit:.05}],['Pies Ligeros',{speed:.08,cdr:.05}],['Botín de Guerra',{dmg:.06,xp:.1,onKillMp:0}]]]};
- const GEN=[['Filo Afilado',{dmg:.07}],['Piel Dura',{hp:.1}],['Zapatos de Feria',{speed:.06}],['Ojo de Águila',{crit:.06}],['Reloj de Bolsillo',{cdr:.06}],['Chaleco de Lona',{armor:.05}],['Sed de Sangre',{leech:.04}],['Caramelo Raro',{xp:.12}],['Pase Backstage',{regenPct:.003,mpRegen:.5}],['Doble Función',{splash:.2}],['Eco Cósmico',{chain:.25}],['Cazador de Élites',{vsElite:.25}],['Golpe de Gracia',{execute:.18}],['Ánimo de Público',{onKillHeal:.015,dmg:.04}]];
- for(const [kd,[em,nm,list]] of Object.entries(KIND))list.forEach(([n,m],i)=>{SV['sv_'+kd+i]={id:'sv_'+kd+i,name:n,em,tag:nm,mod:m,kind:kd};});
- for(const [jb,[em,nm,list]] of Object.entries(JOB))list.forEach(([n,m],i)=>{SV['sv_'+jb+i]={id:'sv_'+jb+i,name:n,em,tag:nm,mod:m,job:jb};});
- GEN.forEach(([n,m],i)=>{SV['sv_g'+i]={id:'sv_g'+i,name:n,em:'🎟️',tag:'General',mod:m};});
+  guardian:['Guardián',[['hard_stone',{hp:.12,armor:.05}],['iron_horn',{dmg:.08,lowHp:.2}],['focus_band',{armor:.07,regenPct:.004}]]],
+  striker:['Atacante',[['choice_band',{dmg:.1,speed:.04}],['gold_fang',{crit:.08,execute:.2}],['crest_fighting',{vsBoss:.2,vsElite:.2}]]],
+  support:['Apoyo',[['orb_heal',{heal:.15,mpRegen:1}],['shell_bell',{onKillHeal:.03,leech:.03}],['soothe_bell',{cdr:.08,skill:.1}]]],
+  explorer:['Explorador',[['explorer_medal',{xp:.15,crit:.05}],['sky_ribbon',{speed:.08,cdr:.05}],['travel_pack',{dmg:.06,xp:.1}]]]};
+ const GEN=[['blast_seed',{dmg:.07}],['sitrus_berry',{hp:.1}],['gold_wings',{speed:.06}],['xray_specs',{crit:.06}],['quick_claw',{cdr:.06}],['coral_scarf',{armor:.05}],['honeycomb',{leech:.04}],['lucky_egg',{xp:.12}],['leftovers',{regenPct:.003,mpRegen:.5}],['thorn_gold',{splash:.2}],['echo_note',{chain:.25}],['dark_specs',{vsElite:.25}],['thorn_night',{execute:.18}],['amulet_coin',{onKillHeal:.015,dmg:.04}]];
+ for(const [kd,[tg,list]] of Object.entries(KIND))list.forEach(([k,m],i)=>{SV['sv_'+kd+i]={id:'sv_'+kd+i,name:nm(k),ik:k,tag:tg,mod:m,kind:kd};});
+ for(const [jb,[tg,list]] of Object.entries(JOB))list.forEach(([k,m],i)=>{SV['sv_'+jb+i]={id:'sv_'+jb+i,name:nm(k),ik:k,tag:tg,mod:m,job:jb};});
+ GEN.forEach(([k,m],i)=>{SV['sv_g'+i]={id:'sv_g'+i,name:nm(k),ik:k,tag:'General',mod:m};});
  const RAR=['common','uncommon','rare','legendary','ancient'],RN=['Común','Poco común','Raro','Legendario','Ancestral'],RC=['#c9d2cf','#7fe08f','#6fb9ff','#ffb35c','#ff6b8a'];
  const AL=[
-  [0,'Filo Pulido',{dmg:.06}],[0,'Chaleco Acolchado',{hp:.08}],[0,'Pasos Ágiles',{speed:.06}],[0,'Ojo Atento',{crit:.04}],[0,'Cronómetro',{cdr:.05}],[0,'Colmillo',{leech:.04}],[0,'Tomo Menor',{skill:.08}],[0,'Chispa de Sabiduría',{xp:.1}],[0,'Brisa Calma',{regenPct:.004}],[0,'Cuenco de Maná',{mpRegen:1,mp:.08}],
-  [1,'Onda de Choque',{splash:.25}],[1,'Rayo Errante',{chain:.3}],[1,'Corazón Voraz',{onKillHeal:.02,dmg:.04}],[1,'Verdugo',{execute:.22}],[1,'Rabia',{lowHp:.22}],[1,'Coraza Sólida',{armor:.06,hp:.06}],
-  [2,'Fuego Fatuo',{burn:.8,dmg:.06}],[2,'Matajefes',{vsBoss:.3,vsElite:.2}],[2,'Frenesí',{crit:.1,speed:.06}],[2,'Mente Veloz',{cdr:.1,skill:.1}],[2,'Vampiro Pálido',{leech:.07,hp:.1}],[2,'Doble Eco',{splash:.3,chain:.3}],
-  [3,'Furia Cósmica',{dmg:.12,crit:.1,cdr:.08}],[3,'Corazón Titán',{hp:.3,armor:.08,regenPct:.006}],[3,'Tormenta Perpetua',{chain:.6,mpOnHit:3}],[3,'Cazador de Reyes',{vsBoss:.5,execute:.3}],
-  [4,'Singularidad',{dmg:.3,cdr:.15,crit:.12}],[4,'Eterno Retorno',{leech:.1,regenPct:.01,hp:.25}]];
- AL.forEach(([r,n,m],i)=>{AUG['au'+i]={id:'au'+i,name:n,r,mod:m};});
- const TIER=[[60,30,9,1,0],[30,40,22,8,0],[10,30,40,18,2],[0,15,40,35,10]],COST=[250,500,800,1200];
+  [0,'thorn_iron',{dmg:.06}],[0,'oran_berry',{hp:.08}],[0,'gold_feather',{speed:.06}],[0,'blue_diamond',{crit:.04}],[0,'silver_powder',{cdr:.05}],[0,'pecha_berry',{leech:.04}],[0,'tm_case',{skill:.08}],[0,'apple',{xp:.1}],[0,'crisp_bread',{regenPct:.004}],[0,'leppa_berry',{mpRegen:1,mp:.08}],
+  [1,'rock_brown',{splash:.25}],[1,'thorn_pink',{chain:.3}],[1,'gold_apple',{onKillHeal:.02,dmg:.04}],[1,'night_grain',{execute:.22}],[1,'gummi_red',{lowHp:.22}],[1,'frambu_berry',{armor:.06,hp:.06}],
+  [2,'spell_tag',{burn:.8,dmg:.06}],[2,'crest_dragon',{vsBoss:.3,vsElite:.2}],[2,'gold_gem',{crit:.1,speed:.06}],[2,'blue_flask',{cdr:.1,skill:.1}],[2,'crest_poison',{leech:.07,hp:.1}],[2,'crest_ground',{splash:.3,chain:.3}],
+  [3,'star_feather',{dmg:.12,crit:.1,cdr:.08}],[3,'golden_flask',{hp:.3,armor:.08,regenPct:.006}],[3,'orb_slumber',{chain:.6,mpOnHit:3}],[3,'pyramid',{vsBoss:.5,execute:.3}],
+  [4,'gold_scroll',{dmg:.3,cdr:.15,crit:.12}],[4,'gold_berry',{leech:.1,regenPct:.01,hp:.25}]];
+ AL.forEach(([r,k,m],i)=>{AUG['au'+i]={id:'au'+i,name:nm(k),ik:k,r,mod:m};});
+ const TIER=[[60,30,9,1,0],[30,40,22,8,0],[10,30,40,18,2],[0,15,40,35,10]],COST=[300,600,950,1400];
  const rollRar=(t,bonus=0)=>{const w=TIER[Math.min(3,t)].slice();w[3]+=bonus;w[4]+=bonus/3;const tot=w.reduce((s,x)=>s+x,0);let r=Math.random()*tot;for(let i=0;i<5;i++){r-=w[i];if(r<=0)return i;}return 0;};
  A.v15.build={SV,AUG,describe,COST};
 
@@ -94,13 +96,13 @@ window.ECOS_BUILD15=function(A){
  const prevBack=A.v15.hooks.backstage;
  A.v15.hooks.backstage=function(m){if(prevBack)prevBack(m);if(m.kind==='boss'||m.kind==='final')for(const a of A.players){if(a.disconnected)continue;const o=offerAug(a,2,m.kind==='final'?10:0);push(a,{k:'aug',o,boss:1});}};
  function resolve(a,i){const q=a.pq&&a.pq[0];if(!q)return;const id=q.o[i];if(!id)return;(q.k==='sv'?(a.sv=a.sv||[]):(a.aug=a.aug||[])).push(id);a.pq.shift();A.stats(a);A.fx('star',a.x,a.y,3,.7);
-  const d=SV[id]||AUG[id];A.toast(a.name+' obtuvo '+(q.k==='sv'?'el souvenir ':'el aumento ')+d.name+'.');}
- // compra de aumentos en la tienda (la UI de la tienda llama a estas funciones)
+  const d=SV[id]||AUG[id];A.toast(a.name+' obtuvo '+(q.k==='sv'?'el botín ':'la reliquia ')+d.name+'.');}
+ // compra de reliquias en el bazar (la UI del bazar llama a estas funciones)
  A.v15.cmds=A.v15.cmds||{};
- A.v15.cmds.aug=function(a){const n=a.augBuys||0;if(n>=COST.length){A.toast('Ya compraste todos los aumentos.');return;}if((a.pq||[]).some(q=>q.k==='aug')){A.toast('Elige primero tu aumento pendiente.');return;}
-  if((a.gold||0)<COST[n]){A.toast('Oro insuficiente ('+COST[n]+').');return;}a.gold-=COST[n];a.augBuys=n+1;push(a,{k:'aug',o:offerAug(a,n)});};
+ A.v15.cmds.aug=function(a){const n=a.augBuys||0;if(n>=COST.length){A.toast('Ya compraste todas las reliquias.');return;}if((a.pq||[]).some(q=>q.k==='aug')){A.toast('Elige primero tu reliquia pendiente.');return;}
+  if((a.gold||0)<COST[n]){A.toast('Monedas insuficientes ('+COST[n]+').');return;}a.gold-=COST[n];a.augBuys=n+1;push(a,{k:'aug',o:offerAug(a,n)});};
  A.v15.shopRow=function(a){const n=a.augBuys||0,c=COST[n];const can=n<COST.length&&(a.gold||0)>=c;
-  return `<div class="row"><button class="sm" data-c="aug" ${can?'':'disabled'}>🧿 Aumento · ${n>=COST.length?'agotados':c+' oro'}</button><span class="sm" style="flex:.6;color:#9fb">${(a.aug||[]).length} aumentos · ${(a.sv||[]).length} souvenirs</span></div>`;};
+  return `<div class="row"><button class="sm" data-c="aug" ${can?'':'disabled'}>Reliquia · ${n>=COST.length?'agotadas':c+A.v15.ico('coin_p')}</button><span class="sm" style="flex:.6;color:#9fb">${(a.aug||[]).length} reliquias · ${(a.sv||[]).length} botines</span></div>`;};
  const H=(a,arg)=>{if(!a||a.disconnected)return;const [c,n]=String(arg).split(':');if(c==='pick')resolve(a,+n);};
  A.requestAction=function(type,key){if(type==='build15'){const [pid,arg]=String(key).split('|');if(A.NET.role==='client')A.NET.action(type,key);else H(A.players.find(p=>p.pid===pid)||A.me(),arg);return;}return old.requestAction.call(this,type,key);};
  A.NET.callbacks.action=(pid,type,key)=>{if(type==='build15'){const [,arg]=String(key).split('|');return H(A.players.find(a=>a.pid===pid),arg);}return old.netAction?old.netAction(pid,type,key):undefined;};
@@ -109,20 +111,20 @@ window.ECOS_BUILD15=function(A){
  const css=document.createElement('style');css.textContent=`#pick15{position:absolute;left:50%;top:92px;transform:translateX(-50%);z-index:9;background:#0b1c2af5;border:1px solid #e4c68b99;border-radius:12px;padding:10px 12px 12px;color:#e8eee8;font:600 13px system-ui,sans-serif;box-shadow:0 8px 30px #000a;text-align:center}
  #pick15 h3{margin:0 0 8px;font-size:13px;letter-spacing:.1em;color:#e4c68b}#pick15 .cards{display:flex;gap:8px}
  #pick15 .card{width:182px;background:#17323f;border:2px solid var(--c);border-radius:9px;padding:9px 8px;cursor:pointer;text-align:left;color:inherit;font:inherit}#pick15 .card:hover{background:#21475a}
- #pick15 .card .em{font-size:22px}#pick15 .card b{display:block;margin:3px 0 2px}#pick15 .card i{font-style:normal;font-size:11px;color:var(--c)}#pick15 .card p{margin:5px 0 0;font-size:12px;color:#cfe0d8;font-weight:500;line-height:1.3}
+ #pick15 .card .em{font-size:22px;display:block}#pick15 .card b{display:block;margin:3px 0 2px}#pick15 .card i{font-style:normal;font-size:11px;color:var(--c)}#pick15 .card p{margin:5px 0 0;font-size:12px;color:#cfe0d8;font-weight:500;line-height:1.3}
  #build15{position:absolute;left:26px;top:242px;z-index:6;display:flex;flex-wrap:wrap;gap:3px;width:272px}#build15 span{background:#0b1c2acc;border:1px solid var(--c);border-radius:5px;padding:1px 4px;font-size:13px;cursor:default}`;document.head.appendChild(css);
  let pk=null,bd=null,lastP='',lastB='';
  const who=()=>{if(A.localMode==='local')return A.players.find(p=>!p.disconnected&&p.pq&&p.pq.length)||A.players.find(p=>!p.disconnected);return A.me();};
  function mount(){const gv=$('gameview');if(!gv)return false;if(!pk||!pk.isConnected){pk=document.createElement('div');pk.id='pick15';pk.style.display='none';gv.appendChild(pk);
   pk.addEventListener('mousedown',e=>e.preventDefault());pk.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;A.requestAction('build15',pk.dataset.pid+'|pick:'+b.dataset.i);});
   bd=document.createElement('div');bd.id='build15';gv.appendChild(bd);}return true;}
- const cardOf=id=>{const d=SV[id]||AUG[id];if(!d)return null;const isA=!!AUG[id],c=isA?RC[d.r]:'#8fd1ff';return{d,c,em:isA?'🧿':d.em,tag:isA?RN[d.r]:'Souvenir · '+d.tag};};
+ const cardOf=id=>{const d=SV[id]||AUG[id];if(!d)return null;const isA=!!AUG[id],c=isA?RC[d.r]:'#8fd1ff';return{d,c,em:A.v15.ico(d.ik,'ico15 big'),tag:isA?'Reliquia · '+RN[d.r]:'Botín · '+d.tag};};
  function render(){if(!mount())return;const play=A.state==='play'&&A.g&&A.g.mw15,a=play&&who();
   if(!play||!a){pk.style.display='none';bd.style.display='none';return;}
   const q=a.pq&&a.pq[0],sigP=q?a.pid+JSON.stringify(q)+A.uiMode:'';
   if(sigP!==lastP){lastP=sigP;if(!q||A.uiMode)pk.style.display='none';else{pk.dataset.pid=a.pid;
-   pk.innerHTML=`<h3>${A.localMode==='local'?esc(a.name)+' · ':''}${q.k==='sv'?'ELIGE UN SOUVENIR':q.boss?'RECOMPENSA DE JEFE · ELIGE UN AUMENTO':'ELIGE UN AUMENTO'}</h3><div class="cards">${q.o.map((id,i)=>{const c=cardOf(id);return `<button class="card" data-i="${i}" style="--c:${c.c}"><span class="em">${c.em}</span><b>${esc(c.d.name)}</b><i>${c.tag}</i><p>${describe(c.d.mod)}</p></button>`;}).join('')}</div>`;pk.style.display='block';}}
+   pk.innerHTML=`<h3>${A.localMode==='local'?esc(a.name)+' · ':''}${q.k==='sv'?'ELIGE UN BOTÍN':q.boss?'BOTÍN DEL JEFE · ELIGE UNA RELIQUIA':'ELIGE UNA RELIQUIA'}</h3><div class="cards">${q.o.map((id,i)=>{const c=cardOf(id);return `<button class="card" data-i="${i}" style="--c:${c.c}"><span class="em">${c.em}</span><b>${esc(c.d.name)}</b><i>${c.tag}</i><p>${describe(c.d.mod)}</p></button>`;}).join('')}</div>`;pk.style.display='block';}}
   const sigB=a.pid+(a.sv||[]).join()+(a.aug||[]).join();if(sigB!==lastB){lastB=sigB;bd.style.display='flex';
-   bd.innerHTML=[...(a.sv||[]).map(id=>[id,0]),...(a.aug||[]).map(id=>[id,1])].map(([id,x])=>{const c=cardOf(id);return c?`<span style="--c:${c.c}" title="${esc(c.d.name+' · '+c.tag+' — '+describe(c.d.mod))}">${c.em}</span>`:'';}).join('');}}
+   bd.innerHTML=[...(a.sv||[]).map(id=>[id,0]),...(a.aug||[]).map(id=>[id,1])].map(([id,x])=>{const c=cardOf(id);return c?`<span style="--c:${c.c}" title="${esc(c.d.name+' · '+c.tag+' — '+describe(c.d.mod))}">${A.v15.ico(c.d.ik)}</span>`:'';}).join('');}}
  setInterval(render,150);
 };

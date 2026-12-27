@@ -46,7 +46,7 @@ window.ECOS_ECON12=function(A){
   return [{key:gear[0],price:price(gear[0])},{key:gear[1],price:price(gear[1])},{key:gear[2],price:price(gear[2],.7),deal:true},{key:c[0],price:12},{key:c[1],price:12}].filter(s=>s.key).map((s,i)=>({...s,taken:false,id:i}));};
  // ---------- libro y taller ----------
  const actor=()=>A.players.find(p=>p.pid===pid)||A.me();let pid=null;
- const tabs=cur=>`<div class="bagTabs"><button data-ecotab="book" class="${cur==='book'?'selected':''}">📖 Libro de recetas</button><button data-ecotab="shop" class="${cur==='shop'?'selected':''}">✦ Taller de polvo</button><button data-ecotab="fuse">⚗ Fusionar</button></div>`;
+ const tabs=cur=>`<div class="bagTabs"><button data-ecotab="book" class="${cur==='book'?'selected':''}">Libro de recetas</button><button data-ecotab="shop" class="${cur==='shop'?'selected':''}">Taller de polvo</button><button data-ecotab="fuse">Fusionar</button></div>`;
  const named=()=>Object.keys(F.recipes).filter((k,i,arr)=>arr.indexOf(k)===i);
  function openBook(p){const a=p?A.players.find(x=>x.pid===p):actor();if(!a||!A.g)return;pid=a.pid;A.uiMode='recipes';A.keys.clear();scan(a);
   const knownL=id=>book.leg.includes(id),have=(a,k)=>own(a,k)>0,nm=k=>book.seen.includes(k)||have(a,k)?esc(I[k].name):'???';
@@ -68,8 +68,8 @@ window.ECOS_ECON12=function(A){
  function wireTabs(a){document.querySelectorAll('[data-ecotab]').forEach(b=>b.onclick=()=>{const t=b.dataset.ecotab;if(t==='book')openBook(a.pid);else if(t==='shop')openShop(a.pid);else{A.openFusion?.();}});}
  // botones en la mochila y en el taller de fusión
  const ov=$('overlay');
- if(ov)new MutationObserver(()=>{const back=$('fuseBack');if(back&&!$('ecoBook')){back.insertAdjacentHTML('beforebegin','<button id="ecoBook">📖 Libro de recetas</button><button id="ecoShop">✦ Taller de polvo</button>');$('ecoBook').onclick=()=>openBook();$('ecoShop').onclick=()=>openShop();}
-  const row=$('fuseOpen');if(row&&!$('bagBook')){row.insertAdjacentHTML('afterend','<button id="bagBook">📖 Libro de recetas</button><button id="bagShop">✦ Taller de polvo</button>');$('bagBook').onclick=()=>openBook();$('bagShop').onclick=()=>openShop();}}).observe(ov,{childList:true,subtree:true});
+ if(ov)new MutationObserver(()=>{const back=$('fuseBack');if(back&&!$('ecoBook')){back.insertAdjacentHTML('beforebegin','<button id="ecoBook">Libro de recetas</button><button id="ecoShop">Taller de polvo</button>');$('ecoBook').onclick=()=>openBook();$('ecoShop').onclick=()=>openShop();}
+  const row=$('fuseOpen');if(row&&!$('bagBook')){row.insertAdjacentHTML('afterend','<button id="bagBook">Libro de recetas</button><button id="bagShop">Taller de polvo</button>');$('bagBook').onclick=()=>openBook();$('bagShop').onclick=()=>openShop();}}).observe(ov,{childList:true,subtree:true});
  A.hud=function(){old.hud();if(++tick%30===0&&A.g)scan(A.me());};
  A.econ={book:()=>book,openBook,openShop,legFuse,recycle,upgrade,dustOf};
 };

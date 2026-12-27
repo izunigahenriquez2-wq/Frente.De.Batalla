@@ -22,7 +22,7 @@ window.ECOS_FLOORS13=function(A){
    const rng=A.seeded(g.seed+g.floor*77);while(pick.length<3&&rooms.length)pick.push(rooms.splice(Math.floor(rng()*rooms.length),1)[0]);
    g.v13.sw=pick.map(r=>({x:r.cx*T+24,y:r.cy*T+24,on:false}));if(g.v13.sw.length<3){g.v13.kind='plain';g.v13.done=true;}}
   if(k==='maze'){g.v13.t=0;}
-  setTimeout(()=>{if(A.g===g&&g.v13&&g.v13.kind!=='plain')A.toast('✦ '+NAMES[g.v13.kind]+(g.v13.kind==='rest'?': recupérate, nadie te molestará.':g.v13.kind==='shop'?': compra con calma.':g.v13.kind==='wave'?': derrota 3 oleadas para abrir las escaleras.':g.v13.kind==='switch'?': activa los 3 interruptores para abrir las escaleras.':': no se ve nada… la brújula tardará en ayudarte.'));},1800);};
+  setTimeout(()=>{if(A.g===g&&g.v13&&g.v13.kind!=='plain')A.toast(''+NAMES[g.v13.kind]+(g.v13.kind==='rest'?': recupérate, nadie te molestará.':g.v13.kind==='shop'?': compra con calma.':g.v13.kind==='wave'?': derrota 3 oleadas para abrir las escaleras.':g.v13.kind==='switch'?': activa los 3 interruptores para abrir las escaleras.':': no se ve nada… la brújula tardará en ayudarte.'));},1800);};
  function unlock(g,msg){g.v13.done=true;g.stairsKnown=true;A.toast(msg);for(const p of players()){p.gold=(p.gold||0)+25+g.floor*2;A.gainXP?.(p,40+g.floor*4);p.bag.potion=(p.bag.potion||0)+1;}A.fx('star',g.stairs.x,g.stairs.y,3,.8);}
  A.step=function(dt,...r){const out=old.step.call(this,dt,...r);const g=A.g,v=g?.v13;if(!v||A.state!=='play'||g.paused||!host())return out;
   v.t=(v.t||0)+dt;

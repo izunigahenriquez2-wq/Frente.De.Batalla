@@ -1,14 +1,14 @@
-// V15 · Tienda del Backstage: 3 ofertas (una con 20 % de descuento), oferta limitada, rerolls crecientes,
+// V15 · Bazar del Puerto: 3 ofertas (una con 20 % de descuento), oferta limitada, rerolls crecientes,
 // objetos fijables entre salas y vidas extra. Funciona en solitario, local y online (el host valida todo).
 window.ECOS_SHOP15=function(A){
  'use strict';
  const I=window.RPG_ITEMS,L=window.ECOS_LOOT,$=id=>document.getElementById(id),esc=A.escape;
  const old={requestAction:A.requestAction,netAction:A.NET.callbacks.action,cleanActor:A.cleanActor,makePlayer:A.makePlayer};
- const BASE={c:30,m:36,r:72,l:170,u:400},RN={c:'Común',m:'Mágico',r:'Raro',l:'Legendario',u:'Único'};
+ const BASE={c:30,m:36,r:72,l:200,u:480},RN={c:'Común',m:'Mágico',r:'Raro',l:'Legendario',u:'Único'};
  const rar=k=>(L&&I[k]?L.rarityOf(I[k]):'c'),host=()=>A.NET.role!=='client';
- const M=()=>A.g&&A.g.mw15;
+ const M=()=>A.g&&A.g.mw15;const I15={ico:(k,c)=>A.v15.ico(k,c)};
  const price=(k,mul=1)=>Math.round((BASE[rar(k)]||30)*2*(1+(A.g?A.g.floor:1)*.012)*mul*(A.v15.priceMul?A.v15.priceMul():1));
- const lifeCost=a=>Math.min(800,500+100*(a.lifeBuys||0));
+ const lifeCost=a=>Math.min(960,600+120*(a.lifeBuys||0));
  const rrCost=a=>(a.freeRR>0)?0:Math.min(400,75+25*((a.shop&&a.shop.rr)||0));
  const CONS={potion:25,ether:25};
  A.makePlayer=function(...x){const a=old.makePlayer.apply(this,x);a.lifeBuys=0;a.freeRR=0;return a;};
@@ -20,10 +20,10 @@ window.ECOS_SHOP15=function(A){
  function gen(a){const prev=a.shop||{},offers=[];
   for(let i=0;i<3;i++){const o=prev.offers&&prev.offers[i];offers.push(o&&o.pin&&!o.taken?o:mk(a,'m',i===2?.8:1));}
   a.shop={offers,lim:mk(a,'r',.65),rr:prev.rr||0};a.shop.lim.lim=true;}
- function reroll(a){const s=a.shop,c=rrCost(a);if((a.gold||0)<c){A.toast('Oro insuficiente para el reroll ('+c+').');return;}
+ function reroll(a){const s=a.shop,c=rrCost(a);if((a.gold||0)<c){A.toast('Monedas insuficientes para rebarajar ('+c+').');return;}
   a.gold-=c;if(a.freeRR>0)a.freeRR--;s.rr++;
   s.offers=s.offers.map((o,i)=>o.pin&&!o.taken?o:mk(a,'m',i===2?.8:1));}
- function buyItem(a,o){if(!o||o.taken)return;if((a.gold||0)<o.p){A.toast('Oro insuficiente.');return;}
+ function buyItem(a,o){if(!o||o.taken)return;if((a.gold||0)<o.p){A.toast('Monedas insuficientes.');return;}
   a.gold-=o.p;o.taken=true;o.pin=false;a.bag[o.k]=(a.bag[o.k]||0)+1;
   if(I[o.k].type==='gear'&&!a.gear.includes(o.k)&&a.gear.length<(window.ECOS_GEAR_MAX||3))A.equip(a,o.k);
   A.stats(a);A.fx('star',a.x,a.y,2,.5);A.toast(a.name+' compró '+I[o.k].name+'.');}
@@ -33,8 +33,8 @@ window.ECOS_SHOP15=function(A){
   else if(cmd==='lim')buyItem(a,s.lim);
   else if(cmd==='pin'){const o=s.offers[i];if(o&&!o.taken)o.pin=!o.pin;}
   else if(cmd==='rr')reroll(a);
-  else if(cmd==='cons'){const k=n,p=CONS[k];if(!p)return;if((a.gold||0)<p){A.toast('Oro insuficiente.');return;}a.gold-=p;a.bag[k]=(a.bag[k]||0)+1;}
-  else if(cmd==='life'){const c=lifeCost(a);if((a.lives||0)>=3){A.toast('Ya tienes el máximo de vidas.');return;}if((a.gold||0)<c){A.toast('Oro insuficiente ('+c+').');return;}a.gold-=c;a.lives=(a.lives||0)+1;a.lifeBuys=(a.lifeBuys||0)+1;A.fx('star',a.x,a.y,3,.7);A.toast(a.name+' compró una vida extra.');}
+  else if(cmd==='cons'){const k=n,p=CONS[k];if(!p)return;if((a.gold||0)<p){A.toast('Monedas insuficientes.');return;}a.gold-=p;a.bag[k]=(a.bag[k]||0)+1;}
+  else if(cmd==='life'){const c=lifeCost(a);if((a.lives||0)>=3){A.toast('Ya tienes el máximo de vidas.');return;}if((a.gold||0)<c){A.toast('Monedas insuficientes ('+c+').');return;}a.gold-=c;a.lives=(a.lives||0)+1;a.lifeBuys=(a.lifeBuys||0)+1;A.fx('star',a.x,a.y,3,.7);A.toast(a.name+' compró una vida extra.');}
   else if(A.v15.cmds&&A.v15.cmds[cmd])A.v15.cmds[cmd](a,n);
   else if(cmd==='ready'){m.ready=m.ready||{};m.ready[a.pid]=!m.ready[a.pid];}
  };
@@ -60,24 +60,24 @@ window.ECOS_SHOP15=function(A){
  let box=null,mini=null,open=true,sel=null,lastSig='',lastPhase='';
  function mount(){const gv=$('gameview');if(!gv)return false;if(!box||!box.isConnected){box=document.createElement('div');box.id='shop15';box.style.display='none';gv.appendChild(box);
   box.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault();});box.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||b.disabled)return;const c=b.dataset.c;if(c==='close'){open=false;lastSig='';return;}if(c.startsWith('tab:')){sel=c.slice(4);lastSig='';return;}A.requestAction('shop15',(shopper()||{}).pid+'|'+c);});
-  mini=document.createElement('button');mini.id='shop15min';mini.textContent='🛒 Tienda';mini.style.display='none';mini.onmousedown=e=>e.preventDefault();mini.onclick=()=>{open=true;lastSig='';};gv.appendChild(mini);}return true;}
+  mini=document.createElement('button');mini.id='shop15min';mini.textContent='Bazar';mini.style.display='none';mini.onmousedown=e=>e.preventDefault();mini.onclick=()=>{open=true;lastSig='';};gv.appendChild(mini);}return true;}
  const shopper=()=>{if(A.localMode==='local'){return A.players.find(p=>p.pid===sel&&!p.disconnected)||A.players.find(p=>!p.disconnected);}return A.me();};
  const rowItem=(o,cmd,i,a,extra='')=>{const k=o.k,r=rar(k),can=!o.taken&&(a.gold||0)>=o.p;
-  return `<div class="row"><button class="buy r-${r} ${extra}" data-c="${cmd}${i==null?'':':'+i}" ${o.taken||!can?'disabled':''} title="${esc((I[k].desc||'')+' · '+(RN[r]||''))}"><span class="ic">${A.iconTag?A.iconTag(k):''}</span><span class="nm">${esc(I[k].name)}</span>${o.dc?`<span class="dc">-${o.dc}%</span>`:''}<span class="pr">${o.taken?'Vendido':o.p}</span></button>${o.lim?'':`<button class="pin ${o.pin?'on':''}" data-c="pin:${i}" title="Fijar: la oferta se queda para la próxima tienda" ${o.taken?'disabled':''}>📌</button>`}</div>`;};
+  return `<div class="row"><button class="buy r-${r} ${extra}" data-c="${cmd}${i==null?'':':'+i}" ${o.taken||!can?'disabled':''} title="${esc((I[k].desc||'')+' · '+(RN[r]||''))}"><span class="ic">${A.iconTag?A.iconTag(k):''}</span><span class="nm">${esc(I[k].name)}</span>${o.dc?`<span class="dc">-${o.dc}%</span>`:''}<span class="pr">${o.taken?'Vendido':o.p}</span></button>${o.lim?'':`<button class="pin ${o.pin?'on':''}" data-c="pin:${i}" title="Fijar: la oferta se queda para el próximo bazar" ${o.taken?'disabled':''}>Fijar</button>`}</div>`;};
  function render(){if(!mount())return;const m=M(),show=A.state==='play'&&m&&m.phase==='backstage'&&!A.uiMode;
   if(!show){box.style.display='none';mini.style.display='none';if(lastPhase==='backstage'){open=true;lastSig='';}lastPhase=m?m.phase:'';return;}
   lastPhase='backstage';const a=shopper();if(!a){box.style.display='none';return;}
   const sig=JSON.stringify([open,a.pid,a.gold|0,a.lives,a.augBuys,(a.pq||[]).length,a.shop,m.ready,m.t>0&&Math.ceil(m.t),A.players.map(p=>p.pid+p.disconnected)]);if(sig===lastSig)return;lastSig=sig;
   if(!open){box.style.display='none';mini.style.display='block';return;}mini.style.display='none';box.style.display='block';
-  const s=a.shop;if(!s){box.innerHTML='<div class="hd"><b>TIENDA DEL BACKSTAGE</b></div><div class="sm">Preparando ofertas…</div>';return;}
+  const s=a.shop;if(!s){box.innerHTML='<div class="hd"><b>BAZAR DEL PUERTO</b></div><div class="sm">Preparando ofertas…</div>';return;}
   const ps=A.players.filter(p=>!p.disconnected),nReady=ps.filter(p=>m.ready&&m.ready[p.pid]).length,rc=rrCost(a),lc=lifeCost(a);
   const tabs=A.localMode==='local'&&ps.length>1?`<div class="tabs">${ps.map(p=>`<button data-c="tab:${p.pid}" class="${p.pid===a.pid?'sel':''}">${esc(p.name)} · ${Math.floor(p.gold||0)}</button>`).join('')}</div>`:'';
-  box.innerHTML=`<div class="hd"><b>TIENDA DEL BACKSTAGE</b><span class="gold">${Math.floor(a.gold||0)} oro</span><button data-c="close" style="padding:2px 7px">×</button></div>${tabs}
+  box.innerHTML=`<div class="hd"><b>BAZAR DEL PUERTO</b><span class="gold">${Math.floor(a.gold||0)}${I15.ico('coin_p')}</span><button data-c="close" style="padding:2px 7px">×</button></div>${tabs}
   ${s.offers.map((o,i)=>rowItem(o,'buy',i,a)).join('')}
-  ${rowItem(s.lim,'lim',null,a,'lim')}<div class="row" style="margin-top:-2px"><span class="sm" style="color:#e4c68b;text-align:left">★ Oferta limitada: solo en este Backstage</span></div>
-  <div class="row"><button class="sm" data-c="rr" ${(a.gold||0)<rc?'disabled':''}>🎲 Reroll · ${rc?rc+' oro':'gratis'}</button><button class="sm" data-c="life" ${(a.lives||0)>=3||(a.gold||0)<lc?'disabled':''}>♥ Vida · ${(a.lives||0)>=3?'máx.':lc}</button></div>
-  <div class="row"><button class="sm" data-c="cons:potion" ${(a.gold||0)<CONS.potion?'disabled':''}>Poción · ${CONS.potion}</button><button class="sm" data-c="cons:ether" ${(a.gold||0)<CONS.ether?'disabled':''}>Éter · ${CONS.ether}</button></div>
+  ${rowItem(s.lim,'lim',null,a,'lim')}<div class="row" style="margin-top:-2px"><span class="sm" style="color:#e4c68b;text-align:left">${I15.ico('falling_star')} Oferta limitada: solo en este Puerto</span></div>
+  <div class="row"><button class="sm" data-c="rr" ${(a.gold||0)<rc?'disabled':''}>Rebarajar · ${rc?rc+I15.ico('coin_p'):'gratis'}</button><button class="sm" data-c="life" ${(a.lives||0)>=3||(a.gold||0)<lc?'disabled':''}>${I15.ico('revive')} Vida · ${(a.lives||0)>=3?'máx.':lc}</button></div>
+  <div class="row"><button class="sm" data-c="cons:potion" ${(a.gold||0)<CONS.potion?'disabled':''}>${I15.ico('potion')} Poción · ${CONS.potion}</button><button class="sm" data-c="cons:ether" ${(a.gold||0)<CONS.ether?'disabled':''}>${I15.ico('ether')} Éter · ${CONS.ether}</button></div>
   ${A.v15.shopRow?A.v15.shopRow(a):''}
-  <div class="row"><button class="ready ${m.ready&&m.ready[a.pid]?'on':''}" data-c="ready" style="text-align:center">${m.ready&&m.ready[a.pid]?'✔ Listo':'Listo para la siguiente sala'} (${nReady}/${ps.length})</button></div>`;}
+  <div class="row"><button class="ready ${m.ready&&m.ready[a.pid]?'on':''}" data-c="ready" style="text-align:center">${m.ready&&m.ready[a.pid]?'Tripulante listo':'¡Zarpar a la siguiente sala!'} (${nReady}/${ps.length})</button></div>`;}
  setInterval(render,150);
 };

@@ -58,6 +58,6 @@ window.ECOS_NEMESIS13=function(A){
    A.boss11.say([['Pain','Imposible… tres veces. Tres veces me han hundido…'],['Normal','Recuerdo cada derrota, cada golpe. Y ahora entiendo por qué.'],['Normal','No custodiaba un botín: custodiaba lo que hay al fondo de esta mazmorra.'],['Normal','Tomen mi tesoro, capitanes. Y no dejen que la oscuridad del fondo lo reclame.']],'IronJaw',1160,{patch:true});
    const key=A.lootMake?A.lootMake('u',g.floor,{base:'ironjaw_chest'}):'ironjaw_chest';if(I[key])A.loot.push({lid:'iron-final',x:e.x,y:e.y+36,key,taken:false});
    for(const p of ps){p.title='Azote de IronJaw';A.gainXP?.(p,400);}
-   setTimeout(()=>A.toast('★ Fin de la historia de IronJaw · «Azote de IronJaw»'),400);}
+   setTimeout(()=>A.toast('Fin de la historia de IronJaw · «Azote de IronJaw»'),400);}
   else A.toast('IronJaw derrotado ('+Math.min(N.defeats,3)+'/3). Recordará esto.');};
 };

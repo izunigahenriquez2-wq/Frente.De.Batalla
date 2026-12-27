@@ -68,7 +68,7 @@
   for(const [s,v] of Object.entries(stats))lines.push(fmt(s,v));
   if(b.typeAmp){const t=Object.keys(b.typeAmp)[0];lines.push('+'+Math.round(b.typeAmp[t]*100)+' % de daño si tu Pokémon es de tipo '+String(b.name).replace(/^Cresta\s+/,'')+' (+'+Math.round(b.typeAmp[t]*27)+' % en otro caso).');}
   if(bk==='xray_specs')lines.push('Ves las trampas cercanas.');
-  for(const a of aspects)lines.push('★ '+ASP[a].name+': '+ASP[a].desc);
+  for(const a of aspects)lines.push(''+ASP[a].name+': '+ASP[a].desc);
   if(b.jobs&&b.jobsText)lines.push('Para '+b.jobsText+'.');
   const def={name,icon:b.icon,type:'gear',rarity:RAR[r].id,rk:r,ilvl,inst:true,baseKey:bk,parts:[bk],asp:aspects,...stats,desc:lines.join('\n')};
   if(b.jobs)def.jobs=b.jobs;if(b.jobsText)def.jobsText=b.jobsText;

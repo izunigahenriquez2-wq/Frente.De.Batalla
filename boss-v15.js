@@ -1,4 +1,4 @@
-// V15 · Mecánicas de circo para los jefes de Midway: Rueda del Timón, Faro, Garfios y Barril trampa.
+// V15 · Mecánicas de mar para los jefes de Midway: Rueda del Timón, Faro, Garfios y Barril trampa.
 window.ECOS_BOSS15=function(A){
  'use strict';
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),M=()=>A.g&&A.g.mw15,host=()=>A.NET.role!=='client';

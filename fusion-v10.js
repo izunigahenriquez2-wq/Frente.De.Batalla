@@ -88,7 +88,7 @@ window.ECOS_FUSION10=function(A){
   old.bagView();
   if(A.uiMode==='fusion')return;
   const row=document.querySelector('#overlay .equipRow');
-  if(row&&!$('fuseOpen'))row.insertAdjacentHTML('afterend','<div class="actions fuseOpenRow"><button id="fuseOpen">⚗ Fusionar objetos</button></div>');
+  if(row&&!$('fuseOpen'))row.insertAdjacentHTML('afterend','<div class="actions fuseOpenRow"><button id="fuseOpen">Fusionar objetos</button></div>');
   const b=$('fuseOpen');if(b)b.onclick=open;
  };
  // Refresca el panel si cambia la mochila (online) y lo mantiene abierto.

@@ -51,7 +51,7 @@ window.ECOS_WORLD12=function(A){
  const take=o=>{if(A.g&&o){A.g.npc12=o.npc12;if(o.npc12)A.loadActor(o.npc12.sp).catch(()=>{});}};
  A.applyWorld=function(w){old.applyWorld(w);take(w);};A.applyState=function(s){const ok=A.g&&s.runId===A.g.runId&&s.floor===A.g.floor;old.applyState(s);if(ok)take(s);};
  // ---------- enemigos con comportamiento ----------
- const ICON={burrow:'⛏',volatile:'💥',healer:'✚',frenzy:'🔥',pack:'🐾'},BYKIND={rock:['burrow',.35],poison:['volatile',.4],ghost:['volatile',.3],leaf:['healer',.3],psychic:['healer',.25],hit:['frenzy',.45],fire:['frenzy',.35],dragon:['frenzy',.3],water:['pack',.5],spark:['pack',.5],ice:['pack',.4]};
+ const ICON={burrow:'Excavador ',volatile:'Explosivo ',healer:'Sanador ',frenzy:'Furioso ',pack:'Manada '},BYKIND={rock:['burrow',.35],poison:['volatile',.4],ghost:['volatile',.3],leaf:['healer',.3],psychic:['healer',.25],hit:['frenzy',.45],fire:['frenzy',.35],dragon:['frenzy',.3],water:['pack',.5],spark:['pack',.5],ice:['pack',.4]};
  A.enemy=function(...args){const e=old.enemy(...args);if(e.boss||!A.g||A.g.floor<3)return e;const b=BYKIND[A.stage()?.kind||e.kind];if(b&&Math.random()<b[1]){e.beh=b[0];e.tagIcon=ICON[b[0]];e.bT=2+Math.random()*5;e.bs0=e.baseSpeed;}return e;};
  A.cleanActor=function(a){const o=old.cleanActor(a);if(a.beh){o.beh=a.beh;o.tagIcon=a.tagIcon;if(a.burrow>0)o.burrow=a.burrow;if(a.quiet>0)o.quiet=Math.round(a.quiet*10)/10;}return o;};
  A.hurt=function(e,d,owner,p){if(e.burrow>0)return;const was=e.hp,r=old.hurt.call(this,e,d,owner,p);
@@ -69,7 +69,7 @@ window.ECOS_WORLD12=function(A){
     return;}
    e.bT-=dt;const t=live.sort((x,y)=>dist(e,x)-dist(e,y))[0];if(e.bT<=0&&t&&dist(e,t)<420&&dist(e,t)>90){e.burrow=1.3;e.bT=6+Math.random()*4;}
   }else if(e.beh==='healer'){e.bT-=dt;if(e.bT<=0){e.bT=3.2;const w=A.enemies.filter(o=>o!==e&&o.hp>0&&!o.boss&&o.hp<o.max*.8&&dist(o,e)<280).sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];if(w){w.hp=Math.min(w.max,w.hp+w.max*.14);A.fx('star',w.x,w.y-10,1.2,.5);A.fx('star',e.x,e.y-10,1,.4);}}
-  }else if(e.beh==='frenzy'){if(!e.enr&&e.hp<e.max*.4){e.enr=true;e.baseSpeed*=1.3;e.damage*=1.25;e.tagIcon='😡';e.flash=.4;}}
+  }else if(e.beh==='frenzy'){if(!e.enr&&e.hp<e.max*.4){e.enr=true;e.baseSpeed*=1.3;e.damage*=1.25;e.tagIcon='Furioso ';e.flash=.4;}}
   else if(e.beh==='pack'){if(e.packT>0){e.packT-=dt;e.baseSpeed=(e.bs0||e.baseSpeed)*1.3;}else if(e.bs0)e.baseSpeed=e.bs0;}
   return old.enemyStep.call(this,e,dt);};
  // ---------- fenómenos ambientales ----------

@@ -28,10 +28,10 @@ window.ECOS_SUMMARY12=function(A){
   const g=A.g,out=[],T=A.mastery,spentN=Object.values(a.tal||{}).reduce((x,y)=>x+y,0);
   const add=(n,d,ok)=>{if(ok)out.push([n,d]);};
   add('Camino completo','Derrotaste a Mewtwo.',win);
-  add('Piso 10','Llegaste al piso 10.',g.floor>=10);add('Piso 25','Llegaste al piso 25.',g.floor>=25);add('Piso 50','Llegaste al piso 50.',g.floor>=50);
+  if(g.mw15){const rm=g.mw15.room;add('Mar abierto','Llegaste a la sala 5.',rm>=5);add('Abismo','Llegaste a la sala 10.',rm>=10);add('Capitán a la vista','Llegaste a la batalla final.',rm>=15);}else{add('Piso 10','Llegaste al piso 10.',g.floor>=10);add('Piso 25','Llegaste al piso 25.',g.floor>=25);add('Piso 50','Llegaste al piso 50.',g.floor>=50);}
   add('Cazador','100 enemigos vencidos.',g.kills>=100);add('Exterminador','500 enemigos vencidos.',g.kills>=500);
   add('Intocable','Nunca caíste en esta expedición.',!R.down&&g.floor>=5);
-  add('Una sola pieza','Terminaste un piso sin recibir daño.',g.floor>=3&&Object.keys(R.floorHits).length<g.floor-1);
+  if(!g.mw15)add('Una sola pieza','Terminaste un piso sin recibir daño.',g.floor>=3&&Object.keys(R.floorHits).length<g.floor-1);
   add('Maestro de clase','Gastaste 10 puntos de talento.',spentN>=10);
   add('Coleccionista','Equipaste las tres ranuras.',(a.gear||[]).length>=(window.ECOS_GEAR_MAX||3));
   add('Cazador de leyendas','Llevas una pieza Legendaria o Única.',(a.gear||[]).some(k=>['l','u'].includes(I[k]?.rk)));
@@ -50,8 +50,8 @@ window.ECOS_SUMMARY12=function(A){
    return `<section class="sCard"><h3>${esc(a.name)} · ${esc(S[a.id].name)} · ${esc(c.name)} · Nv. ${a.level}</h3>
     <div class="sGrid"><div><h4>Build</h4><p><b>Talentos:</b> ${tal.join(', ')||'ninguno'}</p><p><b>Equipo:</b> ${gear.join(', ')||'ninguno'}</p></div>
     <div><h4>Daño causado · ${Math.round(totalD)}</h4>${bars(R.dealt)}</div>
-    <div><h4>Daño recibido</h4>${bars(R.taken,4)}${cause?`<p class="sDeath">☠ Cayó en el piso ${cause.floor} por <b>${esc(cause.by)}</b> (golpe de ${cause.hit}).</p>`:'<p class="mHint">No cayó en combate.</p>'}</div></div>
-    <h4>Logros</h4><div class="sAch">${ach.map(x=>`<span title="${esc(x[1])}">★ ${esc(x[0])}</span>`).join('')||'<span class="mHint">Ninguno esta vez.</span>'}</div></section>`;}).join('')+'</div>';
+    <div><h4>Daño recibido</h4>${bars(R.taken,4)}${cause?`<p class="sDeath">Cayó en ${A.g&&A.g.mw15?'la sala '+Math.max(1,Math.round((cause.floor-1)/3)+1):'el piso '+cause.floor} por <b>${esc(cause.by)}</b> (golpe de ${cause.hit}).</p>`:'<p class="mHint">No cayó en combate.</p>'}</div></div>
+    <h4>Logros</h4><div class="sAch">${ach.map(x=>`<span title="${esc(x[1])}">${esc(x[0])}</span>`).join('')||'<span class="mHint">Ninguno esta vez.</span>'}</div></section>`;}).join('')+'</div>';
  };
  // Los clientes reciben el resumen con el estado final
  A.summaryData=()=>A.g?.sum;
