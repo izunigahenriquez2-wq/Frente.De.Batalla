@@ -384,7 +384,7 @@ function title(){mode='menu';G=null;syncMusic();const s=S();
  ov(`<div class="panel title"><div class="logo">ECOS<small>Supervivientes</small></div>
  <div class="coins">:n_coin_p: ${s.coins} monedas · :pokeball: ${s.kills} derrotados · ${s.runs} partidas</div>
  <button class="btn big" onclick="SVUI.pickPartner()">:pokeball: Jugar</button><button class="btn" onclick="SVUI.shop()">:n_travel_pack: Mejoras permanentes</button><button class="btn" onclick="SVGX.open()">:pokeball: Máquina gacha</button><button class="btn" onclick="SVUI.help()">:n_explorer_medal: Cómo jugar</button>
- <button class="btn ghost" onclick="SVUI.snd()">${s.sound?':n_echo_note: Sonido: sí':':n_echo_note_off: Sonido: no'}</button><a class="btn ghost" href="dungeon.html">← Volver a Ecos</a></div>`)}
+ <button class="btn ghost" onclick="SVUI.snd()">${s.sound?':n_echo_note: Sonido: sí':':n_echo_note_off: Sonido: no'}</button><a class="btn ghost" href="index.html">← Frente de Batalla</a></div>`)}
 function help(){ov(`<div class="panel help"><h2>Cómo jugar</h2><ul>
  <li><b>Moverte:</b> WASD / flechas, o arrastra el dedo (joystick flotante). Tus movimientos atacan solos.</li>
  <li><b>Subir de nivel:</b> recoge gemas azules. Elige 1 de 3 cartas: movimiento nuevo, mejora o objeto equipado (máx. 4 movimientos y 6 objetos).</li>

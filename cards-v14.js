@@ -72,7 +72,7 @@ window.ECOS_CARDS14=function(A){
  A.requestAction=function(type,key){if(type==='card'){const [pid,...r]=String(key).split('|');if(A.NET.role==='client')A.NET.action(type,key);else H.card(A.players.find(p=>p.pid===pid)||A.me(),r.join('|'));return;}return old.requestAction.call(this,type,key);};
  A.NET.callbacks.action=(pid,type,key)=>{if(type==='card'){const [p,...r]=String(key).split('|');return H.card(A.players.find(a=>a.pid===pid),r.join('|'));}return old.netAction?.(pid,type,key);};
  // ---------- Subida de nivel ----------
- A.gainXP=function(a,n){init(a);const before=a.level;old.gainXP.call(this,a,n);if(a.level>before){a.cards.n+=a.level-before;for(let l=before+1;l<=a.level;l++){if([12,24,36].includes(l))a.cards.rr++;if([18,30].includes(l))a.cards.vt++;}if(a.cards.n>0&&!a.cards.offer)openOffer(a);}};
+ A.gainXP=function(a,n){init(a);const before=a.level;old.gainXP.call(this,a,n);if(false&&a.level>before){a.cards.n+=a.level-before;for(let l=before+1;l<=a.level;l++){if([12,24,36].includes(l))a.cards.rr++;if([18,30].includes(l))a.cards.vt++;}if(a.cards.n>0&&!a.cards.offer)openOffer(a);}};
  A.makePlayer=function(...args){const a=old.makePlayer(...args);init(a);return a;};
  A.cleanActor=function(a){const o=old.cleanActor(a);for(const k of ['cards','cs'])if(a[k]!==undefined)o[k]=a[k];return o;};
  // ---------- Estadísticas de pasivas ----------
