@@ -381,10 +381,10 @@ function countUp(id,to,ms){const el=$(id);if(!el)return;const t0=performance.now
 
 /* ---------- menús ---------- */
 function title(){mode='menu';G=null;syncMusic();const s=S();
- ov(`<div class="panel title"><div class="logo">ECOS<small>Supervivientes</small></div>
+ ov(`<div class="cv"><div class="st"></div><img class="boss" src="assets/artwork/150.png" alt=""><img class="hero" src="assets/artwork/25.png" alt=""><img class="mob" style="left:2%;height:13%" src="assets/artwork/19.png" alt=""><img class="mob e" style="left:14%;height:17%" src="assets/artwork/41.png" alt=""><img class="mob" style="left:29%;height:19%" src="assets/artwork/74.png" alt=""><img class="mob e" style="left:43%;height:14%" src="assets/artwork/92.png" alt=""><img class="mob" style="left:55%;height:18%" src="assets/artwork/109.png" alt=""><img class="mob e" style="left:66%;height:13%" src="assets/artwork/19.png" alt=""><img class="mob" style="left:78%;height:16%" src="assets/artwork/41.png" alt=""><img class="mob e" style="left:90%;height:18%" src="assets/artwork/74.png" alt=""><div class="hz"></div></div><div class="panel title"><div class="logo">POKÉMON<b>SURVIVOR</b></div>
  <div class="coins">:n_coin_p: ${s.coins} monedas · :pokeball: ${s.kills} derrotados · ${s.runs} partidas</div>
  <button class="btn big" onclick="SVUI.pickPartner()">:pokeball: Jugar</button><button class="btn" onclick="SVUI.shop()">:n_travel_pack: Mejoras permanentes</button><button class="btn" onclick="SVGX.open()">:pokeball: Máquina gacha</button><button class="btn" onclick="SVUI.help()">:n_explorer_medal: Cómo jugar</button>
- <button class="btn ghost" onclick="SVUI.snd()">${s.sound?':n_echo_note: Sonido: sí':':n_echo_note_off: Sonido: no'}</button><a class="btn ghost" href="index.html">← Frente de Batalla</a></div>`)}
+ <button class="btn ghost" onclick="SVUI.snd()">${s.sound?':n_echo_note: Sonido: sí':':n_echo_note_off: Sonido: no'}</button><a class="btn ghost" href="index.html">← Frente de Batalla</a></div>`,'cover')}
 function help(){ov(`<div class="panel help"><h2>Cómo jugar</h2><ul>
  <li><b>Moverte:</b> WASD / flechas, o arrastra el dedo (joystick flotante). Tus movimientos atacan solos.</li>
  <li><b>Subir de nivel:</b> recoge gemas azules. Elige 1 de 3 cartas: movimiento nuevo, mejora o objeto equipado (máx. 4 movimientos y 6 objetos).</li>

@@ -1,0 +1,18 @@
+/* Portada de Ecos: puerto pirata al atardecer */
+.homeLayout.cover{overflow:hidden;border-radius:10px;isolation:isolate}
+.homeLayout.cover>*:not(.coverBg){position:relative;z-index:2}
+.coverBg{position:absolute;inset:0;z-index:0;background:radial-gradient(circle at 74% 24%,#ffe9b0 0 3.5%,#f7b86a 4.5%,#e0766a 14%,transparent 40%),linear-gradient(#17293f 0%,#3d4466 34%,#a8586a 56%,#f0a468 66%,#1c4a63 66.2%,#0d2a40 100%)}
+.coverBg svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
+.coverBg .stars{position:absolute;inset:0 0 50% 0;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 31% 9%,#fff8,transparent),radial-gradient(1.5px 1.5px at 52% 22%,#fff7,transparent),radial-gradient(1px 1px at 66% 8%,#fff8,transparent),radial-gradient(1px 1px at 88% 15%,#fff7,transparent),radial-gradient(1px 1px at 20% 30%,#fff6,transparent)}
+.coverBg .gyara{position:absolute;right:30%;bottom:26%;height:46%;opacity:.5;filter:brightness(.25) saturate(.6) blur(.4px);transform:scaleX(-1)}
+.homeLayout.cover .homeBrand h1{margin-top:0;text-shadow:none}
+.homeLayout.cover .homeBrand h1>span{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:clamp(34px,3.4vw,52px)!important;letter-spacing:.42em;color:#f3dfae;text-shadow:0 2px 12px #0009;margin-left:3px}
+.homeLayout.cover .homeBrand h1 small{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:clamp(88px,11vw,170px)!important;letter-spacing:.04em;line-height:.9;margin-top:0;background:linear-gradient(#fff4c8 0%,#f2c766 48%,#b9772c 52%,#ffd98a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #4a2a0e) drop-shadow(0 12px 22px #000a)}
+.homeLayout.cover .homeNav>button{background:linear-gradient(90deg,#10263ae6,#1b3a52d9);border-color:#e6c47a88}
+.homeLayout.cover .homeNav>button:hover{border-color:#ffe29a;background:linear-gradient(90deg,#5a3a22ee,#2c4a60e6)}
+.homeLayout.cover .homeNav>button.homeMain{background:linear-gradient(90deg,#b9772cee,#7a4a1fee);border-color:#ffe29a}
+.homeLayout.cover .homeNav>button.homeMain b{color:#fff6d8}
+.homeLayout.cover .homeParty{margin-top:20px;justify-content:flex-end;gap:0}
+.homeLayout.cover .homeParty img{width:46%;max-height:340px;filter:drop-shadow(0 10px 0 #0003) drop-shadow(0 0 26px #ffd98a66)}
+.homeLayout.cover .homeParty img:last-child{margin-left:-10%}
+@media(max-width:850px){.coverBg .gyara{display:none}.homeLayout.cover .homeBrand h1 small{font-size:clamp(64px,22vw,110px)!important}}
