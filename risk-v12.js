@@ -7,7 +7,7 @@ window.ECOS_RISK12=function(A){
  const CURSES={blood:{n:'Pacto de sangre',d:'−15% PS máx. · +18% daño',f:{hp:-.15,dmg:.18}},glass:{n:'Cristal',d:'+20% daño recibido · +10% crítico · +8% daño',f:{taken:.2,crit:.1,dmg:.08}},greed:{n:'Codicia',d:'+40% oro · +15% experiencia · enemigos +10% de vida',f:{gold:.4,xp:.15,foeHp:.1}},silence:{n:'Silencio',d:'−20% PM máx. · −12% recarga · +10% daño',f:{mp:-.2,cdr:.12,dmg:.1}}};
  const BAL={hp:1.3,boss:1.7,dmg:1.25,xp:.75}; // equilibrio base: más duro que antes
  const ramp=()=>{const f=A.g?.floor||1;return Math.min(1,(f+2)/12)*(1+Math.max(0,f-10)*.008);};
- const KEY='ecosDiff';let sel='normal';try{const v=localStorage.getItem(KEY);if(DIFFS[v])sel=v;}catch{}
+ const KEY='ecosDiff';let sel='normal';/* la dificultad se elige en el menú principal (Astillero/travesía) */
  const old={enemy:A.enemy,damage:A.damage,stats:A.stats,gainXP:A.gainXP,award:A.award,generateFloor:A.generateFloor,interact:A.interact,hud:A.hud,requestAction:A.requestAction,netAction:A.NET.callbacks.action,packWorld:A.packWorld,packState:A.packState,applyWorld:A.applyWorld,applyState:A.applyState,cleanActor:A.cleanActor,makePlayer:A.makePlayer};
  const diffId=()=>A.g?.diff||sel,D=()=>DIFFS[diffId()]||DIFFS.normal,fm=()=>A.g?.floorMod?MODS[A.g.floorMod]:null;
  const cf=a=>{const f={};for(const id of a?.curses||[])for(const [k,v] of Object.entries(CURSES[id]?.f||{}))f[k]=(f[k]||0)+v;return f;};
@@ -15,7 +15,7 @@ window.ECOS_RISK12=function(A){
  // ---------- selector de dificultad ----------
  function picker(){return `<div class="diffPick"><b>Dificultad</b><div class="diffBtns">${Object.entries(DIFFS).map(([k,v])=>`<button data-diff="${k}" class="${k===sel?'selected':''}" title="${esc(v.d)}">${v.n}</button>`).join('')}</div><small id="diffDesc">${esc(DIFFS[sel].d)}</small></div>`;}
  function wire(){document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{sel=b.dataset.diff;try{localStorage.setItem(KEY,sel)}catch{}document.querySelectorAll('[data-diff]').forEach(x=>x.classList.toggle('selected',x===b));const t=$('diffDesc');if(t)t.textContent=DIFFS[sel].d;});}
- function inject(){if(A.NET.role==='client'||document.querySelector('.diffPick'))return;
+ function inject(){return;if(A.NET.role==='client'||document.querySelector('.diffPick'))return;
   const t=$('selectionReady')?.parentElement||document.querySelector('.lobbyToolbar')||$('localPlayersCount')?.parentElement;
   if(!t)return;const lobby=t.classList?.contains('lobbyToolbar');t.insertAdjacentHTML(lobby?'afterend':'beforebegin',picker());wire();}
  const ov=$('overlay');if(ov)new MutationObserver(inject).observe(ov,{childList:true,subtree:true});

@@ -381,7 +381,7 @@ function countUp(id,to,ms){const el=$(id);if(!el)return;const t0=performance.now
 
 /* ---------- menús ---------- */
 function title(){mode='menu';G=null;syncMusic();const s=S();
- ov(`<div class="panel title"><div class="logo">ECOS<small>SUPERVIVIENTES</small></div><p class="sub">Sobrevive a hordas de Pokémon, evoluciona tus movimientos y derrota a jefes y legendarios.</p>
+ ov(`<div class="panel title"><div class="logo">ECOS<small>Supervivientes</small></div>
  <div class="coins">:n_coin_p: ${s.coins} monedas · :pokeball: ${s.kills} derrotados · ${s.runs} partidas</div>
  <button class="btn big" onclick="SVUI.pickPartner()">:pokeball: Jugar</button><button class="btn" onclick="SVUI.shop()">:n_travel_pack: Mejoras permanentes</button><button class="btn" onclick="SVGX.open()">:pokeball: Máquina gacha</button><button class="btn" onclick="SVUI.help()">:n_explorer_medal: Cómo jugar</button>
  <button class="btn ghost" onclick="SVUI.snd()">${s.sound?':n_echo_note: Sonido: sí':':n_echo_note_off: Sonido: no'}</button><a class="btn ghost" href="dungeon.html">← Volver a Ecos</a></div>`)}

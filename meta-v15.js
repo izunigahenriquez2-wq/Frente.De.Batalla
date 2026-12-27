@@ -69,13 +69,11 @@ window.ECOS_META15=function(A){
  const $=id=>document.getElementById(id);
  function decorate(){try{
   const nav=document.querySelector('.homeNav');if(!nav||$('camBtn'))return;
-  const bd=document.querySelector('.guildBadge small');if(bd)bd.textContent='15 salas · 3 mares · 1–4 tripulantes';
-  const nt=document.querySelector('.homeNote p');if(nt)nt.textContent='Abordajes en cubierta, jefes del mar, un Puerto con bazar y una batalla final contra el Capitán IronJaw. Cada Pokémon es un héroe.';
-  const b=document.createElement('button');b.id='camBtn';b.innerHTML='<b>Astillero</b><small>'+PE+' '+ms.fichas+' Perlas · mejoras permanentes</small>';b.onclick=astillero;nav.insertBefore(b,nav.querySelector('.homeSecondary'));
+  const b=document.createElement('button');b.id='camBtn';b.innerHTML='<b>Astillero</b><small>'+PE+' '+ms.fichas+'</small>';b.onclick=astillero;nav.insertBefore(b,nav.querySelector('.homeSecondary'));
   const note=document.querySelector('.homeNote');if(note){const box=document.createElement('div');box.className='dif15';
-   box.innerHTML='<div class="formRow"><label for="difSel">Dificultad</label> <select id="difSel">'+DIFFS.map((d,i)=>i<=ms.unlocked?'<option value="'+i+'"'+(i===ms.sel?' selected':'')+'>'+d.n+' (×'+d.f+' Perlas)</option>':'').join('')+'</select></div><small id="difDesc"></small>';
+   box.innerHTML='<div class="formRow"><label for="difSel">Dificultad</label> <select id="difSel">'+DIFFS.map((d,i)=>i<=ms.unlocked?'<option value="'+i+'"'+(i===ms.sel?' selected':'')+'>'+d.n+'</option>':'').join('')+'</select></div>';
    note.appendChild(box);
-   const upd=()=>{$('difDesc').textContent=DIFFS[ms.sel].d+(ms.unlocked<DIFFS.length-1?' · Vence la travesía para desbloquear «'+DIFFS[ms.unlocked+1].n+'».':'');};upd();
+   const upd=()=>{$('difSel').title=DIFFS[ms.sel].d;};upd();
    $('difSel').onchange=()=>{ms.sel=+$('difSel').value;save();upd();};}
  }catch(e){console.warn('meta15',e);}}
  // ui.js redefine A.menu después de los plugins: se envuelve cuando todo ha cargado

@@ -44,9 +44,8 @@ function closeSheet(){const s=$('sheet');if(s)s.remove();ui.sel=null}
 /* ---------- menús ---------- */
 function menu(){try{window.TCGMUSIC&&TCGMUSIC.set('menu')}catch(e){}ui.G=null;ui.hook=null;$('handwrap').style.display='none';root.innerHTML='';closeSheet();$('turnTxt').textContent='Frente de Batalla · TCG';$('runhud').innerHTML='';
  const run=window.TCGRUN.load();
- overlay(`<div class="logo">TCG<small>AVENTURA ROGUELIKE</small></div><p class="sub">Recorre el mapa, mejora tu mazo con cartas reales de Pokémon TCG Pocket y derrota al líder del gimnasio.</p>
+ overlay(`<div class="logo">TCG</div>
  <div class="col"><button class="btn" id="mRun" style="background:linear-gradient(#f0b429,#c47f0a);box-shadow:0 3px 0 #6b4300;font-size:16px;padding:12px">${run?'▶ Continuar aventura':'🗺 Nueva aventura'}</button><button class="btn alt" id="mColl">📚 Álbum (${window.TCGRUNUI?window.TCGRUNUI.albumStats().o:'…'}/${T.canonCards().filter(T.playable).length})</button><button class="btn alt" id="mUp">⭐ Mejoras (${SAVE.stars||0})</button><button class="btn alt" id="mHelp">❓ Cómo se juega</button><a class="btn ghost" href="index.html" style="text-align:center;text-decoration:none">← Volver al portal</a></div>
- <p class="sub">Aventuras ganadas ${SAVE.runWins||0}/${SAVE.runs||0} · Mejor piso ${(SAVE.bestFloor||0)?SAVE.bestFloor+1:0} · Récord ${SAVE.bestScore||0}</p>
  <div class="foot">Proyecto de fans sin fines de lucro. Pokémon y las cartas del Juego de Cartas Coleccionables Pokémon son © Nintendo / Creatures Inc. / GAME FREAK inc.</div>`);
  $('mRun').onclick=()=>window.TCGRUNUI.home();$('mColl').onclick=()=>window.TCGRUNUI.album();$('mUp').onclick=()=>window.TCGRUNUI.upgrades();$('mHelp').onclick=help}
 function help(){overlay(`<h2>Cómo se juega</h2><div class="rules"><ul>
@@ -106,7 +105,7 @@ function vsSplash(o){return new Promise(res=>{const v=o.vs||{};const tc=v.type?T
  setTimeout(()=>{ov.classList.add('out');setTimeout(()=>{ov.remove();res()},A.dur(380))},A.dur(1500))})}
 function setupPhase(){const G=ui.G;const P=G.p[ME];const basics=P.hand.map((c,i)=>({c,i})).filter(x=>x.c.cat==='Pokemon'&&x.c.basic);
  const st={act:null,bench:[]};ui.setup=st;
- const draw=()=>{const o=overlay(`<h2>Prepara tu mesa</h2><p class="sub">Elige tu <b>Pokémon Activo</b>${st.act==null?'':' y hasta 3 en la <b>Banca</b>'}. Los demás Básicos se quedan en tu mano.</p><div class="coll" id="sg"></div><div style="margin-top:10px" class="col"><button class="btn ${st.act==null?'dis':''}" id="sd">Listo</button></div>`);
+ const draw=()=>{const o=overlay(`<h2>Prepara tu mesa</h2><p class="sub">Elige tu Pokémon Activo${st.act==null?'':' y hasta 3 en la Banca'}.</p><div class="coll" id="sg"></div><div style="margin-top:10px" class="col"><button class="btn ${st.act==null?'dis':''}" id="sd">Listo</button></div>`);
   const g=$('sg');basics.forEach(x=>{const w=document.createElement('div');w.style.position='relative';const el=cardEl(x.c);const role=st.act===x.i?'ACTIVO':st.bench.includes(x.i)?'BANCA':'';
    if(role){const tg=document.createElement('div');tg.className='tag';tg.style.cssText='top:4px;left:4px;background:var(--gold);color:#222';tg.textContent=role;w.appendChild(tg);el.classList.add('glow')}
    el.onclick=()=>{if(st.act===x.i){st.act=null;st.bench=[]}else if(st.bench.includes(x.i))st.bench=st.bench.filter(i=>i!==x.i);else if(st.act==null)st.act=x.i;else if(st.bench.length<3)st.bench.push(x.i);draw()};

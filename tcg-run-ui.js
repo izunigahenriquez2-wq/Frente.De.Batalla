@@ -57,11 +57,11 @@ function home(){MU('menu');
   return}
  newScreen()}
 function newScreen(){let sel=SAVE.runDeck;let df=SAVE.runDiff;let asc=Math.min(SAVE.runAsc||0,SAVE.ascMax||0);
- const draw=()=>{const ds=T.PRESETS;overlay(`<h2>Nueva aventura</h2><p class="sub">Elige tu mazo inicial. Recorre 2 actos de ${RUN.FLOORS} pisos, mejora tu mazo con cartas reales y reliquias, y derrota al líder y al campeón.</p>
+ const draw=()=>{const ds=T.PRESETS;overlay(`<h2>Nueva aventura</h2>
   <div class="decks">${ds.map(p=>{const d=T.buildPreset(p);const star=d.find(c=>c.cat==='Pokemon'&&c.ex)||d.find(c=>c.cat==='Pokemon'&&c.stg===2)||d[0];return`<div class="dk ${p.id===sel?'on':''}" data-id="${p.id}">${ei(p.type)}<div>${esc(p.name)}</div><div class="cardsm" data-c="${star.id}"></div></div>`}).join('')}</div>
   <div class="seg">${RUN.DIFF.map((d,i)=>`<button class="btn alt ${df===i?'':'ghost'}" data-d="${i}">${d.n}<br><small>${d.lives} vidas</small></button>`).join('')}</div>
   ${SAVE.ascMax>0?`<div class="seg" style="align-items:center"><button class="btn alt ghost" id="am">−</button><div class="sub" style="flex:3;margin:0;text-align:center"><b>Ascensión ${asc}</b><br><small>${esc(RUN.ASC[asc])}</small></div><button class="btn alt ghost" id="ap">+</button></div>`:''}
-  <p class="sub" style="margin:2px 0 8px">⭐ ${SAVE.stars} · Aventuras ganadas ${SAVE.runWins}/${SAVE.runs} · mejor piso ${SAVE.bestFloor+(SAVE.bestFloor?1:0)||0}</p>
+ 
   <div class="col"><button class="btn" id="go">🗺 ¡Comenzar!</button><button class="btn alt" id="up">⭐ Mejoras permanentes</button><button class="btn ghost" id="dv">Ver lista del mazo</button><button class="btn ghost" id="bk">Volver</button></div>`);
   document.querySelectorAll('.cardsm').forEach(e=>e.appendChild(cardEl(T.DB[e.dataset.c])));
   document.querySelectorAll('.dk').forEach(e=>e.onclick=()=>{sel=e.dataset.id;SAVE.runDeck=sel;save();draw()});
@@ -128,7 +128,7 @@ function relicReward(head,info){MU('map');resetBoard();closeOv();const r=R.rewar
  relicPick(r.relics,'',id=>{RUN.takeRelic(R,id);persist();toast('Reliquia obtenida',1300);rewardScreen()})}
 function actScreen(head,info){MU('map');resetBoard();closeOv();const a=R.actInfo;
  overlay(`${head?`<div class="logo" style="font-size:28px">${head}</div><p class="sub">${info||''}</p>`:''}<div class="logo" style="font-size:24px">🏆 ¡ACTO ${R.act||1} SUPERADO!<small>+${a.coins} 🪙 · recuperas todas tus vidas</small></div>
-  <p class="sub">Elige una reliquia para el Acto ${(R.act||1)+1}. Los rivales serán más fuertes y los campeones traen rasgos especiales.</p>
+  
   <div class="rgrid">${a.relics.map(id=>`<div class="rcol">${relCard(id)}<button class="btn" data-rl="${id}">Llevármela</button></div>`).join('')}</div>`);
  A.snd.win();A.confetti&&A.confetti();
  relicPick(a.relics,'',id=>{RUN.nextAct(R,id);persist();toast('¡Comienza el Acto '+R.act+'!',1600);mapScreen()})}
@@ -148,7 +148,7 @@ function rewardScreen(head,info){MU('map');resetBoard();closeOv();const r=R.rewa
 /* ---------- tienda ---------- */
 function shopScreen(){MU('shop');resetBoard();closeOv();const s=R.shop;
  const redo=()=>shopScreen();
- overlay(`${statusBar()}<h2 style="text-align:center">🛒 Tienda</h2><p class="sub">Compra cartas y reliquias, cura una vida o quita cartas flojas.${RUN.has(R,'disc')?' <b>💳 −25%</b>':''}</p>
+ overlay(`${statusBar()}<h2 style="text-align:center">🛒 Tienda</h2><p class="sub">${RUN.has(R,'disc')?' <b>💳 −25%</b>':''}</p>
   <div class="rgrid s5">${s.items.map((it,i)=>{const c=T.DB[it.id],pr=RUN.itemPrice(R,it);return`<div class="rcol ${it.sold?'sold':''}">${cardTag(c)}<button class="btn ${it.sold||R.coins<pr?'dis':''}" data-b="${i}">${it.sold?'Vendida':'🪙 '+pr}</button></div>`}).join('')}</div>
   ${s.relic?`<div class="rcol relshop ${s.relic.sold?'sold':''}" style="margin-top:8px">${relCard(s.relic.id)}<button class="btn ${s.relic.sold||R.coins<RUN.relicPrice(R,s.relic)?'dis':''}" id="sbr">${s.relic.sold?'Vendida':'🎁 Reliquia · 🪙 '+RUN.relicPrice(R,s.relic)}</button></div>`:''}
   <div class="col" style="margin-top:8px"><button class="btn alt ${s.mutUsed||R.coins<RUN.mutPrice(R)?'dis':''}" id="sm">🧬 Mutar un Pokémon · 🪙 ${RUN.mutPrice(R)}${s.mutUsed?' (usado)':''}</button><button class="btn alt ${s.healUsed||R.lives>=R.maxLives||R.coins<RUN.healPrice(R)?'dis':''}" id="sh">♥ Curar 1 vida · 🪙 ${RUN.healPrice(R)}</button>
@@ -166,7 +166,7 @@ function shopScreen(){MU('shop');resetBoard();closeOv();const s=R.shop;
 
 /* ---------- descanso ---------- */
 function restScreen(){MU('rest');resetBoard();closeOv();const evo=RUN.evolveOptions(R);const full=R.lives>=R.maxLives;
- overlay(`${statusBar()}<h2 style="text-align:center">🏕️ Descanso</h2><p class="sub">Elige una opción para esta parada.</p>
+ overlay(`${statusBar()}<h2 style="text-align:center">🏕️ Descanso</h2>
   <div class="col"><button class="btn" id="r1">♥ ${full?'Descansar (+20 🪙, vidas al máximo)':'Descansar: recuperas 1 vida'}</button>
   <button class="btn alt ${R.deck.length<=RUN.MINDECK?'dis':''}" id="r2">🗑 Quitar una carta del mazo</button>
   <button class="btn alt ${evo.length?'':'dis'}" id="r3">✨ Entrenar: evolucionar un Pokémon del mazo${evo.length?'':' (ninguno puede)'}</button></div>`);
@@ -211,7 +211,7 @@ const mutTxt=m=>[...(m||'')].map(k=>RUN.MUTS[k]?RUN.MUTS[k].ic+' '+RUN.MUTS[k].n
 function mutFlow(store,apply,back){
  pickFromDeck('¿Qué Pokémon quieres mutar?',(c,i)=>RUN.canMutate(R,i),back,idx=>{const opts=RUN.mutOptions(R,idx,store);persist();const c=T.DB[R.deck[idx]];
   if(!opts.length){toast('Sin mutaciones posibles',1300);return back()}
-  overlay(`<h2>🧬 Elige la mutación</h2><p class="sub">${esc(c.name.es||c.name.en)}${c.mut?' · ya tiene: '+esc(mutTxt(c.mut)):''}. Máximo 2 mutaciones por carta; es permanente.</p>
+  overlay(`<h2>🧬 Elige la mutación</h2><p class="sub">${esc(c.name.es||c.name.en)}${c.mut?' · ya tiene: '+esc(mutTxt(c.mut)):''}.</p>
    <div class="rgrid" style="margin-bottom:8px"><div class="rcol">${cardTag(c)}</div></div>
    <div class="ups">${opts.map(k=>`<div class="upr"><div class="upi">${RUN.MUTS[k].ic}</div><div class="upd"><b>${esc(RUN.MUTS[k].n)}</b><br><small>${esc(RUN.MUTS[k].d)}</small></div><button class="btn" data-m="${k}">Mutar</button></div>`).join('')}</div>
    <div class="col" style="margin-top:8px"><button class="btn ghost" id="bk">Volver</button></div>`);
@@ -219,15 +219,15 @@ function mutFlow(store,apply,back){
 
 /* ---------- mazo ---------- */
 function deckList(back){const g=groups();
- overlay(`<h2>Tu mazo · ${R.deck.length} cartas</h2><p class="sub">Máx. ${RUN.MAXCOPY} copias por nombre · mínimo ${RUN.MINDECK} cartas.</p><div class="coll">${g.map(x=>`<div style="position:relative"><div class="cc" data-c="${x.id}"></div><b class="cnt">×${x.n}</b></div>`).join('')}</div><div style="margin-top:10px"><button class="btn ghost" id="bk">Volver</button></div>`);
+ overlay(`<h2>Tu mazo · ${R.deck.length} cartas</h2><div class="coll">${g.map(x=>`<div style="position:relative"><div class="cc" data-c="${x.id}"></div><b class="cnt">×${x.n}</b></div>`).join('')}</div><div style="margin-top:10px"><button class="btn ghost" id="bk">Volver</button></div>`);
  fillCards(()=>deckList(back));$('bk').onclick=back}
 function pickFromDeck(title,filt,back,cb,single){const g=groups().filter(x=>filt(T.DB[x.id],x.i));
- overlay(`<h2>${esc(title)}</h2><p class="sub">(pulsa «Elegir» bajo la carta; toca la imagen para verla).</p><div class="rgrid s5">${g.map(x=>`<div class="rcol"><div style="position:relative">${cardTag(T.DB[x.id])}<b class="cnt">×${x.n}</b></div><button class="btn alt" data-p="${x.i}">Elegir</button></div>`).join('')}</div><div style="margin-top:10px"><button class="btn ghost" id="bk">Volver</button></div>`);
+ overlay(`<h2>${esc(title)}</h2><div class="rgrid s5">${g.map(x=>`<div class="rcol"><div style="position:relative">${cardTag(T.DB[x.id])}<b class="cnt">×${x.n}</b></div><button class="btn alt" data-p="${x.i}">Elegir</button></div>`).join('')}</div><div style="margin-top:10px"><button class="btn ghost" id="bk">Volver</button></div>`);
  fillCards(()=>pickFromDeck(title,filt,back,cb,single));
  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{closeOv();cb(+b.dataset.p)});$('bk').onclick=back}
 
 /* ---------- mejoras permanentes (estrellas) ---------- */
-function upgrades(back){const draw=()=>{overlay(`<h2>⭐ Mejoras permanentes</h2><p class="sub">Ganas estrellas al terminar cada aventura (más si ganas o subes de ascensión). Tienes <b>${SAVE.stars} ⭐</b>.</p>
+function upgrades(back){const draw=()=>{overlay(`<h2>⭐ Mejoras permanentes</h2><p class="sub">Tienes <b>${SAVE.stars} ⭐</b>.</p>
   <div class="ups">${Object.keys(RUN.UPS).map(k=>{const u=RUN.UPS[k],l=SAVE.up[k]||0,mx=l>=u.max,c=u.cost[l];return`<div class="upr"><div class="upi">${u.ic}</div><div class="upd"><b>${esc(u.n)}</b> <span class="pips">${'●'.repeat(l)}${'○'.repeat(u.max-l)}</span><br><small>${esc(l?u.d(l):u.d(1))}${!mx&&l?'<br>Siguiente: '+esc(u.d(l+1)):''}</small></div><button class="btn ${mx||SAVE.stars<c?'dis':''}" data-u="${k}">${mx?'Máx.':c+' ⭐'}</button></div>`}).join('')}</div>
   <div class="col" style="margin-top:8px"><button class="btn ghost" id="bk">Volver</button></div>`);
   document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const k=b.dataset.u,u=RUN.UPS[k],l=SAVE.up[k]||0;if(l>=u.max)return;const c=u.cost[l];if(SAVE.stars<c)return toast('Te faltan estrellas',1200);
