@@ -22,10 +22,13 @@ window.ECOS_BUILD15=function(A){
   hit:['Normal',[['crest_normal',{dmg:.08,hp:.08}],['silk_scarf',{speed:.08,onKillCd:.4}],['scope_lens',{crit:.1,execute:.2}]]],
   psychic:['Psíquico',[['crest_psychic',{skill:.15,mp:.12}],['psy_ring',{cdr:.08,armor:.05}],['twisted_spoon',{execute:.25,mpRegen:1}]]]};
  const JOB={
-  guardian:['Guardián',[['hard_stone',{hp:.12,armor:.05}],['iron_horn',{dmg:.08,lowHp:.2}],['focus_band',{armor:.07,regenPct:.004}]]],
-  striker:['Atacante',[['choice_band',{dmg:.1,speed:.04}],['gold_fang',{crit:.08,execute:.2}],['crest_fighting',{vsBoss:.2,vsElite:.2}]]],
+  guardian:['Tanque',[['hard_stone',{hp:.12,armor:.05}],['shell_armor',{hp:.14,armor:.06}],['crest_steel',{armor:.08,dmg:.04}]]],
+  striker:['Luchador',[['choice_band',{dmg:.1,speed:.04}],['gold_fang',{crit:.08,execute:.2}],['crest_fighting',{vsBoss:.2,vsElite:.2}]]],
+  engineer:['Carry',[['protein',{dmg:.1,crit:.04}],['dragon_scale',{dmg:.07,execute:.15}],['meteorite',{skill:.1,crit:.06}]]],
+  assassin:['Asesino',[['crest_dark',{crit:.1,execute:.15}],['carbos',{speed:.1,cdr:.04}],['crest_ghost',{speed:.06,dmg:.07}]]],
+  mage:['Mago',[['mind_crown',{skill:.15,mp:.1}],['griseous_orb',{skill:.1,cdr:.07}],['moon_stone',{mp:.15,mpRegen:1}]]],
   support:['Apoyo',[['orb_heal',{heal:.15,mpRegen:1}],['shell_bell',{onKillHeal:.03,leech:.03}],['soothe_bell',{cdr:.08,skill:.1}]]],
-  explorer:['Explorador',[['explorer_medal',{xp:.15,crit:.05}],['sky_ribbon',{speed:.08,cdr:.05}],['travel_pack',{dmg:.06,xp:.1}]]]};
+  chronomancer:['Control',[['ice_cube',{cdr:.1,skill:.06}],['pink_cube',{cdr:.08,hp:.06}],['miracle_seed',{regenPct:.005,skill:.08}]]]};
  const GEN=[['blast_seed',{dmg:.07}],['sitrus_berry',{hp:.1}],['gold_wings',{speed:.06}],['xray_specs',{crit:.06}],['quick_claw',{cdr:.06}],['coral_scarf',{armor:.05}],['honeycomb',{leech:.04}],['lucky_egg',{xp:.12}],['leftovers',{regenPct:.003,mpRegen:.5}],['thorn_gold',{splash:.2}],['echo_note',{chain:.25}],['dark_specs',{vsElite:.25}],['thorn_night',{execute:.18}],['amulet_coin',{onKillHeal:.015,dmg:.04}]];
  for(const [kd,[tg,list]] of Object.entries(KIND))list.forEach(([k,m],i)=>{SV['sv_'+kd+i]={id:'sv_'+kd+i,name:nm(k),ik:k,tag:tg,mod:m,kind:kd};});
  for(const [jb,[tg,list]] of Object.entries(JOB))list.forEach(([k,m],i)=>{SV['sv_'+jb+i]={id:'sv_'+jb+i,name:nm(k),ik:k,tag:tg,mod:m,job:jb};});
