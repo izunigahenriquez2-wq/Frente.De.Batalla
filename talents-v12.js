@@ -115,11 +115,12 @@ window.ECOS_TALENTS12=function(A){
   let nearest=1e9,best=null,bs=0;for(const p of A.players)if(!p.down&&!p.disconnected)nearest=Math.min(nearest,dist(e,p));
   for(const p of A.players){if(p.down||p.disconnected)continue;const th=agg(p).threat||0;if(!th)continue;const d=dist(e,p);if(d<420&&d<nearest+120+150*Math.min(3,th)&&th>bs){bs=th;best=p;}}
   return best;};}
- // ---------- técnica de clase ----------
- if(API&&API.classEffect){const ce=API.classEffect;API.classEffect=function(a,m){
+ // ---------- talentos sobre las habilidades C y R del héroe (antes: técnica de clase) ----------
+ // hook(a,m,run): ejecuta la habilidad `run` y aplica por encima los efectos r* del árbol de talentos.
+ A.tal12={agg,hook(a,m,run){
   const f=agg(a),sp=a.skillPower,hp=a.healPower,before=new Set(A.v4.helpers);
   if(f.rpow){a.skillPower=(sp||1)*(1+f.rpow);a.healPower=(hp||1)*(1+f.rpow);}
-  try{ce.call(this,a,m);}finally{a.skillPower=sp;a.healPower=hp;}
+  try{run();}finally{a.skillPower=sp;a.healPower=hp;}
   const foes=A.enemies.filter(e=>e.hp>0&&dist(a,e)<300),team=A.active().filter(b=>dist(a,b)<320);
   if(f.rStun)for(const e of foes)status(e,'stun',f.rStun);
   if(f.rSlow)for(const e of foes)status(e,'slow',f.rSlow);
@@ -127,10 +128,10 @@ window.ECOS_TALENTS12=function(A){
   for(const b of team){if(f.rShield)b.shield=Math.max(b.shield||0,f.rShield);if(f.rHeal)b.hp=Math.min(b.max,b.hp+b.max*f.rHeal*(hp||1));if(f.rHaste)b.haste=Math.max(b.haste||0,f.rHaste);}
   for(const h of A.v4.helpers)if(!before.has(h)&&h.owner===a.pid&&(h.turret||h.echo)){if(f.helperPow&&h.damage!=null)h.damage*=1+f.helperPow;if(f.helperLife)h.life*=1+f.helperLife;}
   if(!a._twice){
-   if(f.rcdr)a.rskill=Math.max(0,(a.rskill||0)*(1-Math.min(.6,f.rcdr)));
-   if(f.rTwice)later.push({t:.7,fn:()=>{if(a.down||a.disconnected)return;a._twice=true;try{API.classEffect(a,m)}finally{a._twice=false}}});
+   if(f.rcdr){const k=m.slug||m.name,cd=a.moveCD;if(cd){if(cd[k]>0)cd[k]*=1-Math.min(.6,f.rcdr);if(cd['name:'+m.name]>0)cd['name:'+m.name]*=1-Math.min(.6,f.rcdr);}}
+   if(f.rTwice)later.push({t:.7,fn:()=>{if(a.down||a.disconnected)return;a._twice=true;try{A.tal12.hook(a,m,run)}finally{a._twice=false}}});
   }
- };}
+ }};
  // ---------- fichas de nodo ----------
  const R1=v=>Math.round(v*10)/10;
  function fmt(f,rank){

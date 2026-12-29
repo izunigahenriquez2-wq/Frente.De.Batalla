@@ -81,6 +81,7 @@ window.ECOS_HEROES16_PLUGIN=function(A){
  // Movimientos de especie
  const oldSM=A.v8.speciesMoves;A.v8.speciesMoves=function(a){const h=heroOf(a);return h?h.moves.map(m=>({...m})):oldSM.call(this,a);};
  // La técnica de clase (ranura 3) desaparece
+ if(A.tal12&&A.v14.run){const oldRun=A.v14.run;A.v14.run=function(a,m){if(!heroOf(a)||!A.tal12)return oldRun.call(this,a,m);return A.tal12.hook(a,m,()=>oldRun.call(this,a,m));};}
  const oldTune=A.v14.tune;A.v14.tune=function(a,list){const r=oldTune?oldTune.call(this,a,list):list;if(heroOf(a)){r[3]=null;for(let i=6;i<r.length;i++)r[i]=null;}return r;};
  const oldUse=A.useItem;A.useItem=function(a,key){const it=RPG_ITEMS[key];if(it&&it.technique&&heroOf(a)){A.toast('Cada héroe usa solo sus propias habilidades.');return;}return oldUse.call(this,a,key);};
  // Jugador: rol fijo, sin naturaleza ni evolución
