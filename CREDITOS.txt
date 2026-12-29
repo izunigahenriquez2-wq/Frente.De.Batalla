@@ -143,3 +143,5 @@ Modo inspirado en las mecánicas de PokéSurvivor y Vampire Survivors (ataques a
 
 Frente TCG (tcg.html)
 Prototipo de duelos inspirado en las reglas de Pokémon TCG Pocket. Datos de cartas (nombres, ataques, efectos) tomados de TCGdex (https://github.com/tcgdex/cards-database, MIT) y de flibustier/pokemon-tcg-pocket-database; las imágenes de las cartas se cargan desde assets.tcgdex.net. Las cartas, ilustraciones y marcas pertenecen a Nintendo, Creatures, GAME FREAK y The Pokémon Company. Proyecto de aficionados, gratuito y sin fines de lucro. Código propio (tcg-core.js, tcg-ai.js, tcg-ui.js, tcg-fx-parse.js; datos generados con tools/gen_tcg_cards.js). Sets incluidos: Genetic Apex, Mythical Island, Promos-A, Space-Time Smackdown, Triumphant Light, Shining Revelry, Celestial Guardians, Extradimensional Crisis, Eevee Grove, Wisdom of Sea and Sky y Secluded Springs.
+
+PMDCollab/SpriteCollab: sprites y retratos de Garchomp, Gabite, Gible, Salamence, Shelgon, Bagon, Sceptile, Weavile y Sneasel (créditos en assets/actors/<id>/credits.txt).
