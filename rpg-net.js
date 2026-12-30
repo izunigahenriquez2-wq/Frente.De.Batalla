@@ -4,7 +4,7 @@ const PROTOCOL=11;
 const N={role:'none',peer:null,links:new Map(),roster:[],code:'',id:'host',running:false,callbacks:{},lastInput:0,resumeToken:'',profileData:null};
 // Tokens are private to each data channel. Never include them in lobby or world broadcasts.
 const sessions=new Map();
-const safeProfile=p=>({base:window.KANTO_DEX?.[+p?.base]?.buyable?+p.base:25,job:!!window.RPG_CLASSES?.[p?.job]?p.job:'striker',name:String(p?.name||'Explorador').replace(/[<>]/g,'').slice(0,18)});
+const safeProfile=p=>({base:window.KANTO_DEX?.[+p?.base]?.buyable?+p.base:25,job:!!window.RPG_CLASSES?.[p?.job]?p.job:'striker',name:String(p?.name||'Explorador').replace(/[<>]/g,'').slice(0,18),shiny:!!p?.shiny,nature:window.ECOS_NATURE_BY?.[p?.nature]?p.nature:'seria'});
 const options=()=>({debug:0,...(window.ECOS_PEER_CONFIG||{})});
 const token=()=>window.crypto?.randomUUID?.()||Array.from({length:4},()=>Math.random().toString(36).slice(2)).join('');
 N.on=c=>N.callbacks=c;
@@ -45,10 +45,10 @@ N.host=profile=>{
    }else if(welcomed&&N.links.get(pid)===link){
     if(!N.running&&m.type==='profile'){const p=N.roster.find(p=>p.pid===pid);if(p){p.profile=safeProfile(m.profile);p.ready=false;N.lobby();}}
     else if(!N.running&&m.type==='ready'){const p=N.roster.find(p=>p.pid===pid);if(p){p.ready=!!m.ready;N.lobby();}}
-    else if(m.type==='input'){const mask=Number.isInteger(m.mask)?m.mask&4095:0;N.callbacks.input?.(pid,mask);}
+    else if(m.type==='input'){const mask=Number.isInteger(m.mask)?m.mask&8191:0;N.callbacks.input?.(pid,mask);}
     else if(m.type==='action'){
      const now=Date.now();recent=recent.filter(t=>now-t<1000);if(recent.length>=24)return;recent.push(now);
-     if(['item','equip','talent','evolve','branch','drop','transfer','event','cast','loadout','gate','path','learn','fuse','skyvisit'].includes(m.action))N.callbacks.action?.(pid,m.action,String(m.key||'').slice(0,120));
+     if(['item','equip','talent','evolve','branch','drop','transfer','event','cast','loadout','gate','path','learn','fuse','skyvisit','npc12','riskaltar','card','legfuse','recycle','upgrade','quick'].includes(m.action))N.callbacks.action?.(pid,m.action,String(m.key||'').slice(0,120));
     }
    }
   });

@@ -128,3 +128,30 @@ VERSIÓN 11 (baúl)
 Todo es material de aficionados sin fines de lucro; Pokémon © Nintendo / Creatures / Game Freak.
 
 Caras de diálogo de Miltank (assets/pmdface/241.png): hoja de retratos PMD aportada por el autor del proyecto (créditos de los artistas originales: PMDCollab/SpriteCollab).
+
+Skins shiny (assets/actors/2xxxx, assets/shiny): sprites animados de PMDCollab/SpriteCollab (CC BY-NC 4.0); los créditos de cada artista están en el credits.txt de cada carpeta de sprites.
+Articuno y Moltres de Galar, Mega Mewtwo Y y Giratina Origen: carpeta Ajustes aportada por el autor del proyecto (artistas originales: PMDCollab y Pokémon Ranger). Mew: PMDCollab.
+
+Hojas de la Guardería (pmd/<id>.png de 77 especies añadidas), sprites shiny de Beedrill, Dragonair, Articuno, Zapdos, Moltres, Mewtwo y Pichu, y previews animadas del selector: PMDCollab/SpriteCollab (https://github.com/PMDCollab/SpriteCollab). Los créditos de cada autor están en el credits.txt de cada carpeta assets/actors/200xx.
+
+Sprites Mega (Tactics): PMDCollab / SpriteCollab (https://github.com/PMDCollab/SpriteCollab), formas Mega de Charizard X, Lucario, Alakazam, Altaria, Gengar,
+Gardevoir, Houndoom, Medicham, Sableye y Mawile. Licencia CC BY-NC 4.0; los autores de cada sprite figuran en el archivo credits.txt de su carpeta en el repositorio.
+Convertidos con tools/gen_mega_sprites.py (recorte y atlas, sin modificar el dibujo).
+
+Ecos: Supervivientes (survivor.html)
+Modo inspirado en las mecánicas de PokéSurvivor y Vampire Survivors (ataques automáticos, cartas al subir de nivel, evolución de movimientos, objetos, jefes y portales legendarios). Código propio, sin copiar código de terceros. Sprites de Pokémon y efectos de ataque: PMDCollab SpriteCollab y RawAsset (ya incluidos en assets/). Pokémon pertenece a Nintendo, Game Freak y The Pokémon Company.
+
+Frente TCG (tcg.html)
+Prototipo de duelos inspirado en las reglas de Pokémon TCG Pocket. Datos de cartas (nombres, ataques, efectos) tomados de TCGdex (https://github.com/tcgdex/cards-database, MIT) y de flibustier/pokemon-tcg-pocket-database; las imágenes de las cartas se cargan desde assets.tcgdex.net. Las cartas, ilustraciones y marcas pertenecen a Nintendo, Creatures, GAME FREAK y The Pokémon Company. Proyecto de aficionados, gratuito y sin fines de lucro. Código propio (tcg-core.js, tcg-ai.js, tcg-ui.js, tcg-fx-parse.js; datos generados con tools/gen_tcg_cards.js). Sets incluidos: Genetic Apex, Mythical Island, Promos-A, Space-Time Smackdown, Triumphant Light, Shining Revelry, Celestial Guardians, Extradimensional Crisis, Eevee Grove, Wisdom of Sea and Sky y Secluded Springs.
+
+PMDCollab/SpriteCollab: sprites y retratos de Garchomp, Gabite, Gible, Salamence, Shelgon, Bagon, Sceptile, Weavile y Sneasel (créditos en assets/actors/<id>/credits.txt).
+
+Kenney (kenney.nl) · Particle Pack · CC0 · assets/kenney/particles
+Phaser 4 · MIT · vendor/phaser4.min.js
+
+Efectos visuales de Survivor (sprites):
+- Pixel Magic Effects v2.0 - Pixelwright Studio
+- Pixel Burst VFX (Elemental Spells) - dotplays
+- PixelSpark VFX - CC0
+- Super Pixel Effects Gigapack - Will Tice / unTied Games
+- Effect & FX Pixel All Free y FreeEnvironment - autor/licencia por confirmar

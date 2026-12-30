@@ -5,19 +5,20 @@ const STORE='ecosControls';
 const ACTIONS=[
  ['up','Mover arriba','Movimiento'],['down','Mover abajo','Movimiento'],['left','Mover a la izquierda','Movimiento'],['right','Mover a la derecha','Movimiento'],['dash','Esquivar','Movimiento'],
  ['attack','Ataque básico','Combate'],['skill1','Movimiento 1 (antes Q)','Combate'],['skill2','Movimiento 2 (antes E)','Combate'],['skill3','Técnica de clase (antes R)','Combate'],
- ['tm1','Técnica / MT 1','Combate'],['tm2','Técnica / MT 2','Combate'],['tm3','Técnica / MT 3','Combate'],['tm4','Técnica / MT 4','Combate'],['tm5','Técnica / MT 5','Combate'],['tm6','Técnica / MT 6','Combate'],
- ['interact','Interactuar · rescatar','Acciones'],['potion','Poción rápida','Acciones'],['ping','Señalar posición','Acciones'],['bag','Mochila','Interfaz'],['map','Mapa','Interfaz'],['book','Libro de técnicas','Interfaz']
+ ['tm1','Habilidad 3 de la especie','Combate'],['tm2','Definitiva (medidor lleno)','Combate'],['tm3','Técnica obtenida 1','Combate'],['tm4','Técnica obtenida 2','Combate'],['tm5','Técnica obtenida 3','Combate'],['tm6','Técnica obtenida 4','Combate'],
+ ['interact','Interactuar · rescatar','Acciones'],['potion','Poción rápida (curación equipada)','Acciones'],['throw','Arrojable rápido','Acciones'],['ping','Señalar posición','Acciones'],['bag','Mochila','Interfaz'],['map','Mapa','Interfaz'],['book','Libro de técnicas','Interfaz']
 ];
 const PRESETS={
- classic:{name:'Clásico',desc:'WASD, Espacio, Q/E/R y números 5–0 para las MT (como siempre).',map:{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',dash:'ShiftLeft',attack:'Space',skill1:'KeyQ',skill2:'KeyE',skill3:'KeyR',tm1:'Digit5',tm2:'Digit6',tm3:'Digit7',tm4:'Digit8',tm5:'Digit9',tm6:'Digit0',interact:'KeyF',potion:'KeyH',ping:'Backquote',bag:'KeyX',map:'KeyM',book:'KeyK'}},
- right:{name:'WASD + UIOP / JKLÑ',desc:'Mueves con WASD y atacas con la mano derecha: J K L Ñ para movimientos y U I O P para técnicas. Espacio y Shift se mantienen.',map:{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',dash:'ShiftLeft',attack:'Space',skill1:'KeyJ',skill2:'KeyK',skill3:'KeyL',tm1:'Semicolon',tm2:'KeyU',tm3:'KeyI',tm4:'KeyO',tm5:'KeyP',tm6:'Comma',interact:'KeyF',potion:'KeyH',ping:'Backquote',bag:'KeyX',map:'KeyM',book:'KeyB'}},
- arrows:{name:'Flechas + ASDF / ZXCV',desc:'Mueves con las flechas y atacas con la mano izquierda: A S D F para movimientos y Z X C V para técnicas. Espacio y Shift se mantienen.',map:{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',dash:'ShiftLeft',attack:'Space',skill1:'KeyA',skill2:'KeyS',skill3:'KeyD',tm1:'KeyF',tm2:'KeyZ',tm3:'KeyX',tm4:'KeyC',tm5:'KeyV',tm6:'KeyG',interact:'Enter',potion:'KeyQ',ping:'Backquote',bag:'KeyI',map:'KeyM',book:'KeyK'}}
+ dota:{name:'Dota · clic derecho + QWER',desc:'Mueves con el clic derecho (mantén para seguir el cursor; sobre un enemigo lo persigues y atacas). Q W E R son tus habilidades, A ataque, Espacio esquivar. Las flechas también mueven.',map:{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',dash:'Space',attack:'KeyA',skill1:'KeyQ',skill2:'KeyW',skill3:'KeyD',tm1:'KeyE',tm2:'KeyR',tm3:'Digit1',tm4:'Digit2',tm5:'Digit3',tm6:'Digit4',interact:'KeyF',potion:'KeyH',throw:'KeyG',ping:'Backquote',bag:'KeyX',map:'KeyM',book:'KeyB'}},
+ classic:{name:'Clásico',desc:'WASD, Espacio, Q/E/R, C habilidad 3 y V definitiva.',map:{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',dash:'ShiftLeft',attack:'Space',skill1:'KeyQ',skill2:'KeyE',skill3:'KeyR',tm1:'KeyC',tm2:'KeyV',tm3:'Digit5',tm4:'Digit6',tm5:'Digit7',tm6:'Digit8',interact:'KeyF',potion:'KeyH',throw:'Digit4',ping:'Backquote',bag:'KeyX',map:'KeyM',book:'KeyK'}},
+ right:{name:'WASD + UIOP / JKLÑ',desc:'Mueves con WASD y atacas con la mano derecha: J K L Ñ para movimientos y U I O P para habilidad 3, definitiva y técnicas. Espacio y Shift se mantienen.',map:{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',dash:'ShiftLeft',attack:'Space',skill1:'KeyJ',skill2:'KeyK',skill3:'KeyL',tm1:'KeyU',tm2:'KeyI',tm3:'KeyO',tm4:'KeyP',tm5:'Semicolon',tm6:'Comma',interact:'KeyF',potion:'KeyH',throw:'Digit4',ping:'Backquote',bag:'KeyX',map:'KeyM',book:'KeyB'}},
+ arrows:{name:'Flechas + ASDF / ZXCV',desc:'Mueves con las flechas y atacas con la mano izquierda: A S D F para movimientos y Z X C V para técnicas. Espacio y Shift se mantienen.',map:{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',dash:'ShiftLeft',attack:'Space',skill1:'KeyA',skill2:'KeyS',skill3:'KeyD',tm1:'KeyZ',tm2:'KeyX',tm3:'KeyC',tm4:'KeyV',tm5:'KeyF',tm6:'KeyG',interact:'Enter',potion:'KeyQ',throw:'KeyW',ping:'Backquote',bag:'KeyI',map:'KeyM',book:'KeyK'}}
 };
-const MASK=['up','down','left','right','attack','skill1','skill2','skill3','dash','interact','potion','ping'];
+const MASK=['up','down','left','right','attack','skill1','skill2','skill3','dash','interact','potion','ping','throw'];
 const TM=['tm1','tm2','tm3','tm4','tm5','tm6'];
 const RESERVED=['Escape','Tab','MetaLeft','MetaRight','ContextMenu'];
 const ids=ACTIONS.map(a=>a[0]);
-let preset='classic',custom={...PRESETS.classic.map},version=0;
+let preset='dota',custom={...PRESETS.dota.map},version=0;
 try{const s=JSON.parse(localStorage.getItem(STORE));if(s){if(s.preset==='custom'||PRESETS[s.preset])preset=s.preset;if(s.custom&&ids.every(k=>typeof s.custom[k]==='string'))custom={...s.custom};}}catch{}
 const map=()=>preset==='custom'?custom:PRESETS[preset].map;
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify({preset,custom}));}catch{}version++;window.dispatchEvent(new Event('ecos-controls'));};

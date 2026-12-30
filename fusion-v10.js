@@ -45,7 +45,7 @@ window.ECOS_FUSION10=function(A){
   a.bag[x]--;if(x!==y)a.bag[y]--;else a.bag[x]--;
   for(const k of new Set([x,y]))if((a.bag[k]||0)<=0&&a.gear.includes(k))a.gear.splice(a.gear.indexOf(k),1);
   a.bag[rec]=(a.bag[rec]||0)+1;
-  if(wasEquipped&&a.gear.length<3&&(!I[rec].jobs||I[rec].jobs.includes(a.job)))a.gear.push(rec);
+  if(wasEquipped&&a.gear.length<(window.ECOS_GEAR_MAX||3)&&(!I[rec].jobs||I[rec].jobs.includes(a.job)))a.gear.push(rec);
   A.stats(a);A.fx('star',a.x,a.y,2.2,.7);A.toast(a.name+' fusionó '+I[x].name+' y '+I[y].name+': '+I[rec].name+'.');
   return true;
  };
@@ -58,7 +58,7 @@ window.ECOS_FUSION10=function(A){
  // ----- panel de fusión -----
  let sel=[],pid=null,sig='';
  const actor=()=>A.players.find(p=>p.pid===pid)||A.me();
- const candidates=a=>Object.entries(a.bag).filter(([k,n])=>n>0&&I[k]?.type==='gear'&&!I[k].fused);
+ const candidates=a=>Object.entries(a.bag).filter(([k,n])=>n>0&&I[k]?.type==='gear'&&!I[k].fused&&!I[k].inst);
  const mkSig=a=>JSON.stringify([a.pid,a.bag,a.gear,sel]);
  function render(force){
   const a=actor();if(!a)return;const s=mkSig(a);if(!force&&s===sig)return;sig=s;
@@ -88,7 +88,7 @@ window.ECOS_FUSION10=function(A){
   old.bagView();
   if(A.uiMode==='fusion')return;
   const row=document.querySelector('#overlay .equipRow');
-  if(row&&!$('fuseOpen'))row.insertAdjacentHTML('afterend','<div class="actions fuseOpenRow"><button id="fuseOpen">⚗ Fusionar objetos</button></div>');
+  if(row&&!$('fuseOpen'))row.insertAdjacentHTML('afterend','<div class="actions fuseOpenRow"><button id="fuseOpen">Fusionar objetos</button></div>');
   const b=$('fuseOpen');if(b)b.onclick=open;
  };
  // Refresca el panel si cambia la mochila (online) y lo mantiene abierto.

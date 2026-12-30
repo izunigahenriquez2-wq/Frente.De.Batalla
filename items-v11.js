@@ -51,6 +51,7 @@
  gear('griseous_orb','Orbe Griseo','explorer_medal',{leech:.1,skill:.15},U);
  gear('mind_crown','Corona Mental','psy_ring',{skill:.25,mana:.2},U);
  gear('ironjaw_hook','Garfio de IronJaw','thorn_iron',{damage:.22,leech:.08},U);I.ironjaw_hook.icon='n_gold_fang';
+ gear('ironjaw_chest','Cofre del Capitán IronJaw','gold_gem',{damage:.18,crit:.14,xp:.25,leech:.06,armor:.08},U);I.ironjaw_chest.icon='n_gold_fang';
  gear('pirate_hat','Parche Pirata','dark_specs',{crit:.12,xp:.2,damage:.06},U);I.pirate_hat.icon='black_glasses';
  gear('charcoal','Carbón','rock_brown',{damage:.12},{...U,jobs:undefined});I.charcoal.type='gear';
  gear('twisted_spoon_g','Cuchara Torcida','moon_stone',{skill:.14},U);I.twisted_spoon_g.icon='twisted_spoon';
@@ -72,6 +73,7 @@
  use('blue_flask','Pócima Azul','blue_flask','Recupera 60 PS y 60 PM.',{heal:60,mp:60});common.push('blue_flask');
  use('moomoo_milk','Leche Mu-Mu','golden_flask','Cura el 60 % de PS y limpia estados a todo el equipo cercano.',{ratio:.6,cleanse:true,team:420});I.moomoo_milk.icon='n_blue_flask';
  use('blast_seed','Semilla Explosiva','blast_seed','Lanza una explosión sobre el enemigo más cercano: gran daño en área.',{blast:{r:150,mul:3.2,range:560}});common.push('blast_seed');
+ use('noise_horn','Cuerno Estruendo','iron_horn','Un estruendo que interrumpe a un jefe que huye o duerme: lo aturde, evita que se cure y te recompensa. Guárdalo para ese momento.',{noise:{r:1400}});common.push('noise_horn');
  use('sleep_seed','Semilla Somnífera','sleep_seed','Duerme 6 s a los enemigos cercanos (no afecta a jefes).',{sleep:{r:230,t:6}});common.push('sleep_seed');
  use('thorn_green','Espina Venenosa','thorn_green','Lanzable: hiere al enemigo más cercano y lo envenena.',{throw:{mul:1.4,status:'poison',t:6}});common.push('thorn_green');
  use('thorn_pink','Espina Aturdidora','thorn_pink','Lanzable: hiere al enemigo más cercano y lo aturde 2 s.',{throw:{mul:1.2,status:'stun',t:2}});
@@ -136,12 +138,13 @@ window.ECOS_ITEMS11_INIT=function(A){
   const it=I[key];
   if(c.perm){a.perm??={};const n=a.perm[c.perm]||0;if(n>=CAP){A.toast('Ya alcanzaste el máximo de esta mejora ('+CAP+').');return false;}a.perm[c.perm]=n+1;A.stats(a);A.fx('star',a.x,a.y,2.2,.6);A.toast(a.name+': '+it.name+' · mejora permanente '+(n+1)+'/'+CAP+'.');return true;}
   if(c.coins){for(const b of A.players)if(b===a)b.coins+=c.coins;A.fx('star',a.x,a.y,1.6,.5);A.toast('+'+c.coins+' monedas.');return true;}
-  if(c.chest){const got=[];if(c.chest==='cons')for(let i=0;i<3;i++)got.push(pickOf(X.common.filter(k=>!k.startsWith('gummi'))));else if(c.chest==='gear')got.push(pickOf(gearPool()));else{got.push(pickOf(X.rare),pickOf(X.rareUse));a.coins+=80;}for(const k of got)give(a,k);A.fx('star',a.x,a.y,2.4,.7);A.toast(a.name+' abrió el cofre: '+got.map(k=>I[k].name).join(', ')+'.');return true;}
+  if(c.chest){const got=[];if(c.chest==='cons')for(let i=0;i<3;i++)got.push(pickOf(X.common.filter(k=>!k.startsWith('gummi'))));else if(c.chest==='gear')got.push(A.lootRoll?A.lootRoll('chest',undefined,{min:'m'}).key:pickOf(gearPool()));else{got.push(pickOf(X.rare),pickOf(X.rareUse));a.coins+=80;}for(const k of got)give(a,k);A.fx('star',a.x,a.y,2.4,.7);A.toast(a.name+' abrió el cofre: '+got.map(k=>I[k].name).join(', ')+'.');return true;}
   if(c.throw){const e=near(a,560);if(!e){A.toast('No hay enemigos a tiro.');return false;}const d=dmgOf(a,c.throw.mul);
    const list=c.throw.pierce?A.enemies.filter(x=>x.hp>0&&A.seen(x)&&dist(a,x)<640&&Math.abs(Math.atan2(x.y-a.y,x.x-a.x)-Math.atan2(e.y-a.y,e.x-a.x))<.22).slice(0,c.throw.pierce):[e];
    for(const x of list){A.hurt(x,d,a);if(c.throw.status)status(x,c.throw.status,c.throw.t);A.fx('hit',x.x,x.y,1.2,.3);}
    A.fire(a,Math.atan2(e.y-a.y,e.x-a.x),700,0,'star',a.x,a.y,{life:.25,size:.8,hostile:false});return true;}
   if(c.blast){const e=near(a,c.blast.range);if(!e){A.toast('No hay enemigos a tiro.');return false;}for(const x of area(e,c.blast.r))A.hurt(x,dmgOf(a,c.blast.mul),a);A.fx('smash',e.x,e.y,3.2,.5);A.fx('fire',e.x,e.y,3,.5);return true;}
+  if(c.noise){const ok=A.noiseBlast?.(a,c.noise.r);if(!ok)A.toast('Nada que interrumpir: úsalo cuando un jefe huya o duerma.');return !!ok;}
   if(c.sleep||c.slow){const k=c.sleep?'sleep':'slow',v=c[k],list=area(a,v.r);if(!list.length){A.toast('No hay enemigos cerca.');return false;}for(const x of list)status(x,k,v.t);A.fx(k==='sleep'?'s_sleep_zzz':'s_ice_crystals',a.x,a.y,3.4,.8);return true;}
   if(c.reveal){const g=A.g,tx=Math.floor(a.x/T),ty=Math.floor(a.y/T),r=c.reveal.r;for(let y=Math.max(0,ty-r);y<=Math.min(g.mh-1,ty+r);y++)for(let x=Math.max(0,tx-r);x<=Math.min(g.mw-1,tx+r);x++)if((x-tx)**2+(y-ty)**2<=r*r&&!(g.secret&&y>=g.secret.arena.y-1))g.fog[A.tileIndex(x,y)]=1;g.stairsKnown=true;for(const t of g.traps||[])t.revealed=true;A.fx('discharge',a.x,a.y,3.6,.8);A.toast('El orbe revela el piso.');return true;}
   if(c.buff){if(a.buff>c.buff-1){A.toast('Ya tienes ese efecto.');return false;}a.buff=c.buff;A.fx('star',a.x,a.y,2.6,.6);return true;}

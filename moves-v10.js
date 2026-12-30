@@ -14,7 +14,7 @@
  let nextId=1000;for(const m of Object.values(M))nextId=Math.max(nextId,(m.id||0)+1);
  for(const [slug,def] of Object.entries(D.moves)){const m=M[slug]||(M[slug]={id:nextId++});Object.assign(m,def);}
  const TEXT={melee:'Golpe de contacto rápido.',cleave:'Golpe de contacto en arco frente a ti.',dash:'Embestida de contacto: te lanzas hacia delante y golpeas lo que encuentres.',shot:'Proyectil a distancia.',beam:'Rayo penetrante en línea recta.',fan:'Abanico de proyectiles.',wave:'Ráfaga ancha de proyectiles.',cone:'Chorro continuo en cono.',field:'Impacto de área a tu alrededor.'};
- const STATUS={taunt:'Mofa: los enemigos cercanos solo te atacan a ti durante 4 s.',burn:'Quema a los enemigos cercanos: daño continuo durante 6 s.',curse:'Maldice a los enemigos cercanos: veneno y lentitud. Cuesta el 12 % de tus PS.',decoy:'Deja un peluche de sustituto: provoca a los enemigos cercanos y absorbe sus golpes durante 9 s.'};
+ const STATUS={taunt:'Mofa: los enemigos cercanos solo te atacan a ti durante 4 s.',burn:'Quema a los enemigos cercanos: daño continuo durante 6 s.',curse:'Maldice a los enemigos cercanos: veneno y lentitud. Cuesta el 12 % de tus PS.',decoy:'Deja un peluche de sustituto: provoca a los enemigos cercanos y absorbe sus golpes durante 9 s.',slow:'Debilita a los enemigos cercanos: los ralentiza durante unos segundos.',sleep:'Confunde a los enemigos cercanos: pierden el rumbo y fallan sus ataques durante unos segundos.'};
  for(const m of Object.values(M)){
   if(m.power>0&&TEXT[m.mode])m.desc=(m.category==='physical'?'Físico. ':'Especial. ')+TEXT[m.mode];
   if(STATUS[m.mode])m.desc=STATUS[m.mode];
@@ -75,15 +75,15 @@ window.ECOS_V10_INIT=function(A){
  function scan(a){
   if(a.disconnected)return;
   const k=a.kit||init(a),K=D.kits[a.id];
-  const queue=s=>{if(!k.seen.includes(s)&&s!==k.q&&s!==k.e){k.seen.push(s);a.learnQ.push(s);}};
+  const queue=s=>{if(!k.seen.includes(s))k.seen.push(s);}; // V14: ya no se ofrece sustituir Q/E; las técnicas nuevas llegan por cartas
   if(a.id!==k.sp){
    k.sp=a.id;if(K?.b)k.b=K.b;
    for(const [lv,s] of K?.l||[])if(lv<=a.level&&lv>a.level-9)queue(s);
-   k.lv=a.level;if(a.pid===A.myPid&&a.learnQ.length)A.toast(S[a.id].name+' puede aprender '+a.learnQ.length+' movimiento(s) nuevo(s).');
+   k.lv=a.level;
   }else if(a.level>k.lv){
    const before=a.learnQ.length;
    for(const [lv,s] of K?.l||[])if(lv>k.lv&&lv<=a.level)queue(s);
-   k.lv=a.level;if(a.pid===A.myPid&&a.learnQ.length>before)A.toast(a.name+' puede aprender '+M[a.learnQ[before]].name+'.');
+   k.lv=a.level;
   }
  }
  function learn(a,key){
