@@ -64,8 +64,7 @@ function build(sc){
  scene=sc;const cam=sc.cameras.main;cam.setBackgroundColor('#10212b');
  makeOverlay(sc);
  try{
-  const r=Phaser.Actions.AddEffectBloom(cam,{threshold:.62,blurRadius:3,blurSteps:4,blurQuality:0,blendAmount:.55});
-  bloom=r[0];
+  // sin bloom: los brillos de más no encajan con el estilo Pokémon
   grade=cam.filters.external.addColorMatrix();
   vig=cam.filters.external.addVignette(.5,.5,.78,.38);
  }catch(e){console.warn('SVGL filtros',e)}
@@ -83,7 +82,6 @@ function update(){
  ensureChunks(sc);
  // el lienzo 2D ya viene con la cámara aplicada: lo colocamos para que cubra la pantalla exacta
  ov.setPosition(cam.midPoint.x,cam.midPoint.y).setScale(1/z);tex.refresh();
- if(bloom)bloom.parallelFilters.active=st.q<2;
  if(vig)vig.strength=st.q<2?.38:.25;
 }
 

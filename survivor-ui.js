@@ -94,7 +94,7 @@ const WP=[];function weatherDraw(G,dt){const w=G.weather;if(w==='clear')return;
 function rrect(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
 function strip(name,x,y,size,frac,o){o=o||{};const im=FX.fxStrip(name);if(!im)return false;const h=im.m[0],n=im.m[1];const fr=o.loop?Math.floor(frac*n)%n:Math.min(n-1,Math.floor(frac*n));
  cx.save();if(o.al!=null)cx.globalAlpha=o.al;if(o.add)cx.globalCompositeOperation='lighter';cx.translate(x,y);if(o.rot)cx.rotate(o.rot);cx.drawImage(im,fr*h,0,h,h,-size/2,-size/2,size,size);cx.restore();return true}
-function glowDot(x,y,r,col,a){if(ui.q>=2&&r<40)return;cx.globalCompositeOperation='lighter';cx.globalAlpha=a;cx.drawImage(FX.glowSprite(col),x-r,y-r,r*2,r*2);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
+function glowDot(x,y,r,col,a){if(ui.q>=2&&r<40)return;cx.globalCompositeOperation='lighter';cx.globalAlpha=a*.4;cx.drawImage(FX.glowSprite(col),x-r,y-r,r*2,r*2);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
 
 /* ---------- render principal ---------- */
 function render(G,dt){ui.T+=dt;const T=ui.T,P=G.P;
