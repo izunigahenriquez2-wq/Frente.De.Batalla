@@ -1,0 +1,47 @@
+{
+  "schema": "pvfx.recipe/1",
+  "effect": "summons/runic-anchor-ring",
+  "revision": "sha256:340141635e6fbfa878d05473dab17ee789c2d3d5502cefabdbe4a4dd5e45f94e",
+  "renderer": "pvfx-fx/0.1.0+quickjs-ng-0.16.2+pixelfx-0.3.0-a841596",
+  "tier": "strict",
+  "seed": 20261582,
+  "options": {
+    "palette": [
+      "#08301e",
+      "#146e42",
+      "#26bd6c",
+      "#72f0a2",
+      "#ffe066",
+      "#e6faf0"
+    ],
+    "seed": 3174130359
+  },
+  "overrides": {
+    "seed": null,
+    "options": {
+      "palette": [
+        "#08301e",
+        "#146e42",
+        "#26bd6c",
+        "#72f0a2",
+        "#ffe066",
+        "#e6faf0"
+      ]
+    }
+  },
+  "profile": {
+    "schema": "pvfx.export-profile/0.3-dev",
+    "id": "profile.foundry-grid",
+    "sprite_sheet": {
+      "layout": "grid",
+      "columns": 8,
+      "trim": "none",
+      "padding": 0,
+      "extrude": 0,
+      "scale": 1,
+      "deduplicate": false
+    },
+    "manifest": true,
+    "warning_policy": "allow"
+  }
+}

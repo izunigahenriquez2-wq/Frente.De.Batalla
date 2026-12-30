@@ -1,0 +1,47 @@
+{
+  "schema": "pvfx.recipe/1",
+  "effect": "bullets/needle-dart",
+  "revision": "sha256:2e7e6de753817684df5055ef8d7d17c4c7a1cf1af23cfe6a042ba600a031e3ff",
+  "renderer": "pvfx-fx/0.1.0+quickjs-ng-0.16.2+pixelfx-0.3.0-a841596",
+  "tier": "strict",
+  "seed": 20261502,
+  "options": {
+    "palette": [
+      "#472208",
+      "#a85c14",
+      "#f0aa26",
+      "#ffe066",
+      "#fff4c2",
+      "#ffffff"
+    ],
+    "seed": 3200874264
+  },
+  "overrides": {
+    "seed": null,
+    "options": {
+      "palette": [
+        "#472208",
+        "#a85c14",
+        "#f0aa26",
+        "#ffe066",
+        "#fff4c2",
+        "#ffffff"
+      ]
+    }
+  },
+  "profile": {
+    "schema": "pvfx.export-profile/0.3-dev",
+    "id": "profile.foundry-grid",
+    "sprite_sheet": {
+      "layout": "grid",
+      "columns": 8,
+      "trim": "none",
+      "padding": 0,
+      "extrude": 0,
+      "scale": 1,
+      "deduplicate": false
+    },
+    "manifest": true,
+    "warning_policy": "allow"
+  }
+}

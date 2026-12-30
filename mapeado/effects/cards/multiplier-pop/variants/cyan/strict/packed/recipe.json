@@ -1,0 +1,46 @@
+{
+  "schema": "pvfx.recipe/1",
+  "effect": "cards/multiplier-pop",
+  "revision": "sha256:71992ec165a1e2a41af7e6bf0a72d13ed35d7ad314ca06604a739b2d7b071f3d",
+  "renderer": "pvfx-fx/0.1.0+quickjs-ng-0.16.2+pixelfx-0.3.0-a841596",
+  "tier": "strict",
+  "seed": 20261549,
+  "options": {
+    "palette": [
+      "#0c224d",
+      "#185cb5",
+      "#2eb8f2",
+      "#7ee6ff",
+      "#d1f6ff",
+      "#ffffff"
+    ],
+    "seed": 1514549682
+  },
+  "overrides": {
+    "seed": null,
+    "options": {
+      "palette": [
+        "#0c224d",
+        "#185cb5",
+        "#2eb8f2",
+        "#7ee6ff",
+        "#d1f6ff",
+        "#ffffff"
+      ]
+    }
+  },
+  "profile": {
+    "schema": "pvfx.export-profile/0.3-dev",
+    "id": "profile.foundry-packed",
+    "sprite_sheet": {
+      "layout": "packed",
+      "trim": "per_frame",
+      "padding": 1,
+      "extrude": 1,
+      "scale": 1,
+      "deduplicate": false
+    },
+    "manifest": true,
+    "warning_policy": "allow"
+  }
+}

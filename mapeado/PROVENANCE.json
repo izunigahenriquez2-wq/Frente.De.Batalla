@@ -1,0 +1,23 @@
+{
+  "schema": "pvfx.asset-pack-provenance/1",
+  "pack": "pvfx.foundry",
+  "version": "1.5.0",
+  "repository": "arcanite24/pixel-vfx-studio",
+  "commit": "fddb946a09c450e363390e107a8a7a5bb24ba27b",
+  "renderer": "pvfx-fx/0.1.0+quickjs-ng-0.16.2+pixelfx-0.3.0-a841596",
+  "profiles": {
+    "grid": "sha256:aac859d4c748d8e904c271c91c38a210cd915c8c2d22ce84bd1dc4a5d6f74542",
+    "packed": "sha256:e68339c4c6e594ef634927fe2045239d34c14f8f875c67b3fc25f655c5b3f646"
+  },
+  "variants_lock": "sha256:54fddfa0402591fdb5e711e046f4ce90300c551f02b2758656436063f47a131a",
+  "legacy": [
+    {
+      "version": "0.10.0",
+      "checksums_sha256": "sha256:7edf405d58c0b7e19040be948e76af7d3fab7482d9e3bf06887caffabf85e8eb"
+    },
+    {
+      "version": "1.4.0",
+      "checksums_sha256": "sha256:c90d0cd11af0ca89143b36ede41e66c64ad9ec4df619abecbefc135fddba8bf4"
+    }
+  ]
+}

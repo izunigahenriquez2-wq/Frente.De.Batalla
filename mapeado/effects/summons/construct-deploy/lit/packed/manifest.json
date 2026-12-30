@@ -1,0 +1,503 @@
+{
+  "schema": "pvfx.fx.export-manifest/1",
+  "profile": "profile.foundry-packed",
+  "program": "summons/construct-deploy",
+  "tier": "lit",
+  "renderer": "pvfx-fx/0.1.0+quickjs-ng-0.16.2+pixelfx-0.3.0-a841596",
+  "revision": "sha256:1a523437d6e8875ebf2110c13fb8df60bfbef745ab7c73b231449f77346721f0",
+  "clip_hash": "sha256:fd3fece9b94fa382d582feaf20e14d3e435531cef5aac18e3f1ce9aab4464e46",
+  "seed": 20261570,
+  "options": {
+    "seed": 2203452337
+  },
+  "overrides": {
+    "seed": null,
+    "options": {}
+  },
+  "loop_mode": "none",
+  "source_size": [
+    80,
+    80
+  ],
+  "pivot": [
+    40,
+    56
+  ],
+  "frames": [
+    {
+      "frame": 0,
+      "duration": {
+        "numerator_ms": 75,
+        "denominator": 1
+      },
+      "visible_bounds": [
+        21,
+        10,
+        59,
+        65
+      ],
+      "trim_bounds": [
+        21,
+        10,
+        59,
+        65
+      ],
+      "trimmed_pivot": [
+        19,
+        46
+      ],
+      "pixel_hash": "sha256:6e3eaeec5deb818b2ce59b5f70bebe343149fecd21c1993d12eb0a41ead6f86d",
+      "sheet": {
+        "image": "sprite-sheet.png",
+        "x": 2,
+        "y": 2,
+        "width": 38,
+        "height": 55,
+        "scale": 1
+      }
+    },
+    {
+      "frame": 1,
+      "duration": {
+        "numerator_ms": 75,
+        "denominator": 1
+      },
+      "visible_bounds": [
+        17,
+        14,
+        64,
+        67
+      ],
+      "trim_bounds": [
+        17,
+        14,
+        64,
+        67
+      ],
+      "trimmed_pivot": [
+        23,
+        42
+      ],
+      "pixel_hash": "sha256:72e6d6faed2875ff727d662c2ffbb89f3c0b8a22da73061cb0cfb7c56e906db2",
+      "sheet": {
+        "image": "sprite-sheet.png",
+        "x": 44,
+        "y": 2,
+        "width": 47,
+        "height": 53,
+        "scale": 1
+      }
+    },
+    {
+      "frame": 2,
+      "duration": {
+        "numerator_ms": 75,
+        "denominator": 1
+      },
+      "visible_bounds": [
+        14,
+        26,
+        66,
+        69
+      ],
+      "trim_bounds": [
+        14,
+        26,
+        66,
+        69
+      ],
+      "trimmed_pivot": [
+        26,
+        30
+      ],
+      "pixel_hash": "sha256:5c480a1a26c7874c52e5cf0154fce85efc18812550ed04c8c190b0d09f02d611",
+      "sheet": {
+        "image": "sprite-sheet.png",
+        "x": 2,
+        "y": 113,
+        "width": 52,
+        "height": 43,
+        "scale": 1
+      }
+    },
+    {
+      "frame": 3,
+      "duration": {
+        "numerator_ms": 75,
+        "denominator": 1
+      },
+      "visible_bounds": [
+        14,
+        30,
+        66,
+        70
+      ],
+      "trim_bounds": [
+        14,
+        30,
+        66,
+        70
+      ],
+      "trimmed_pivot": [
+        26,
+        26
+      ],
+      "pixel_hash": "sha256:91ceb78cf8171364d7f613e1732fe42dfb59ee09bc4bf8b91399071286dfa79f",
+      "sheet": {
+        "image": "sprite-sheet.png",
+        "x": 114,
+        "y": 113,
+        "width": 52,
+        "height": 40,
+        "scale": 1
+      }
+    },
+    {
+      "frame": 4,
+      "duration": {
+        "numerator_ms": 75,
+        "denominator": 1
+      },
+      "visible_bounds": [
+        14,
+        29,
+        66,
+        71
+      ],
+      "trim_bounds": [
+        14,
+        29,
+        66,
+        71
+      ],
+      "trimmed_pivot": [
+        26,
+        27
+      ],
+      "pixel_hash": "sha256:94d99586370c8d25b1600f0ed2f14a71117c118c89431bf70151e52116ec7334",
+      "sheet": {
+        "image": "sprite-sheet.png",
+        "x": 58,
+        "y": 113,
+        "width": 52,
+        "height": 42,
+        "scale": 1
+      }
+    },
+    {
+      "frame": 5,
+      "duration": {
+        "numerator_ms": 75,
+        "denominator": 1
+      },
+      "visible_bounds": [
+        12,
+        23,
+        68,
+        73
+      ],
+      "trim_bounds": [
+        12,
+        23,
+        68,
+        73
+      ],
+      "trimmed_pivot": [
+        28,
+        33
+      ],
+      "pixel_hash": "sha256:55258e0a50e0f590adac1d54dc33cdbb7f6764d59fe76baf0748584581d1790e",
+      "sheet": {
+        "image": "sprite-sheet.png",
+        "x": 95,
+        "y": 2,
+        "width": 56,
+        "height": 50,
+        "scale": 1
+      }
+    },
+    {
+      "frame": 6,
+      "duration": {
+        "numerator_ms": 75,
+        "denominator": 1
+      },
+      "visible_bounds": [
+        14,
+        26,
+        66,
+        74
+      ],
+      "trim_bounds": [
+        14,
+        26,
+        66,
+        74
+      ],
+      "trimmed_pivot": [
+        26,
+        30
+      ],
+      "pixel_hash": "sha256:f637e0c639506d8a86711b50d693907e4ed0aa346a412ae343204034c6555c53",
+      "sheet": {
+        "image": "sprite-sheet.png",
+        "x": 59,
+        "y": 61,
+        "width": 52,
+        "height": 48,
+        "scale": 1
+      }
+    },
+    {
+      "frame": 7,
+      "duration": {
+        "numerator_ms": 75,
+        "denominator": 1
+      },
+      "visible_bounds": [
+        14,
+        26,
+        66,
+        74
+      ],
+      "trim_bounds": [
+        14,
+        26,
+        66,
+        74
+      ],
+      "trimmed_pivot": [
+        26,
+        30
+      ],
+      "pixel_hash": "sha256:3c25bc2dc54361451fe6e1b3b1116bda1a120431faa51dc9917ee8c2936d1fbb",
+      "sheet": {
+        "image": "sprite-sheet.png",
+        "x": 115,
+        "y": 61,
+        "width": 52,
+        "height": 48,
+        "scale": 1
+      }
+    },
+    {
+      "frame": 8,
+      "duration": {
+        "numerator_ms": 75,
+        "denominator": 1
+      },
+      "visible_bounds": [
+        14,
+        26,
+        67,
+        74
+      ],
+      "trim_bounds": [
+        14,
+        26,
+        67,
+        74
+      ],
+      "trimmed_pivot": [
+        26,
+        30
+      ],
+      "pixel_hash": "sha256:790a5a74dbfb5be913aa84d3be06175b466c871eb5bcd6270d848a94352fb3e2",
+      "sheet": {
+        "image": "sprite-sheet.png",
+        "x": 2,
+        "y": 61,
+        "width": 53,
+        "height": 48,
+        "scale": 1
+      }
+    },
+    {
+      "frame": 9,
+      "duration": {
+        "numerator_ms": 75,
+        "denominator": 1
+      },
+      "visible_bounds": [
+        13,
+        26,
+        70,
+        74
+      ],
+      "trim_bounds": [
+        13,
+        26,
+        70,
+        74
+      ],
+      "trimmed_pivot": [
+        27,
+        30
+      ],
+      "pixel_hash": "sha256:393f2f371a1eb4b67634421465dd0d16ca774590add0ffa475924bc60a0aee9f",
+      "sheet": {
+        "image": "sprite-sheet.png",
+        "x": 155,
+        "y": 2,
+        "width": 57,
+        "height": 48,
+        "scale": 1
+      }
+    },
+    {
+      "frame": 10,
+      "duration": {
+        "numerator_ms": 75,
+        "denominator": 1
+      },
+      "visible_bounds": [
+        10,
+        28,
+        72,
+        72
+      ],
+      "trim_bounds": [
+        10,
+        28,
+        72,
+        72
+      ],
+      "trimmed_pivot": [
+        30,
+        28
+      ],
+      "pixel_hash": "sha256:b237b769054a908eea82abb42309b0b4238182e6e4f17d70128e8e1782afc234",
+      "sheet": {
+        "image": "sprite-sheet.png",
+        "x": 171,
+        "y": 61,
+        "width": 62,
+        "height": 44,
+        "scale": 1
+      }
+    },
+    {
+      "frame": 11,
+      "duration": {
+        "numerator_ms": 75,
+        "denominator": 1
+      },
+      "visible_bounds": [
+        11,
+        32,
+        74,
+        68
+      ],
+      "trim_bounds": [
+        11,
+        32,
+        74,
+        68
+      ],
+      "trimmed_pivot": [
+        29,
+        24
+      ],
+      "pixel_hash": "sha256:34f1b792e6fe744d3edc958ac7714285b98512050250e0e58c8ff0c5e7612ead",
+      "sheet": {
+        "image": "sprite-sheet.png",
+        "x": 170,
+        "y": 113,
+        "width": 63,
+        "height": 36,
+        "scale": 1
+      }
+    },
+    {
+      "frame": 12,
+      "duration": {
+        "numerator_ms": 75,
+        "denominator": 1
+      },
+      "visible_bounds": [
+        10,
+        29,
+        75,
+        59
+      ],
+      "trim_bounds": [
+        10,
+        29,
+        75,
+        59
+      ],
+      "trimmed_pivot": [
+        30,
+        27
+      ],
+      "pixel_hash": "sha256:66a327ff6800524beb4b91976e26a13ad22de12b09898333d194a7bcd1870b40",
+      "sheet": {
+        "image": "sprite-sheet.png",
+        "x": 2,
+        "y": 160,
+        "width": 65,
+        "height": 30,
+        "scale": 1
+      }
+    },
+    {
+      "frame": 13,
+      "duration": {
+        "numerator_ms": 75,
+        "denominator": 1
+      },
+      "visible_bounds": [
+        6,
+        28,
+        77,
+        54
+      ],
+      "trim_bounds": [
+        6,
+        28,
+        77,
+        54
+      ],
+      "trimmed_pivot": [
+        34,
+        28
+      ],
+      "pixel_hash": "sha256:ddafc93bb7263d6736e2ad09b0c8c846df844cc8afbde4029db2feb16e576a0e",
+      "sheet": {
+        "image": "sprite-sheet.png",
+        "x": 71,
+        "y": 160,
+        "width": 71,
+        "height": 26,
+        "scale": 1
+      }
+    },
+    {
+      "frame": 14,
+      "duration": {
+        "numerator_ms": 75,
+        "denominator": 1
+      },
+      "visible_bounds": null,
+      "trim_bounds": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "trimmed_pivot": [
+        40,
+        56
+      ],
+      "pixel_hash": "sha256:c65206769723a13afe80c0d925531639ceef9c2eb97eee3b1b542739ec40597f",
+      "sheet": {
+        "image": "sprite-sheet.png",
+        "x": 216,
+        "y": 2,
+        "width": 1,
+        "height": 1,
+        "scale": 1
+      }
+    }
+  ]
+}

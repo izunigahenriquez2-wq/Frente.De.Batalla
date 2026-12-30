@@ -1,0 +1,47 @@
+{
+  "schema": "pvfx.recipe/1",
+  "effect": "fire/weapon-imbue-fire",
+  "revision": "sha256:31303eefc90a8297bf096e43f49f62b0cef73b74ac036e8e46680fb0d855d36c",
+  "renderer": "pvfx-fx/0.1.0+quickjs-ng-0.16.2+pixelfx-0.3.0-a841596",
+  "tier": "strict",
+  "seed": 20261585,
+  "options": {
+    "palette": [
+      "#08301c",
+      "#14753e",
+      "#28c764",
+      "#72f096",
+      "#bdfcc8",
+      "#e8fae8"
+    ],
+    "seed": 2025463040
+  },
+  "overrides": {
+    "seed": null,
+    "options": {
+      "palette": [
+        "#08301c",
+        "#14753e",
+        "#28c764",
+        "#72f096",
+        "#bdfcc8",
+        "#e8fae8"
+      ]
+    }
+  },
+  "profile": {
+    "schema": "pvfx.export-profile/0.3-dev",
+    "id": "profile.foundry-grid",
+    "sprite_sheet": {
+      "layout": "grid",
+      "columns": 8,
+      "trim": "none",
+      "padding": 0,
+      "extrude": 0,
+      "scale": 1,
+      "deduplicate": false
+    },
+    "manifest": true,
+    "warning_policy": "allow"
+  }
+}

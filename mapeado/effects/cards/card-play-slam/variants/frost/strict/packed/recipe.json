@@ -1,0 +1,46 @@
+{
+  "schema": "pvfx.recipe/1",
+  "effect": "cards/card-play-slam",
+  "revision": "sha256:3fd69f61897327f0ae4982f384af15caecf45e4806555ad3eb377c7eb7006226",
+  "renderer": "pvfx-fx/0.1.0+quickjs-ng-0.16.2+pixelfx-0.3.0-a841596",
+  "tier": "strict",
+  "seed": 20261542,
+  "options": {
+    "palette": [
+      "#0d2445",
+      "#1e5ca3",
+      "#4cb8eb",
+      "#9ee6ff",
+      "#d9f5ff",
+      "#ffffff"
+    ],
+    "seed": 1388451792
+  },
+  "overrides": {
+    "seed": null,
+    "options": {
+      "palette": [
+        "#0d2445",
+        "#1e5ca3",
+        "#4cb8eb",
+        "#9ee6ff",
+        "#d9f5ff",
+        "#ffffff"
+      ]
+    }
+  },
+  "profile": {
+    "schema": "pvfx.export-profile/0.3-dev",
+    "id": "profile.foundry-packed",
+    "sprite_sheet": {
+      "layout": "packed",
+      "trim": "per_frame",
+      "padding": 1,
+      "extrude": 1,
+      "scale": 1,
+      "deduplicate": false
+    },
+    "manifest": true,
+    "warning_policy": "allow"
+  }
+}

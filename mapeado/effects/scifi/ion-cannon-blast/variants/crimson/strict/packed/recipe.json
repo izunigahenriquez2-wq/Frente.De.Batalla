@@ -1,0 +1,46 @@
+{
+  "schema": "pvfx.recipe/1",
+  "effect": "scifi/ion-cannon-blast",
+  "revision": "sha256:6125d0c5af445bdd7850a966b69e70cf25f0f510d9b5195c3bddaafe7d80e9d1",
+  "renderer": "pvfx-fx/0.1.0+quickjs-ng-0.16.2+pixelfx-0.3.0-a841596",
+  "tier": "strict",
+  "seed": 20261526,
+  "options": {
+    "palette": [
+      "#450a1c",
+      "#9e1c38",
+      "#eb3c52",
+      "#ff8c88",
+      "#ffd6d4",
+      "#ffffff"
+    ],
+    "seed": 2071190664
+  },
+  "overrides": {
+    "seed": null,
+    "options": {
+      "palette": [
+        "#450a1c",
+        "#9e1c38",
+        "#eb3c52",
+        "#ff8c88",
+        "#ffd6d4",
+        "#ffffff"
+      ]
+    }
+  },
+  "profile": {
+    "schema": "pvfx.export-profile/0.3-dev",
+    "id": "profile.foundry-packed",
+    "sprite_sheet": {
+      "layout": "packed",
+      "trim": "per_frame",
+      "padding": 1,
+      "extrude": 1,
+      "scale": 1,
+      "deduplicate": false
+    },
+    "manifest": true,
+    "warning_policy": "allow"
+  }
+}

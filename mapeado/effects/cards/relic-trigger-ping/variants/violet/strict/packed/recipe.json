@@ -1,0 +1,46 @@
+{
+  "schema": "pvfx.recipe/1",
+  "effect": "cards/relic-trigger-ping",
+  "revision": "sha256:4431da155523b9ce3fb3e4582518c899fac70669aa48caf63d1bc17973908934",
+  "renderer": "pvfx-fx/0.1.0+quickjs-ng-0.16.2+pixelfx-0.3.0-a841596",
+  "tier": "strict",
+  "seed": 20261548,
+  "options": {
+    "palette": [
+      "#260e4a",
+      "#5c22ad",
+      "#9e52f0",
+      "#d49aff",
+      "#f0dcff",
+      "#ffffff"
+    ],
+    "seed": 1336524099
+  },
+  "overrides": {
+    "seed": null,
+    "options": {
+      "palette": [
+        "#260e4a",
+        "#5c22ad",
+        "#9e52f0",
+        "#d49aff",
+        "#f0dcff",
+        "#ffffff"
+      ]
+    }
+  },
+  "profile": {
+    "schema": "pvfx.export-profile/0.3-dev",
+    "id": "profile.foundry-packed",
+    "sprite_sheet": {
+      "layout": "packed",
+      "trim": "per_frame",
+      "padding": 1,
+      "extrude": 1,
+      "scale": 1,
+      "deduplicate": false
+    },
+    "manifest": true,
+    "warning_policy": "allow"
+  }
+}
