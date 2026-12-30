@@ -148,3 +148,10 @@ PMDCollab/SpriteCollab: sprites y retratos de Garchomp, Gabite, Gible, Salamence
 
 Kenney (kenney.nl) · Particle Pack · CC0 · assets/kenney/particles
 Phaser 4 · MIT · vendor/phaser4.min.js
+
+Efectos visuales de Survivor (sprites):
+- Pixel Magic Effects v2.0 - Pixelwright Studio
+- Pixel Burst VFX (Elemental Spells) - dotplays
+- PixelSpark VFX - CC0
+- Super Pixel Effects Gigapack - Will Tice / unTied Games
+- Effect & FX Pixel All Free y FreeEnvironment - autor/licencia por confirmar
