@@ -140,10 +140,12 @@ SV.metaCost=(m,l)=>Math.round(m.base*Math.pow(1.55,l));
 
 /* ---------- Pokémon compañero ---------- */
 /* id → [precio, rasgo] ; precio 0 = disponible. El tipo del primer movimiento sale del tipo de la especie. */
+/* solo Pokémon de primera fase: estas especies evolucionadas no son jugables */
+SV.EVOLVED=new Set([2,3,5,6,8,9,11,12,14,15,17,18,20,22,24,26,28,30,31,33,34,36,38,40,42,44,45,47,49,51,53,55,57,59,61,62,64,65,67,68,70,71,73,75,76,78,80,82,85,87,89,91,94,97,99,101,103,105,110,112,117,119,121,130,134,135,136,139,141,148,149]);
 SV.PARTNERS={4:[0,'Fogoso: +8% daño de fuego'],7:[0,'Tortuga: +16% vida'],1:[0,'Clorofila: regenera 0,2 PS/s'],25:[0,'Estático: +8% velocidad'],133:[0,'Adaptable: evoluciona según tus movimientos'],
  63:[300,'Mente aguda: −8% enfriamiento'],92:[300,'Flotante: +6% esquiva'],66:[250,'Fuerte: +8% daño'],74:[250,'Robusto: +2 defensa'],147:[600,'Dragón: +10% daño, +8% vida'],
  143:[700,'Glotón: +20% vida, regenera 0,3 PS/s'],123:[500,'Velocista: +12% velocidad'],54:[200,'Confuso: +10% experiencia'],129:[150,'Magikarp... ¡aguanta! +10% vida'],
- 94:[900,'Sombra: +12% daño, −8% vida'],149:[1200,'Dragonite: +10% todo'],150:[2500,'Mewtwo: +15% daño, −10% enfriamiento']};
+ 150:[2500,'Mewtwo: +15% daño, −10% enfriamiento']};
 /* rasgo de un compañero: los que tienen entrada propia la usan; el resto, uno según su tipo principal */
 const GT={fire:'Fogoso: +8% daño de fuego',water:'Tortuga: +16% vida',grass:'Clorofila: regenera 0,2 PS/s',electric:'Estático: +8% velocidad',psychic:'Mente aguda: −8% enfriamiento',fighting:'Fuerte: +8% daño',
  rock:'Robusto: +2 defensa',ground:'Robusto: +2 defensa',steel:'Robusto: +2 defensa',dragon:'Dragón: +10% daño, +8% vida',normal:'Resistente: aguanta +10% vida',ghost:'Flotante: +6% esquiva',dark:'Sombra: +12% daño, −8% vida',
@@ -169,13 +171,7 @@ SV.PARTNER_BONUS={hp:.12,dmg:.10};/* por evolución */
 
 /* ---------- escenarios y clima ---------- */
 SV.STAGES={
- meadow:{n:'Pradera Kanto',ico:':pk43:',bg:['#3f7d3a','#4a8c43','#37722f'],deco:'#2e6a2a',types:['normal','grass','bug','poison','flying','fairy'],weather:['clear','rain','sun'],unlock:0,desc:'Praderas abiertas. Bichos, aves y plantas.'},
- cave:{n:'Cueva Roca',ico:':pk74:',bg:['#6a5a4a','#76654f','#5d4f40'],deco:'#4a3e32',types:['rock','ground','fighting','steel','normal','poison','fire'],weather:['clear','sand','sun'],unlock:240,desc:'Túneles sombríos. Roca, tierra y lucha.'},
- coast:{n:'Costa Cian',ico:':pk98:',bg:['#d8c488','#e2d095','#cdb97c'],deco:'#b8a46a',types:['water','ice','electric','flying','normal','bug','fairy'],weather:['clear','rain','hail'],unlock:420,desc:'Playas y mareas. Agua, hielo y rayos.'},
- tower:{n:'Torre Espectral',ico:':pk92:',bg:['#4a3a66','#52426e','#42335c'],deco:'#33284a',types:['ghost','psychic','dark','poison','fairy','normal','dragon'],weather:['clear','fog','rain'],unlock:600,desc:'Un lugar encantado. Fantasmas y mentes.'},
- forest:{n:'Bosque Vetusto',ico:':pk123:',bg:['#2f5a33','#376a3a','#294f2d'],deco:'#1f4423',types:['bug','grass','poison','fairy','ghost','normal','flying'],weather:['clear','fog','rain'],unlock:300,hard:1.0,desc:'Árboles milenarios. Bichos, plantas y espíritus.'},
- volcano:{n:'Isla Ascua',ico:':pk126:',bg:['#4a2a24','#573229','#3d221d'],deco:'#2a1511',types:['fire','rock','ground','dragon','fighting','steel','normal'],weather:['clear','sun','sand'],unlock:540,hard:1.03,desc:'Lava y ceniza. Fuego, roca y dragones.'},
- glacier:{n:'Cumbre Helada',ico:':pk87:',bg:['#c6dcea','#d3e6f1','#b9d2e2'],deco:'#9bb8cc',types:['ice','water','steel','psychic','flying','normal','fairy'],weather:['clear','hail','fog'],unlock:780,hard:1.06,desc:'Nieve eterna. Hielo, acero y psíquicos.'}};
+ meadow:{n:'Bosque Verde',ico:':pk43:',bg:['#3f7d3a','#4a8c43','#37722f'],deco:'#2e6a2a',types:['normal','grass','bug','poison','flying','fairy'],weather:['clear','rain','sun'],unlock:0,desc:'Praderas abiertas. Bichos, aves y plantas.'}};
 SV.WEATHER={clear:['Despejado',':w_clear:',{}],rain:['Lluvia',':w_rain:',{water:1.3,fire:.7,electric:1.1}],sun:['Sol intenso',':w_sun:',{fire:1.3,water:.7,grass:1.1}],
  sand:['Tormenta de arena',':w_sand:',{rock:1.25,ground:1.25,steel:1.2,fire:.9}],hail:['Granizo',':w_hail:',{ice:1.3,fire:.8,grass:.9}],fog:['Niebla',':w_fog:',{ghost:1.2,fairy:1.15,psychic:1.1}]};
 

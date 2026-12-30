@@ -9,7 +9,7 @@ SG.COST=60;SG.COST10=500;
 SG.SOFT_E=20;SG.HARD_E=40;SG.SOFT_L=60;SG.HARD_L=90;SG.SOFT_STEP_E=.04;SG.SOFT_STEP_L=.03;
 const LEG=new Set([130,131,142,143,144,145,146,149,150,151]);
 SG.tierOf=function(d){const s=SP[d];if(!s)return 0;if(LEG.has(d))return 3;const b=s[4];return b<340?0:b<470?1:2};
-SG.pool=[[],[],[],[]];for(let d=1;d<=151;d++){if(!SP[d]||SG.FREE.includes(d))continue;SG.pool[SG.tierOf(d)].push(d)}
+SG.pool=[[],[],[],[]];for(let d=1;d<=151;d++){if(!SP[d]||SG.FREE.includes(d)||SV.EVOLVED.has(d))continue;SG.pool[SG.tierOf(d)].push(d)}
 SG.total=SG.pool.reduce((a,l)=>a+l.length,0)+SG.FREE.length;
 /* probabilidades reales de la SIGUIENTE tirada según el contador de garantía */
 SG.rates=function(g){g=g||{pe:0,pl:0};const T=SG.TIERS;

@@ -16,13 +16,13 @@ V.pm=function(effect,type,size){const sz=size||64,pr=PREF[type]||PREF.normal;for
 V.pmS=function(effect,type,px){const sz=px<=40?32:px<=80?64:96;return V.pm(effect,type,sz)||V.pm(effect,type,64)};
 
 /* efectos de una sola reproducción */
-V.spawn=function(key,x,y,size,o){const d=D[key];if(!d||live.length>150)return;o=o||{};live.push({k:key,x,y,s:size||d.w,rot:o.rot||0,t:-(o.delay||0),al:o.al==null?1:o.al,fps:o.fps||d.fps,flipX:o.flipX,follow:o.follow})};
+V.spawn=function(key,x,y,size,o){const d=D[key];if(!d||live.length>150)return;o=o||{};live.push({k:key,x,y,s:size||d.w,rot:o.rot||0,t:-(o.delay||0),al:o.al==null?1:o.al,fps:o.fps||d.fps,flipX:o.flipX,follow:o.follow,gr:o.gr})};
 V.spawnPm=function(effect,type,x,y,px,o){const k=V.pmS(effect,type,px);if(k)V.spawn(k,x,y,px,o);return !!k};
 V.update=function(dt){for(let i=live.length-1;i>=0;i--){const e=live[i];e.t+=dt;if(e.follow){e.x=e.follow.x;e.y=e.follow.y}const d=D[e.k];if(e.t*e.fps>=d.n)live.splice(i,1)}};
 function put(cx,k,fr,x,y,size,rot,al,flipX,groundAdj){const d=D[k],im=img(k);if(!im)return false;
  cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);if(flipX)cx.scale(-1,1);cx.globalAlpha=al;cx.imageSmoothingEnabled=false;
  const s=size,off=d.g?(k.indexOf('summon_circle')>=0?.156:.297)*s:0;cx.drawImage(im,fr*d.w,0,d.w,d.h,-s/2,-s/2-off,s,s*d.h/d.w);cx.restore();return true}
-V.draw=function(cx){for(const e of live){if(e.t<0)continue;const d=D[e.k],fr=Math.min(d.n-1,Math.floor(e.t*e.fps));put(cx,e.k,fr,e.x,e.y,e.s,e.rot,e.al,e.flipX)}};
+V.draw=function(cx,gr){for(const e of live){if(e.t<0||!!e.gr!==!!gr)continue;const d=D[e.k],fr=Math.min(d.n-1,Math.floor(e.t*e.fps));put(cx,e.k,fr,e.x,e.y,e.s,e.rot,e.al,e.flipX)}};
 /* bucle (proyectiles, zonas, auras) */
 V.loop=function(cx,key,x,y,size,T,rot,al,flipX){const d=D[key];if(!d)return false;return put(cx,key,Math.floor(T*d.fps)%d.n,x,y,size,rot||0,al==null?1:al,flipX)};
 /* hoja estirada de un punto a otro (rayos y haces): el sprite apunta a la derecha */
@@ -35,7 +35,7 @@ V.tile=function(cx,key,x,y,ang,len,size,T,al){const d=D[key];if(!d||!img(key))re
 /* proyectil de un movimiento: clave del sprite, tamaño (px de mundo), giro continuo opcional */
 const PROJ={
  ember:()=>['pm.fire_bolt.fire.64',40],fireblast:()=>['pm.fire_bolt.fire.96',64],
- watergun:()=>['pb.water_proj',38],razorleaf:()=>['ps.leaf_wind_swirl.48',34,6],
+ watergun:()=>['pb.water_proj',38],
  shadowball:()=>['pb.dark_proj',44],dragonpulse:()=>['pm.fire_bolt.violet.64',50],mudshot:()=>['pb.earth_proj',36],
  confusion:()=>['pm.arcane_orb.violet.64',34],fairywind:()=>['pm.magic_trail.pink.64',40],swift:()=>['pm.magic_trail.gold.64',34],
  shadowclaw:()=>['pm.arcane_orb.shadow.64',34],triattack:()=>['pm.arcane_orb.blue.64',38],
@@ -74,14 +74,18 @@ V.zone=function(cx,z,T,a){const m=z.m;let k=null;
  if(m==='sludge'||m==='gunkshot')k='pm.poison_cloud.poison.96';else if(m==='leechseed')k='pm.poison_cloud.green.96';else if(m==='whirlpool')k='ef.03.blue';
  if(!k||!D[k]||!img(k))return false;V.loop(cx,k,z.x,z.y,z.r*2.2,T,0,Math.min(1,a));return true};
 /* rayos / meteoritos (hail, thunder, dracometeor): la animación cae sobre la marca */
-V.strike=function(x,y,r,type){const e={electric:['lightning_strike',type],ice:['frost_impact',type],dragon:['fire_impact','dragon']}[type];
- if(!e)return V.impact(x,y,type,1.6);return V.spawnPm(e[0],e[1],x,y,96,{})};
-/* áreas grandes (surf, gigaimpact, psychic, earthquake, closecombat) */
-V.burst=function(x,y,r,type){const px=Math.max(96,Math.min(240,r*2.2));
- if(type==='water')return V.spawnPm('mana_burst','water',x,y,px,{});
- if(type==='psychic')return V.spawnPm('mana_burst','psychic',x,y,px,{});
- if(type==='ground'){for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.3;V.spawnPm('earth_spike','ground',x+Math.cos(a)*r*.55,y+Math.sin(a)*r*.55+8,80,{delay:i*.05})}return V.spawnPm('crush_hit','ground',x,y,Math.min(px,128),{al:.8})}
- if(type==='fighting')return V.spawnPm('cross_slash','fighting',x,y,px,{});
- return V.spawnPm('crush_hit',type,x,y,Math.min(px,128),{al:.85})};
+V.strike=function(x,y,r,type){
+ if(type==='electric')return V.spawnPm('lightning_strike','electric',x,y,96,{});
+ if(type==='ice'){/* granizo: pedruscos de hielo que caen y se rompen contra el suelo, sin círculos */
+  for(let i=0;i<7;i++){const a=Math.random()*6.283,d=Math.sqrt(Math.random())*r*.8;V.spawn('ps.ice_shatter.48',x+Math.cos(a)*d,y+Math.sin(a)*d,34,{delay:i*.06,gr:1})}return true}
+ if(type==='dragon')return V.spawnPm('fire_impact','dragon',x,y,96,{gr:1});
+ return V.impact(x,y,type,1.6)};
+/* áreas grandes (surf, gigaimpact, psychic, earthquake, closecombat): siempre bajo los pies */
+V.burst=function(x,y,r,type){const px=Math.max(96,Math.min(240,r*2.2));let px2;const g={gr:1,al:.7};px2=Math.min(px,120);
+ if(type==='water')return V.spawnPm('mana_burst','water',x,y,px2,g);
+ if(type==='psychic')return V.spawnPm('mana_burst','psychic',x,y,px2,g);
+ if(type==='ground'){for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.3;V.spawnPm('earth_spike','ground',x+Math.cos(a)*r*.55,y+Math.sin(a)*r*.55+8,80,{delay:i*.05,gr:1})}return V.spawnPm('crush_hit','ground',x,y,Math.min(px,128),{al:.8,gr:1})}
+ if(type==='fighting')return V.spawnPm('cross_slash','fighting',x,y,px,g);
+ return V.spawnPm('crush_hit',type,x,y,Math.min(px,128),{al:.85,gr:1})};
 V.extra={};
 return V})();

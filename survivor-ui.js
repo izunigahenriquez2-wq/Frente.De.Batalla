@@ -139,6 +139,11 @@ function render(G,dt){ui.T+=dt;const T=ui.T,P=G.P;
   if(z.fx)strip(z.fx,z.x,z.y,z.r*1.5,(T*1.2)%1,{loop:1,al:.55*a})}
  /* rayos que caen */
  for(const s of G.strikes){if(s.t<0)continue;const f=Math.min(1,s.t/s.delay),col=tc(s.type);
+  if(s.type==='ice'&&window.SVSP){/* granizo: sombras en el suelo y pedruscos que caen, sin círculo ni pilar */
+   for(let i=0;i<7;i++){const h=Math.sin(i*12.9+s.x)*43758.5,a=(h-Math.floor(h))*6.283,h2=Math.sin(i*78.2+s.y)*12345.6,d=Math.sqrt(h2-Math.floor(h2))*s.r*.8,ix=s.x+Math.cos(a)*d,iy=s.y+Math.sin(a)*d,ff=Math.max(0,Math.min(1,f*1.25-i*.05));if(ff<=0)continue;
+    cx.fillStyle='rgba(0,0,0,'+(.12+.12*ff)+')';cx.beginPath();cx.ellipse(ix,iy,3+4*ff,1.5+2*ff,0,0,TAU);cx.fill();
+    const hy=iy-150*(1-ff*ff);cx.fillStyle='#dff6ff';cx.strokeStyle='#7fc4e8';cx.lineWidth=1;cx.beginPath();cx.moveTo(ix,hy-6);cx.lineTo(ix+4,hy);cx.lineTo(ix,hy+6);cx.lineTo(ix-4,hy);cx.closePath();cx.fill();cx.stroke()}
+   continue}
   cx.strokeStyle=col;cx.globalAlpha=.85;cx.lineWidth=2;cx.beginPath();cx.arc(s.x,s.y,s.r*(.35+.65*f),0,TAU);cx.stroke();cx.globalAlpha=.18+.2*f;cx.fillStyle=col;cx.beginPath();cx.arc(s.x,s.y,s.r*f,0,TAU);cx.fill();cx.globalAlpha=1;
   FX2.pillar(cx,s,s.type,f);const hy=s.y-170*(1-f*f);glowDot(s.x,hy,18+8*f,col,.9);cx.strokeStyle=col;cx.globalAlpha=.7;cx.lineWidth=3;cx.beginPath();cx.moveTo(s.x,hy-26);cx.lineTo(s.x,hy);cx.stroke();cx.globalAlpha=1}
  /* pickups */
@@ -153,6 +158,7 @@ function render(G,dt){ui.T+=dt;const T=ui.T,P=G.P;
  /* portal */
  if(G.portal){const p=G.portal,col=tc(p.type);glowDot(p.x,p.y,70,col,.5);for(let i=0;i<4;i++){cx.strokeStyle=col;cx.globalAlpha=.85-i*.18;cx.lineWidth=3;cx.beginPath();cx.ellipse(p.x,p.y,28-i*6,38-i*8,T*(1+i*.5)*(i%2?-1:1),0,TAU);cx.stroke()}cx.globalAlpha=.35;cx.fillStyle=col;cx.beginPath();cx.ellipse(p.x,p.y,24,34,0,0,TAU);cx.fill();cx.globalAlpha=1;
   if(Math.random()<.6)FX.spark(p.x+(Math.random()-.5)*40,p.y+(Math.random()-.5)*50,col,1,40,.7,{a:-Math.PI/2,spread:.5});cx.font='bold 9px sans-serif';cx.fillStyle='#fff';cx.textAlign='center';cx.fillText('PORTAL · '+SP[p.dex][0].toUpperCase(),p.x,p.y-48)}
+ if(window.SVSP)SVSP.draw(cx,true);
  /* orden en profundidad: enemigos, jugador, objetos altos */
  const L=[];
  for(const e of G.E){if(e.x<x0-50||e.x>x1+50||e.y<y0-50||e.y>y1+50)continue;L.push({y:e.y+7*(e.sc||1),e})}
@@ -410,12 +416,12 @@ function pickPartner(){const s=S();let h=`<div class="panel part"><h2>Elige tu c
  h+=`<div class="card" onclick="SVGX.open()" style="border-style:dashed;justify-content:center"><div class="ico">:pokeball:</div><b>Máquina gacha</b><small>Consigue más Pokémon de Kanto</small></div>`;
  ov(h+`</div><div class="row"><button class="btn" onclick="SVUI.title()">Volver</button><button class="btn big" onclick="SVUI.pickStage()">Siguiente →</button></div></div>`,'scroll')}
 function pickPartnerOld(){const s=S();let h=`<div class="panel part"><h2>Elige tu compañero</h2><div class="coins">:n_coin_p: ${s.coins}</div><div class="grid">`;
- for(const k of Object.keys(SV.PARTNERS)){const d=+k,sp=SP[d];if(!sp)continue;const own=s.owned[d],pr=SV.PARTNERS[d][0];
+ for(const k of Object.keys(SV.PARTNERS)){const d=+k,sp=SP[d];if(!sp||SV.EVOLVED.has(d))continue;const own=s.owned[d],pr=SV.PARTNERS[d][0];
   h+=`<div class="card ${own?'':'lock'} ${sel.partner===d?'on':''}" onclick="SVUI.selPartner(${d})">${thumb(d,64)}<b>${sp[0]}</b><div>${chips(sp[1])}</div><small>PS ${sp[2]} · VEL ${sp[3]}</small><small class="tr">${SV.PARTNERS[d][1]}</small>${own?'':`<button class="btn ${s.coins>=pr?'':'dis'}" onclick="event.stopPropagation();SVUI.buy(${d})">:key: :n_coin_p: ${pr}</button>`}</div>`}
  ov(h+`</div><div class="row"><button class="btn" onclick="SVUI.title()">Volver</button><button class="btn big" onclick="SVUI.pickStage()">Siguiente →</button></div></div>`,'scroll')}
 function selPartner(d){if(!S().owned[d]){toast2('Consíguelo en la máquina gacha');return}sel.partner=d;S().lastPartner=d;pickPartner()}
 function buy(d){const s=S(),pr=SV.PARTNERS[d][0];if(s.coins<pr){toast2('No tienes suficientes monedas');return}s.coins-=pr;s.owned[d]=1;sel.partner=d;SVG.persist();beep(660,.1,.05,'triangle',200);cry(d);pickPartner()}
-function pickStage(){const s=S();if(!sel.partner||!s.owned[sel.partner])sel.partner=s.lastPartner&&s.owned[s.lastPartner]?s.lastPartner:4;if(!sel.stage)sel.stage=s.lastStage||'meadow';
+function pickStage(){const s=S();if(!sel.partner||!s.owned[sel.partner]||SV.EVOLVED.has(sel.partner))sel.partner=s.lastPartner&&s.owned[s.lastPartner]&&!SV.EVOLVED.has(s.lastPartner)?s.lastPartner:4;if(!sel.stage||!SV.STAGES[sel.stage])sel.stage='meadow';
   const mx=s.ech||1,cur=Math.min(sel.ech||s.lastEch||1,mx);sel.ech=cur;let eh=`<h3 class="echh">Dificultad</h3><div class="echr">`+Array.from({length:SV.ECH_MAX},(_,i)=>{const n=i+1,q=SV.ech(n);return`<button class="btn ech ${n>mx?'lk':''} ${n===cur?'on':''}" onclick="SVUI.selEch(${n})">${n>mx?':key:':n}</button>`}).join('')+`</div><small class="echd">Dif. ${cur}: enemigos +${Math.round((SV.ech(cur).hp-1)*100)}% vida, +${Math.round((SV.ech(cur).dmg-1)*100)}% daño, más hordas · monedas ×${SV.ech(cur).coin.toFixed(2)}. Derrota al jefe final para desbloquear la siguiente.</small>`;
  let h=`<div class="panel stg"><h2>Dificultad y escenario</h2>${eh}<div class="grid">`;
  for(const k in SV.STAGES){const st=SV.STAGES[k],open=s.stages[k];h+=`<div class="card ${open?'':'lock'} ${sel.stage===k?'on':''}" onclick="SVUI.selStage('${k}')"><div class="ico">${st.ico}</div><b>${st.n}</b><small>${st.desc}</small><div>${st.types.slice(0,5).map(t=>`<i class="chip s">${TY[t][1]}</i>`).join('')}</div><small>${st.weather.map(w=>SV.WEATHER[w][1]).join(' ')}</small><small>${open?'Mejor: '+(s.best[k]?fmtT(s.best[k]):'—'):':key: Sobrevive '+fmtT(st.unlock)+' en cualquier escenario'}</small></div>`}
