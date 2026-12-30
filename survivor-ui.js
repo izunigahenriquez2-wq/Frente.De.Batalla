@@ -118,10 +118,10 @@ function render(G,dt){ui.T+=dt;const T=ui.T,P=G.P;
   /* runas giratorias */
   cx.save();cx.translate(c.x,c.y);cx.rotate(T*.1);cx.strokeStyle=col;cx.globalAlpha=.25;cx.lineWidth=2;for(const rr of [.35,.62,.88]){cx.beginPath();cx.setLineDash([14,10]);cx.arc(0,0,G.rift.R*rr,0,TAU);cx.stroke()}cx.setLineDash([]);cx.restore();
   cx.strokeStyle=col;cx.lineWidth=4;cx.globalAlpha=.85;cx.beginPath();cx.arc(c.x,c.y,G.rift.R,0,TAU);cx.stroke();cx.globalAlpha=.2+.1*Math.sin(T*3);cx.lineWidth=16;cx.stroke();cx.globalAlpha=1}
- else if(!GLon){cx.fillStyle=PAT;cx.imageSmoothingEnabled=false;cx.fillRect(x0,y0,x1-x0,y1-y0);cx.imageSmoothingEnabled=true}
+ else if(!GLon){cx.fillStyle=PAT;cx.imageSmoothingEnabled=false;cx.fillRect(x0,y0,x1-x0,y1-y0);const td=(window.SV_TILES||{})[G.stage],ti=td&&TILEIMG[td.tile];if(ti&&ti.complete)SVT.paint(cx,ti,0,0,x0,y0,x1,y1);cx.imageSmoothingEnabled=true}
  /* decoración */
  let tall=[];const lights=[];
- if(!G.rift){const chs=FX.chunksFor(G.stage,x0-40,y0-70,x1+40,y1+70);for(const ch of chs){FX.drawGround(cx,ch,T,G.stage);for(const o of ch)if(FX.tall([o]).length&&o.x>x0-30&&o.x<x1+30&&o.y>y0-30&&o.y<y1+70)tall.push(o)}}
+ if(!G.rift){const chs=FX.chunksFor(G.stage,x0-40,y0-70,x1+40,y1+70);for(let ch of chs){ch=ch._tf||(ch._tf=ch.filter(o=>!SVT.blocked(o.x,o.y,16)));FX.drawGround(cx,ch,T,G.stage);for(const o of ch)if(FX.tall([o]).length&&o.x>x0-30&&o.x<x1+30&&o.y>y0-30&&o.y<y1+70)tall.push(o)}}
  FX2.drawDecals(cx,T,x0,y0,x1,y1);for(const t of G.traps)FX2.trap(cx,t,T);
  /* telegrafías */
  for(const t of G.tele){if(t.t<0)continue;const f=Math.min(1,t.t/t.dur),pulse=.5+.5*Math.sin(T*18);cx.save();

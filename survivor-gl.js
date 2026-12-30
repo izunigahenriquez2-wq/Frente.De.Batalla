@@ -34,6 +34,7 @@ function paintChunk(cx0,cy0,stage,def,seed,fallback){
    const list=useDet?d.detail:d.calm,idx=useDet?Math.floor(r*list.length*7)%list.length:(Math.floor(n2*list.length*1.7)+(r>.82?1:0))%list.length,t=list[idx];
    g.drawImage(im,t[0],t[1],TS,TS,i*TS,j*TS,TS,TS);
    const sh=(.5-n1)*.22;if(sh>0.01){g.fillStyle='rgba(0,0,0,'+sh+')';g.fillRect(i*TS,j*TS,TS,TS)}else if(sh<-.01){g.fillStyle='rgba(255,255,230,'+(-sh*.35)+')';g.fillRect(i*TS,j*TS,TS,TS)}}
+  SVT.paint(g,im,cx0*CW,cy0*CW,cx0*CW,cy0*CW,(cx0+1)*CW,(cy0+1)*CW);
   if(d.tint){g.globalCompositeOperation='multiply';g.fillStyle=d.tint[0];g.globalAlpha=Math.min(1,d.tint[1]*1.6);g.fillRect(0,0,CW,CH*TS);g.globalCompositeOperation='source-over';g.globalAlpha=1}
  }else{ // sin tileset: bloques con ruido a partir de los colores del escenario
   const cols=fallback&&fallback.bg||['#2d4a2b','#305230','#2a4428'];
