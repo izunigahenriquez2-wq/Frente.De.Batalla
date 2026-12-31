@@ -205,7 +205,7 @@ function aura(e,d,type){
  addTxt(x,y-e.r-14,SV.RXN[r][0],col,true);emit('react',x,y,a.t||type,type,r)}
 function hitEnemy(e,dmg,type,o){o=o||{};if(e.dying||e.hp<=0||e.bInv)return 0;
  let d=dmg*SV.eff(type,e.types)*weatherMod(type);let crit=false;if(!o.nocrit&&R()<G.M.crit){d*=G.M.critMul||2;crit=true}
- if(G.pass==='burn'&&(type==='fire'||type==='poison')&&!e.burn&&!e.boss&&R()<.35)e.burn={t:3,tk:.5,d:d*.6/6};
+ if(G.pass==='burn'&&(type==='fire'||type==='poison')&&!e.burn&&!e.boss&&R()<.35)e.burn={t:3,tk:.5,d:d*.6/6,pz:type==='poison'};
  if(G.pass==='chain'&&!e.boss&&R()<.08)e.stun=Math.max(e.stun||0,.6);
  if(e.brittle>0){d*=1.3;e.brittle=0}if(e.vuln>0)d*=1.3;
  if(e.shield>0){const a=Math.min(e.shield,d);e.shield-=a;d-=a}
@@ -462,7 +462,7 @@ function updSpecial(dt){const P=G.P;
  /* minas */
  for(let i=G.traps.length-1;i>=0;i--){const t=G.traps[i];t.t+=dt;if(t.t>t.life){G.traps.splice(i,1);continue}if(t.t<t.arm)continue;
   let trig=false;for(const e of G.E){if(!e.dying&&e.hp>0&&dist2(e,t)<(e.r+14)*(e.r+14)){trig=true;break}}
-  if(trig){G.traps.splice(i,1);emit('burst',t.x,t.y,t.r,t.type);for(const e of G.E){if(e.dying||e.hp<=0)continue;if(dist2(e,t)<(t.r+e.r)*(t.r+e.r)){hitEnemy(e,t.dmg,t.type,{slow:.4});if(!e.boss&&e.hp>0)e.burn={t:3,tk:.5,d:t.dmg*.12}}}}}}
+  if(trig){G.traps.splice(i,1);emit('burst',t.x,t.y,t.r,t.type);for(const e of G.E){if(e.dying||e.hp<=0)continue;if(dist2(e,t)<(t.r+e.r)*(t.r+e.r)){hitEnemy(e,t.dmg,t.type,{slow:.4});if(!e.boss&&e.hp>0)e.burn={t:3,tk:.5,d:t.dmg*.12,pz:t.type==='poison'}}}}}}
 function updZones(dt){for(let i=G.zones.length-1;i>=0;i--){const z=G.zones[i];z.t+=dt;z.tick-=dt;
   if(z.pull){const R2=z.r*1.8;for(const e of G.E){if(e.dying||e.hp<=0)continue;const dx=z.x-e.x,dy=z.y-e.y,dd=Math.hypot(dx,dy);if(dd<R2&&dd>4){const f=(1-dd/R2)*130*(e.boss?.25:1)*dt;e.x+=dx/dd*f;e.y+=dy/dd*f}}}
   if(z.tick<=0){z.tick=.5;for(const e of G.E){if(e.dying)continue;if(dist2(e,z)<(z.r+e.r)*(z.r+e.r))hitEnemy(e,z.dmg,z.type,{nocrit:1,slow:z.slow?.35:0})}

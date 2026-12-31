@@ -19,6 +19,29 @@ PV.screen=function(cx,k,W,H,T,sc,al,camx,camy,par){const d=D[k];if(!d)return;con
  cx.save();cx.imageSmoothingEnabled=false;cx.globalAlpha=al;const sx=(i%d.c)*d.w,sy=((i/d.c)|0)*d.h;
  for(let y=oy-th;y<H;y+=th)for(let x=ox-tw;x<W;x+=tw)cx.drawImage(im,sx,sy,d.w,d.h,Math.round(x),Math.round(y),tw,th);cx.restore()};
 PV.ambient=function(cx,W,H,T,camx,camy){PV.screen(cx,'sunbeams',W,H,T,3,.4,camx,camy,.15);PV.screen(cx,'fireflies',W,H,T,3,.85,camx,camy,.5);PV.screen(cx,'leaves',W,H,T,2.5,.4,camx,camy,.7)};
+/* telegrafías de jefe: marca roja de sprite + relleno que se va completando */
+PV.tele=function(cx,t,f,pulse,T){if(t.nodmg||!D.tel_circle)return false;const fr=Math.min(D.tel_circle.n-1,Math.floor(f*D.tel_circle.n));
+ if(t.k==='circle'){cx.globalAlpha=.12+.08*pulse;cx.fillStyle='#ff3a3a';cx.beginPath();cx.arc(t.x,t.y,t.r,0,TAU);cx.fill();
+  cx.globalAlpha=.2+.26*f;cx.fillStyle='#ff4646';cx.beginPath();cx.arc(t.x,t.y,t.r*f,0,TAU);cx.fill();cx.globalAlpha=1;
+  const d=D.tel_circle,im=img(d.f);if(im.complete&&im.naturalWidth){cx.imageSmoothingEnabled=false;const s=t.r*2.1;cx.drawImage(im,(fr%d.c)*d.w,((fr/d.c)|0)*d.h,d.w,d.h,t.x-s/2,t.y-s/2,s,s)}
+  const e=D.tel_excl;if(e&&f>.5)PV.loop(cx,'tel_excl',t.x,t.y+10,1.4,T,.5+.5*pulse);return true}
+ cx.translate(t.x,t.y);cx.rotate(t.a);cx.fillStyle='rgba(255,50,50,'+(.1+.06*pulse)+')';cx.fillRect(0,-t.w,t.len,t.w*2);
+ cx.fillStyle='rgba(255,70,70,'+(.2+.25*f)+')';cx.fillRect(0,-t.w,t.len*f,t.w*2);
+ const d=D.tel_line,im=img(d.f),fl=Math.min(d.n-1,Math.floor(f*d.n));if(im.complete&&im.naturalWidth){cx.imageSmoothingEnabled=false;cx.globalAlpha=.95;cx.drawImage(im,(fl%d.c)*d.w,((fl/d.c)|0)*d.h,d.w,d.h,-d.px*(t.len/104),-d.py*(t.w*2/50),d.w*(t.len/104),d.h*(t.w*2/50))}
+ return true};
+/* estados alterados sobre enemigos / jugador */
+PV.status=function(cx,e,T){const r=e.r||10;
+ if(e.burn&&e.burn.pz)PV.loop(cx,'st_poison',e.x,e.y+r*.6,Math.max(.6,r/26),T,.9,e.id||0);else if(e.burn)PV.loop(cx,'st_burn',e.x,e.y+r*.6,Math.max(.6,r/22),T,1,e.id||0);
+ if(e.slow>0&&e.slowT>0)PV.loop(cx,'st_slow',e.x,e.y+r*.6,Math.max(.6,r/22),T,.9,e.id||0);
+ if(e.brittle>0)PV.loop(cx,'st_frozen',e.x,e.y+r*.6,Math.max(.7,r/20),T,.95,e.id||0);
+};
+/* clima con sprites (pantalla completa) */
+PV.weather=function(cx,w,W,H,T){
+ if(w==='rain'&&D.w_rain){cx.fillStyle='rgba(20,40,90,.14)';cx.fillRect(0,0,W,H);PV.screen(cx,'w_rain',W,H,T,3,.75,T*40,T*90,1);PV.screen(cx,'w_rain',W,H,T+.37,2,.5,T*30,T*60,1);return true}
+ if(w==='fog'&&D.w_fog){cx.fillStyle='rgba(190,200,210,.24)';cx.fillRect(0,0,W,H);const d=D.w_fog,im=img(d.f);if(!im.complete||!im.naturalWidth)return true;
+  const i=PV.loopFrame('w_fog',T),sx=(i%d.c)*d.w,sy=((i/d.c)|0)*d.h,sc=6,tw=d.w*sc,th=d.h*sc;cx.save();cx.imageSmoothingEnabled=false;cx.globalAlpha=1;
+  for(let r=0;r<Math.ceil(H/th)+1;r++){const ox=-((T*14*(r%2?-1:1)+r*160)%tw+tw)%tw;for(let x=ox-tw;x<W;x+=tw)cx.drawImage(im,sx,sy,d.w,d.h,Math.round(x),Math.round(r*th-th*.3),tw,th)}cx.restore();return true}
+ return false};
 /* rayo encadenado: el sprite se estira entre dos puntos */
 PV.bolt=function(cx,a){const d=D.chain;if(!d)return false;const im=img(d.f);if(!im.complete||!im.naturalWidth)return true;
  const dx=a.x2-a.x1,dy=a.y2-a.y1,L=Math.hypot(dx,dy)||1,f=Math.min(d.n-1,Math.floor(a.t/.22*d.n));

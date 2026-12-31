@@ -187,7 +187,7 @@ SV.PARTNER_BONUS={hp:.12,dmg:.10};/* por evolución */
 
 /* ---------- escenarios y clima ---------- */
 SV.STAGES={
- meadow:{n:'Bosque Verde',ico:':pk43:',bg:['#3f7d3a','#4a8c43','#37722f'],deco:'#2e6a2a',types:['normal','grass','bug','poison','flying','fairy'],weather:['clear','rain','sun'],unlock:0,desc:'Praderas abiertas. Bichos, aves y plantas.'}};
+ meadow:{n:'Bosque Verde',ico:':pk43:',bg:['#3f7d3a','#4a8c43','#37722f'],deco:'#2e6a2a',types:['normal','grass','bug','poison','flying','fairy'],weather:['clear','rain','sun','fog'],unlock:0,desc:'Praderas abiertas. Bichos, aves y plantas.'}};
 SV.WEATHER={clear:['Despejado',':w_clear:',{}],rain:['Lluvia',':w_rain:',{water:1.3,fire:.7,electric:1.1}],sun:['Sol intenso',':w_sun:',{fire:1.3,water:.7,grass:1.1}],
  sand:['Tormenta de arena',':w_sand:',{rock:1.25,ground:1.25,steel:1.2,fire:.9}],hail:['Granizo',':w_hail:',{ice:1.3,fire:.8,grass:.9}],fog:['Niebla',':w_fog:',{ghost:1.2,fairy:1.15,psychic:1.1}]};
 

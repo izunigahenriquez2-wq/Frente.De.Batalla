@@ -84,6 +84,7 @@ const WP=[];function weatherDraw(G,dt){const w=G.weather;if(w==='clear')return;
  const n=w==='rain'?110:w==='hail'?60:w==='sand'?90:0;
  while(WP.length<n)WP.push({x:Math.random()*W,y:Math.random()*H,v:.6+Math.random()*.8});
  cx.save();cx.setTransform(DPR,0,0,DPR,0,0);
+ if(window.SVPV&&SVPV.weather(cx,w,W,H,ui.T)){cx.restore();return}
  if(w==='rain'){cx.strokeStyle='rgba(170,200,255,.5)';cx.lineWidth=1;cx.beginPath();for(let i=0;i<n;i++){const p=WP[i];p.y+=900*p.v*dt;p.x-=160*p.v*dt;if(p.y>H){p.y=-10;p.x=Math.random()*W}if(p.x<0)p.x=W;cx.moveTo(p.x,p.y);cx.lineTo(p.x+5,p.y-16)}cx.stroke();cx.fillStyle='rgba(20,40,90,.14)';cx.fillRect(0,0,W,H)}
  else if(w==='hail'){cx.fillStyle='rgba(235,250,255,.85)';for(let i=0;i<n;i++){const p=WP[i];p.y+=620*p.v*dt;p.x-=70*p.v*dt;if(p.y>H){p.y=-6;p.x=Math.random()*W}cx.fillRect(p.x,p.y,3,3)}cx.fillStyle='rgba(120,170,230,.1)';cx.fillRect(0,0,W,H)}
  else if(w==='sand'){cx.fillStyle='rgba(225,190,110,.5)';for(let i=0;i<n;i++){const p=WP[i];p.x+=640*p.v*dt;p.y+=50*p.v*dt;if(p.x>W){p.x=-6;p.y=Math.random()*H}cx.fillRect(p.x,p.y,7,2)}cx.fillStyle='rgba(200,150,60,.17)';cx.fillRect(0,0,W,H)}
@@ -126,6 +127,7 @@ function render(G,dt){ui.T+=dt;const T=ui.T,P=G.P;
  FX2.drawDecals(cx,T,x0,y0,x1,y1);for(const t of G.traps)FX2.trap(cx,t,T);
  /* telegrafías */
  for(const t of G.tele){if(t.t<0)continue;const f=Math.min(1,t.t/t.dur),pulse=.5+.5*Math.sin(T*18);cx.save();
+  if(window.SVPV&&SVPV.tele(cx,t,f,pulse,T)){cx.restore();continue}
   if(t.k==='circle'){const tcol=t.type?tc(t.type):'#ff3a3a';cx.globalAlpha=.12+.08*pulse;cx.fillStyle=tcol;cx.beginPath();cx.arc(t.x,t.y,t.r,0,TAU);cx.fill();cx.globalAlpha=1;cx.strokeStyle=t.nodmg?tcol:'rgba(255,100,100,.9)';cx.lineWidth=2.5;cx.setLineDash([10,6]);cx.lineDashOffset=-T*30;cx.stroke();cx.setLineDash([]);
    FX2.tele(cx,t,tcol,f,T,dt);cx.globalAlpha=.2+.26*f;cx.fillStyle=t.nodmg?tcol:'#ff4646';cx.beginPath();cx.arc(t.x,t.y,t.r*f,0,TAU);cx.fill();cx.globalAlpha=1;if(t.nodmg){cx.restore();continue}cx.font='bold 14px sans-serif';cx.textAlign='center';cx.fillStyle='rgba(255,255,255,'+(.5+.5*pulse)+')';cx.fillText(':warn:',t.x,t.y+5)}
   else{cx.translate(t.x,t.y);cx.rotate(t.a);cx.fillStyle='rgba(255,50,50,'+(.1+.06*pulse)+')';cx.fillRect(0,-t.w,t.len,t.w*2);cx.strokeStyle='rgba(255,100,100,.9)';cx.lineWidth=2;cx.setLineDash([12,8]);cx.lineDashOffset=-T*40;cx.strokeRect(0,-t.w,t.len,t.w*2);cx.setLineDash([]);cx.fillStyle='rgba(255,70,70,'+(.2+.25*f)+')';cx.fillRect(0,-t.w,t.len*f,t.w*2);
@@ -252,7 +254,7 @@ function drawPlayer(G,T,dt){const P=G.P,moving=!!(P.vx||P.vy);
  if(P.guard>0&&window.SVSP&&SVSP.loop(cx,'pm.shield_bubble.blue.96',P.x,P.y-4,64,T,0,.95)){}else if(P.guard>0){FX2.shield(cx,P.x,P.y,T);cx.strokeStyle='rgba(140,230,255,.9)';cx.lineWidth=2.5;cx.beginPath();cx.arc(P.x,P.y,27,0,TAU);cx.stroke();const g=cx.createRadialGradient(P.x,P.y,10,P.x,P.y,27);g.addColorStop(0,'rgba(140,230,255,0)');g.addColorStop(1,'rgba(140,230,255,.35)');cx.fillStyle=g;cx.fill();cx.save();cx.translate(P.x,P.y);cx.rotate(T*2);cx.strokeStyle='rgba(255,255,255,.6)';cx.lineWidth=1.5;cx.beginPath();cx.arc(0,0,23,0,1.1);cx.stroke();cx.restore()}
  /* barra de vida bajo el jugador */
  const bw=36,by=P.y+20;cx.fillStyle='rgba(0,0,0,.65)';rrect(P.x-bw/2-1,by,bw+2,7,3);cx.fill();const f=Math.max(0,P.hp/P.mhp);cx.fillStyle=f>.5?'#5be07a':f>.25?'#ffc44a':'#ff5a4a';rrect(P.x-bw/2,by+1,Math.max(2,bw*f),5,2.5);cx.fill()}
-function drawEnemy(G,e,T){const sc=e.sc||1,P=G.P;if(e.stun>0&&window.SVSP)SVSP.loop(cx,'ps.stun_stars_loop.32',e.x,e.y-(e.r||10)*1.5,26,T,0,1);if(e.aura)FX2.auraMark(cx,e,T);
+function drawEnemy(G,e,T){const sc=e.sc||1,P=G.P;if(window.SVPV)SVPV.status(cx,e,T);if(e.stun>0&&window.SVSP)SVSP.loop(cx,'ps.stun_stars_loop.32',e.x,e.y-(e.r||10)*1.5,26,T,0,1);if(e.aura)FX2.auraMark(cx,e,T);
  if(e.spawn>0&&!e._sp){e._sp=1;if(Math.hypot(e.x-P.x,e.y-P.y)<G.vr+80)FX.ring(e.x,e.y+4,3,16*sc,'rgba(255,255,255,.7)',.3,1.5)}
  const f=e.spawn>0?1-e.spawn/.4:1,ease=1-Math.pow(1-f,3);let size=sc*(e.spawn>0?.5+.5*ease:1),alpha=e.spawn>0?ease:1,rot=0,sx=1,sy=1,flash=e.flash>0?.8:0,dy=0;
  let o={size,alpha};
