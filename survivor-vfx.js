@@ -39,6 +39,7 @@ const PROJ={
  shadowball:()=>['pb.dark_proj',44],dragonpulse:()=>['pm.fire_bolt.violet.64',50],mudshot:()=>['pb.earth_proj',36],
  confusion:()=>['pm.arcane_orb.violet.64',34],fairywind:()=>['pm.magic_trail.pink.64',40],swift:()=>['pm.magic_trail.gold.64',34],
  shadowclaw:()=>['pm.arcane_orb.shadow.64',34],triattack:()=>['pm.arcane_orb.blue.64',38],
+ energyball:()=>['pm.arcane_orb.green.64',40],psyshock:()=>['pm.arcane_orb.pink.64',34],focusblast:()=>['pm.arcane_orb.earth.64',52],thunderbolt:()=>['pb.volt_proj',46],aerialace:()=>['pb.wind_proj',38,9],
  gust:()=>['pb.wind_proj',44,10],bravebird:()=>['pb.wind_proj',70,8],rockthrow:()=>['pb.earth_proj',34,5],stoneedge:()=>['pb.earth_proj',42,5]};
 V.proj=function(mid,type,r){const f=PROJ[mid];if(f){const a=f();return{k:a[0],s:Math.max(a[1],r*2.8),spin:a[2]||0}}
  // proyectiles genéricos (enemigos y sin tabla) por tipo
@@ -54,7 +55,7 @@ V.hit=function(x,y,type,crit,ang){
  const m={fire:'fire_impact',ice:'frost_impact',ground:'crush_hit',rock:'crush_hit',fighting:'pierce_hit',steel:'slash_hit',bug:'slash_hit',normal:'bullet_hit',flying:'slash_hit'}[type]||'elemental_hit';
  V.spawnPm(m,type,x,y,m==='crush_hit'?64:32,{rot:m==='slash_hit'||m==='pierce_hit'?(ang||0):0,al:.95})};
 /* inicio de lanzamiento (arco, golpe cuerpo a cuerpo) */
-V.slashFor={tackle:['slash_hit','normal'],irontail:['crush_hit','steel'],karatechop:['pierce_hit','fighting'],xscissor:['cross_slash','bug']};
+V.slashFor={dragonclaw:['cross_slash','dragon'],poisonjab:['pierce_hit','poison'],tackle:['slash_hit','normal'],irontail:['crush_hit','steel'],karatechop:['pierce_hit','fighting'],xscissor:['cross_slash','bug']};
 V.cast=function(mid,type,x,y,a,reach){const s=V.slashFor[mid];if(s){V.spawnPm(s[0],s[1],x+Math.cos(a)*reach*.55,y+Math.sin(a)*reach*.55,Math.max(64,reach*1.5),{rot:a});return true}return false};
 
 /* impacto genérico escalado (sustituye al impacto dibujado por código) */

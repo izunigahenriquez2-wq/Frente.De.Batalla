@@ -55,6 +55,22 @@ mv('substitute','Sustituto','normal','decoy',{dmg:40,cd:16,nn:1,r:110,dur:5,fx:[
 mv('toxicspikes','Púas Tóxicas','poison','trap',{dmg:20,cd:5,nn:1,r:55,dur:25,fx:['',''],ev:null,d:'Siembras minas que explotan al pisarlas: dañan, envenenan y ralentizan. Controlas el terreno.'});
 mv('protect','Protección','normal','guard',{dmg:0,cd:11,nn:1,r:34,dur:1.3,fx:['','Protect'],ev:null,d:'Escudo que te vuelve invulnerable un instante.'});
 mv('swift','Rapidez','normal','homing',{dmg:8,cd:0.9,nn:3,r:12,sp:300,fx:['Swift_Star','Hit_Neutral'],ev:'hyperbeam',d:'Estrellas que nunca fallan.'});
+/* --- MT / movimientos de MT reales de los juegos (con Hoja Afilada, Cola Férrea, etc., amplían el repertorio) --- */
+mv('flamethrower','Lanzallamas','fire','beam',{dmg:19,cd:1.7,nn:1,r:26,len:230,dur:.4,fx:['','Blast_Burn'],d:'MT38. Chorro de fuego en línea hacia el objetivo.'});
+mv('icebeam','Rayo Hielo','ice','beam',{dmg:17,cd:1.8,nn:1,r:24,len:250,dur:.35,slow:.4,fx:['','Ice_Fang_Hit'],d:'MT13. Rayo gélido que ralentiza.'});
+mv('thunderbolt','Rayo','electric','shot',{dmg:15,cd:1.25,nn:1,r:14,sp:520,p:3,fx:['Spark','Spark'],d:'MT24. Descarga veloz que atraviesa a tres enemigos.'});
+mv('energyball','Energibola','grass','shot',{dmg:16,cd:1.4,nn:1,r:15,sp:320,aoe:46,fx:['Razor_Leaf','Leaf_Storm_Hit'],d:'MT53. Esfera de energía natural que explota al impactar.'});
+mv('rockslide','Avalancha','rock','rain',{dmg:14,cd:1.7,nn:4,r:44,fx:['','Eruption'],d:'MT80. Rocas que caen sobre varios enemigos.'});
+mv('aerialace','Golpe Aéreo','flying','homing',{dmg:10,cd:0.9,nn:2,r:14,sp:360,fx:['Razor_Wind','Brave_Bird_Hit'],d:'MT40. Tajos de viento que nunca fallan.'});
+mv('dragonclaw','Garra Dragón','dragon','slash',{dmg:23,cd:0.95,nn:1,r:66,fx:['','Hit_Neutral'],d:'MT02. Zarpazo dracónico en arco frontal.'});
+mv('poisonjab','Puya Nociva','poison','slash',{dmg:19,cd:0.85,nn:1,r:58,fx:['','Poison_Trap_Spike'],d:'MT84. Estocada envenenada de corto alcance.'});
+mv('psyshock','Psicocarga','psychic','shot',{dmg:15,cd:1.2,nn:2,r:13,sp:360,fx:['Light_Ball_Purple','Psycho_Cut'],d:'MT29. Dos ondas psíquicas rápidas.'});
+mv('focusblast','Onda Certera','fighting','shot',{dmg:26,cd:1.9,nn:1,r:16,sp:300,aoe:56,fx:['Light_Ball_Pink','Close_Combat'],d:'MT52. Bola de energía lenta con explosión enorme.'});
+mv('earthpower','Tierra Viva','ground','burst',{dmg:21,cd:2.2,nn:1,r:100,knock:30,fx:['','Earthquake_Ranger'],d:'MT26. El suelo estalla a tu alrededor.'});
+mv('dazzlinggleam','Brillo Mágico','fairy','burst',{dmg:17,cd:1.8,nn:1,r:105,knock:20,fx:['','Mirror_Shot_Hit'],d:'Destello que daña a todos los cercanos.'});
+mv('signalbeam','Rayo Señal','bug','beam',{dmg:16,cd:1.6,nn:1,r:22,len:240,dur:.35,fx:['','Bug_Buzz'],d:'Rayo de luz multicolor en línea.'});
+mv('snarl','Alarido','dark','burst',{dmg:15,cd:1.7,nn:1,r:95,knock:25,fx:['','Dark_Pulse_Front'],d:'Grito que sacude a los enemigos cercanos.'});
+mv('icywind','Viento Hielo','ice','zone',{dmg:7,cd:2.3,nn:2,r:60,dur:3,slow:.5,fx:['','Sheer_Cold_Front'],d:'Corrientes heladas que ralentizan mucho.'});
 /* --- evoluciones --- */
 mv('fireblast','Llamarada','fire','shot',{dmg:20,cd:1.0,nn:3,r:18,sp:340,aoe:78,p:1,fx:['Ember','Fire_Blast'],d:'Tres bolas gigantes con explosión enorme.',evo:1});
 mv('surf','Surf','water','burst',{dmg:30,cd:2.4,nn:1,r:190,fx:['','Aqua_Ring'],knock:70,d:'Ola que arrasa a tu alrededor y empuja.',evo:1});

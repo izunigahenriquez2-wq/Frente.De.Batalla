@@ -27,11 +27,11 @@ SVG.newRun=function(o){
   P:{anT:0,anK:'A',x:0,y:0,dex,vx:0,vy:0,face:0,hp:1,mhp:1,spd:90,lv:1,xp:0,evo:0,inv:0,guard:0,moves:[],items:{},def:0,sash:0,rev:0,regenT:0,hurt:0,coins:0},
   E:[],pr:[],ep:[],pk:[],zones:[],traps:[],decoy:null,mast:{},strikes:[],fx:[],tele:[],beams:[],arcs:[],txt:[],chests:[],orbs:[],
   kills:0,coins:0,spawnAcc:0,eliteT:90,swarmT:100,bossIdx:0,bossT:180,riftT:150,portal:null,rift:null,stash:null,
-  pending:0,cards:null,rr:0,toasts:[],bonds:[],boss:null,shake:0,hitStop:0,id:1,tpick:null,sound:[],ev:[],vis:false,stats:{dmg:0,taken:0}};
+  pending:0,ipend:0,cardMode:'lv',cards:null,rr:0,toasts:[],bonds:[],boss:null,shake:0,hitStop:0,id:1,tpick:null,sound:[],ev:[],vis:false,stats:{dmg:0,taken:0}};
  SVT.setStage(st,0,()=>G);const P=G.P;const first=SV.PARTNER_MOVE[dex]||SV.MOVE_START[sp[1][0]]||'tackle';
  P.moves.push({id:first,lv:1,cd:.3,bond:null});
  G.mm=metaMods();G.rr=(G.mm.rr||0)+1;P.rev=G.mm.rev||0;
- recalc(true);P.hp=P.mhp;G.pending=1;/* cofre inicial: una carta gratis al empezar, como en Nest of Thorns */
+ recalc(true);P.hp=P.mhp;G.pending=0;/* sin carta inicial: la primera elección llega al subir de nivel */
  toast('Pasiva: '+SV.passive(dex).n,'');G.weather=pick(G.st.weather);G.wT=95+R()*40;
  return G};
 
@@ -78,17 +78,17 @@ function partnerEvolveCheck(){const P=G.P,sp=SP[P.dex],lvs=SV.PARTNER_EVO_LV;
 /* ---------- tarjetas de nivel ---------- */
 function ownedMove(id){return G.P.moves.find(m=>m.id===id)}
 function evoReady(m){const d=SV.MOVES[m.id];return d.ev&&m.lv>=SV.MAXLV&&SV.MOVES[d.ev]&&!!G.P.items['t_'+d.t]}
-SVG.makeCards=function(){
+SVG.makeCards=function(mode){const IT=mode==='item';
  const P=G.P,cards=[],ptype=SP[P.dex][1][0],ownT=new Set(P.moves.map(m=>SV.MOVES[m.id].t));
- for(const m of P.moves)if(evoReady(m)){const d=SV.MOVES[SV.MOVES[m.id].ev];cards.push({k:'evo',id:m.id,n:d.n,ico:':o_evo:',t:d.t,rar:3,d:'¡EVOLUCIÓN! '+SV.MOVES[m.id].n+' → '+d.n+'. '+d.d})}
+ if(IT)for(const m of P.moves)if(evoReady(m)){const d=SV.MOVES[SV.MOVES[m.id].ev];cards.push({k:'evo',id:m.id,n:d.n,ico:':o_evo:',t:d.t,rar:3,d:'¡EVOLUCIÓN! '+SV.MOVES[m.id].n+' → '+d.n+'. '+d.d})}
  const pool=[];
- for(const id in SV.ITEMS){const it=SV.ITEMS[id];if(it.combo&&!P.items[id]&&it.need.every(n=>(P.items[n]||0)>=2)){const a=SV.ITEMS[it.need[0]],b=SV.ITEMS[it.need[1]];cards.push({k:'fuse',id,n:'Fusión: '+it.n,ico:it.ico,rar:3,d:a.n+' + '+b.n+' → '+it.d})}}
+ if(IT)for(const id in SV.ITEMS){const it=SV.ITEMS[id];if(it.combo&&!P.items[id]&&it.need.every(n=>(P.items[n]||0)>=2)){const a=SV.ITEMS[it.need[0]],b=SV.ITEMS[it.need[1]];cards.push({k:'fuse',id,n:'Fusión: '+it.n,ico:it.ico,rar:3,d:a.n+' + '+b.n+' → '+it.d})}}
  const nm=P.moves.length<SV.MOVE_SLOTS;
- if(nm)for(const id in SV.MOVES){const d=SV.MOVES[id];if(d.evo||ownedMove(id))continue;
+ if(nm&&!IT)for(const id in SV.MOVES){const d=SV.MOVES[id];if(d.evo||ownedMove(id))continue;
    let w=1;if(SP[P.dex][1].includes(d.t))w=4;else if(ownT.has(d.t))w=1.5;pool.push({k:'move',id,n:d.n,ico:TY[d.t][1],t:d.t,rar:1,w,d:d.d})}
- for(const m of P.moves){const d=SV.MOVES[m.id];if(m.lv<SV.MAXLV&&!d.evo||(d.evo&&m.lv<SV.MAXLV))pool.push({k:'moveup',id:m.id,n:d.n+' Nv.'+(m.lv+1),ico:TY[d.t][1],t:d.t,rar:1,w:3,d:SV.upText(d,m.lv+1)})}
+ if(!IT)for(const m of P.moves){const d=SV.MOVES[m.id];if(m.lv<SV.MAXLV&&!d.evo||(d.evo&&m.lv<SV.MAXLV))pool.push({k:'moveup',id:m.id,n:d.n+' Nv.'+(m.lv+1),ico:TY[d.t][1],t:d.t,rar:1,w:3,d:SV.upText(d,m.lv+1)})}
  const ni=Object.keys(P.items).length;
- for(const id in SV.ITEMS){const it=SV.ITEMS[id],l=P.items[id]||0;
+ if(IT)for(const id in SV.ITEMS){const it=SV.ITEMS[id],l=P.items[id]||0;
   if(it.boss||it.combo||l>=it.max)continue;if(!l&&ni>=SV.ITEM_MAX)continue;
   let w=l?2.2:1;if(it.type){w=ownT.has(it.type)?(l?3.2:3):.25}
   pool.push({k:l?'itemup':'item',id,n:it.n+(l?' Nv.'+(l+1):''),ico:it.ico,rar:l?1:2,w,d:it.d,t:it.type})}
@@ -104,10 +104,13 @@ SVG.pickCard=function(c){const P=G.P;
 else if(c.k==='fuse'){const it=SV.ITEMS[c.id];for(const n of it.need)delete P.items[n];P.items[c.id]=1;recalc();if(it.sash)P.sash=Math.min(P.sashMax,P.sash+1);toast('¡Fusión! '+it.n,'evo');G.sound.push(['evo'])}
  else if(c.k==='heal')P.hp=Math.min(P.mhp,P.hp+P.mhp*.35);
  else if(c.k==='coins'){G.coins+=60}
- recalc();G.cards=null;G.pending=Math.max(0,G.pending-1);if(G.pending>0)openCards();else G.mode=G.rift?'rift':'run'};
-function openCards(){G.cards=SVG.makeCards();G.mode='cards'}
-SVG.reroll=function(){if(G.rr>0&&G.cards){G.rr--;G.cards=SVG.makeCards()}};
-SVG.skipCard=function(){const P=G.P;P.hp=Math.min(P.mhp,P.hp+P.mhp*.1);G.coins+=15;G.cards=null;G.pending=Math.max(0,G.pending-1);if(G.pending>0)openCards();else G.mode=G.rift?'rift':'run'};
+ recalc();afterCard()};
+function openCards(mode){G.cardMode=mode||'lv';G.cards=SVG.makeCards(G.cardMode);G.mode='cards'}
+/* niveles → habilidades; cofres rojos (jefes y élites) → objetos */
+function afterCard(){G.cards=null;if(G.cardMode==='item')G.ipend=Math.max(0,(G.ipend||0)-1);else G.pending=Math.max(0,G.pending-1);
+ if(G.ipend>0)openCards('item');else if(G.pending>0)openCards('lv');else G.mode=G.rift?'rift':'run'}
+SVG.reroll=function(){if(G.rr>0&&G.cards){G.rr--;G.cards=SVG.makeCards(G.cardMode)}};
+SVG.skipCard=function(){const P=G.P;P.hp=Math.min(P.mhp,P.hp+P.mhp*.1);G.coins+=15;afterCard()};
 
 function toast(s,k){G.toasts.push({s,k:k||'',t:0})}
 
@@ -361,7 +364,7 @@ function exitRift(win){const s=G.stash,P=G.P;G.bq=[];G.bub=null;G.dlg=null;if(wi
  P.x=s.pos.x;P.y=s.pos.y;P.vx=P.vy=0;
  if(win){G.chests.push({x:P.x+30,y:P.y,t:0,kind:'rift'});makeBond();bossDrop();G.coins+=Math.round((s.fin?300:120)*G.M.coin);toast(s.fin?'¡JEFE FINAL DERROTADO!':'¡Legendario derrotado! Obtienes un Vínculo y un cofre.','boss')}
  else{P.hp=Math.max(P.mhp*.4,P.hp);P.inv=2;toast('Fuiste expulsado del portal…','warn')}
- G.rift=null;G.stash=null;G.mode=G.pending>0?'cards':'run';if(G.pending>0&&!G.cards)openCards()}
+ G.rift=null;G.stash=null;G.mode=(G.pending>0||G.ipend>0)?'cards':'run';if((G.pending>0||G.ipend>0)&&!G.cards)openCards(G.ipend>0?'item':'lv')}
 function finalWin(){G.won=true;G.winPrompt=true;G.mode='won';G.cards=null;G.finalKill=true;
  const S=SVG.S;if(!G.bot&&!G.noSave){S.wins=(S.wins||0)+1;if(G.ech>=(S.ech||1)&&G.ech<SV.ECH_MAX){S.ech=G.ech+1;G.unlocked=S.ech}SVG.persist()}}
 function bossDrop(){const id=(SV.BOSS_DROP||{})[G.rift&&G.rift.dex0||0];if(!id||!SV.ITEMS[id])return;const P=G.P;if(!P.items[id]){P.items[id]=1;recalc();toast('¡Botín único: '+SV.ITEMS[id].n+'!','evo');G.sound.push(['evo'])}}
@@ -369,16 +372,9 @@ function makeBond(){const P=G.P,L=P.moves.filter(m=>!m.bond&&!m.isBondChild&&SV.
  if(L.length<2||G.bonds.length>=4)return;const a=L[0],b=L[1];a.bond=b.id;b.isBondChild=true;G.bonds.push([a.id,b.id]);toast('Vínculo: '+SV.MOVES[a.id].n+' + '+SV.MOVES[b.id].n+' se lanzan juntos (+30% daño).','rift')}
 
 /* ---------- cofres ---------- */
-function openChest(c){const P=G.P;let msg='';emit('chest',c.x,c.y,c.kind);
- const ev=P.moves.find(m=>evoReady(m));
- if(ev){const d=SV.MOVES[ev.id],nd=SV.MOVES[d.ev];ev.id=nd.id;ev.lv=SV.MAXLV;msg='¡'+d.n+' evolucionó a '+nd.n+'!';G.sound.push(['evo'])}
- else{const evNoItem=P.moves.find(m=>SV.MOVES[m.id].ev&&m.lv>=SV.MAXLV);
-  if(evNoItem&&c.kind!=='elite'){const d=SV.MOVES[evNoItem.id],nd=SV.MOVES[d.ev];evNoItem.id=nd.id;evNoItem.lv=SV.MAXLV;msg='¡El cofre hizo evolucionar '+d.n+' a '+nd.n+'!';G.sound.push(['evo'])}
-  else{const ups=P.moves.filter(m=>m.lv<SV.MAXLV);const itl=Object.keys(P.items).filter(i=>P.items[i]<SV.ITEMS[i].max);
-   if(ups.length&&(!itl.length||R()<.6)){const m=pick(ups);m.lv++;msg=SV.MOVES[m.id].n+' sube a Nv.'+m.lv}
-   else if(itl.length){const i=pick(itl);P.items[i]++;msg=SV.ITEMS[i].n+' sube a Nv.'+P.items[i];recalc()}
-   else{P.hp=P.mhp;msg='Vida restaurada'}}}
- const cn=Math.round((c.kind==='boss'?90:c.kind==='rift'?60:30)*G.M.coin);G.coins+=cn;toast('Cofre: '+msg+' (+'+cn+' :n_coin_p:)','chest');recalc();G.sound.push(['up'])}
+function openChest(c){const P=G.P;emit('chest',c.x,c.y,c.kind);
+ G.ipend=(G.ipend||0)+(c.kind==='boss'?2:1);/* jefe: 2 elecciones de objeto; élite o legendario: 1 */
+ const cn=Math.round((c.kind==='boss'?90:c.kind==='rift'?60:30)*G.M.coin);G.coins+=cn;toast('Cofre rojo: elige un objeto (+'+cn+' :n_coin_p:)','chest');G.sound.push(['up'])}
 
 /* ---------- fin de la partida ---------- */
 function endRun(win){if(G.over)return;G.over=true;G.mode='over';G.win=win;
@@ -427,7 +423,7 @@ SVG.step=function(dt,input){if(!G||G.over)return;
  for(const t of G.txt)t.t+=dt;G.txt=G.txt.filter(t=>t.t<.8);
  for(const f of G.fx)f.t+=dt;G.fx=G.fx.filter(f=>f.t<f.dur);
  G.shake=Math.max(0,G.shake-dt);
- if(G.pending>0&&G.mode!=='cards'&&G.mode!=='won')openCards();
+ if((G.pending>0||G.ipend>0)&&G.mode!=='cards'&&G.mode!=='won')openCards(G.ipend>0?'item':'lv');
  if(G.bot&&G.mode==='won'){G.mode='run'}
 };
 SVG.continueRun=function(){if(G.mode==='won'){G.mode='run';G.winPrompt=false;toast('¡Modo infinito! Sigue sobreviviendo.','boss')}};

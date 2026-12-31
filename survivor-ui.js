@@ -154,7 +154,7 @@ function render(G,dt){ui.T+=dt;const T=ui.T,P=G.P;
    if(Math.sin(T*4+p.x*.3)>.93){cx.fillStyle='#fff';cx.fillRect(p.x-1,yy-r-3,2,6);cx.fillRect(p.x-3,yy-1,6,2)}}
   else if(p.kind==='coin'){glowDot(p.x,yy,12,'#ffd34a',.4);const sq=Math.abs(Math.cos(T*4+p.y));cx.fillStyle='#ffd34a';cx.strokeStyle='#a87a10';cx.lineWidth=1;cx.beginPath();cx.ellipse(p.x,yy,4.6*sq+1,4.6,0,0,TAU);cx.fill();cx.stroke();cx.fillStyle='#fff3a8';cx.fillRect(p.x-.5,yy-2.5,1,5)}
   else{glowDot(p.x,yy,14,'#fff',.25);cx.font='16px sans-serif';cx.textAlign='center';cx.fillText(p.kind==='berry'?':oran_berry:':p.kind==='magnet'?':magnet:':p.kind==='bomb'?':n_blast_seed:':':n_gummi_gold:',p.x,yy+5)}}
- for(const c of G.chests){const b=Math.sin(T*4)*2;glowDot(c.x,c.y-4,34,'#ffd34a',.45+.15*Math.sin(T*6));cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(c.x,c.y+8,12,4,0,0,TAU);cx.fill();cx.font='24px sans-serif';cx.textAlign='center';cx.fillText(c.kind==='boss'?':n_chest_blue:':':n_chest_red:',c.x,c.y+7+b);if(Math.random()<.2)FX.spark(c.x+(Math.random()-.5)*20,c.y,'#ffe27a',1,30,.6,{a:-Math.PI/2,spread:.5})}
+ for(const c of G.chests){const b=Math.sin(T*4)*2;glowDot(c.x,c.y-4,34,'#ffd34a',.45+.15*Math.sin(T*6));cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(c.x,c.y+8,12,4,0,0,TAU);cx.fill();cx.font='24px sans-serif';cx.textAlign='center';cx.fillText(':n_chest_red:',c.x,c.y+7+b);if(Math.random()<.2)FX.spark(c.x+(Math.random()-.5)*20,c.y,'#ffe27a',1,30,.6,{a:-Math.PI/2,spread:.5})}
  /* portal */
  if(G.portal){const p=G.portal,col=tc(p.type);if(!(window.SVPV&&SVPV.portal(cx,p.x,p.y,p.type,T))){glowDot(p.x,p.y,70,col,.5)}
   if(Math.random()<.6)FX.spark(p.x+(Math.random()-.5)*40,p.y+(Math.random()-.5)*50,col,1,40,.7,{a:-Math.PI/2,spread:.5});cx.font='bold 9px sans-serif';cx.fillStyle='#fff';cx.textAlign='center';cx.fillText('PORTAL · '+SP[p.dex][0].toUpperCase(),p.x,p.y-48)}
@@ -351,7 +351,7 @@ function drawFace(face,emo,x,y,sz){const B=SVG.B;let im,sx,sy,w=40;
  cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=2;cx.strokeRect(x,y,sz,sz)}
 function wrapText(s,maxW){const out=[];let cur='';for(const w of s.split(' ')){const t=cur?cur+' '+w:w;if(cx.measureText(t).width>maxW&&cur){out.push(cur);cur=w}else cur=t}if(cur)out.push(cur);return out}
 function drawDialog(G){const blk=!!G.dlg,s=blk?G.dlg.seq[G.dlg.i]:G.bub;if(!s)return;
- const shown=blk?Math.floor(G.dlg.c):Math.floor(Math.min(s.text.length,G.bub.t*48)),txt=s.text.slice(0,shown),bw=Math.min(600,W-20),bh=blk?96:84,x=W/2-bw/2,y=blk?H-bh-18:H-bh-(G.boss?64:30)-0;
+ const shown=blk?Math.floor(G.dlg.c):Math.floor(Math.min(s.text.length,G.bub.t*48)),txt=s.text.slice(0,shown),bw=Math.min(600,W-20),bh=blk?96:84,x=W/2-bw/2,bb=(FX.banner&&FX.banner.t>0?H*.1:0),y=blk?H-bh-18-bb-(G.boss&&G.boss.hp>0?26:0):H-bh-(G.boss?64:30)-bb;
  if(blk){cx.fillStyle='rgba(0,0,0,.45)';cx.fillRect(0,0,W,H)}
  cx.save();const g=cx.createLinearGradient(0,y,0,y+bh);g.addColorStop(0,s.menace?'rgba(70,16,24,.96)':'rgba(18,36,52,.96)');g.addColorStop(1,s.menace?'rgba(36,8,14,.96)':'rgba(8,18,28,.96)');
  cx.fillStyle=g;rrect(x,y,bw,bh,10);cx.fill();cx.strokeStyle=s.menace?'#ff7a7a':'#bfe8ff';cx.lineWidth=2;cx.stroke();
@@ -444,7 +444,7 @@ function togglePause(){if(!G||G.over||mode!=='run')return;paused=!paused;syncMus
 function snd2(){const s=S();s.sound=s.sound?0:1;SVG.persist();paused=false;togglePause()}
 function quit(){paused=false;ov('');SVG.finishRun(false);showOver()}
 function showCards(){const c=G.cards;if(!c)return;
- let h=`<div class="panel cards"><h2>¡Nivel ${G.P.lv}!</h2><div class="grid3">`;
+ let h=`<div class="panel cards"><h2>${G.cardMode==='item'?'¡Cofre rojo! Elige un objeto':'¡Nivel '+G.P.lv+'! Elige una habilidad'}</h2><div class="grid3">`;
  c.forEach((x,i)=>{const rar=x.k==='evo'||x.k==='fuse'?'evo':x.k==='item'||x.k==='itemup'?'item':x.k==='move'?'new':'';
   h+=`<div class="card pick ${rar}" style="animation-delay:${i*70}ms${x.t?`;--tc:${TY[x.t][2]}`:''}" onclick="SVUI.card(${i})"><div class="ico">${x.ico}</div><b>${x.n}</b>${x.t?`<div>${chips([x.t])}</div>`:''}<small>${x.d}</small><em>${{move:'NUEVO MOVIMIENTO',moveup:'MEJORA',item:'OBJETO NUEVO',itemup:'MEJORA DE OBJETO',evo:'¡EVOLUCIÓN!',fuse:'¡FUSIÓN!',heal:'RECUPERAR',coins:'MONEDAS'}[x.k]}</em></div>`});
  h+=`</div><div class="row"><button class="btn ${G.rr>0?'':'dis'}" onclick="SVUI.reroll()">:escape_rope: Relanzar (${G.rr})</button><button class="btn ghost" onclick="SVUI.skip()">Saltar (+10% vida, +15:n_coin_p:)</button></div></div>`;ov(h,'dim')}
