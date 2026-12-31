@@ -22,9 +22,9 @@ const ID={
  130:{n:'Gyarados',title:'Furia del Mar',fx:'water',spd:150,p1:['slam','charge','zones'],p2:['rain','beam','pull','tail'],
   nm:{slam:'Cascada',charge:'Mordisco',zones:'Maremoto',rain:'Hidrobomba',beam:'Hiperrayo',pull:'Remolino',tail:'Cola Dragón'},
   say:{intro:[['Angry','¡GRAAAAH! ¡Las aguas rugen cuando me enojo!']],phase2:[['Shouting','¡¡HIDRO BRAMIDO!!']],death:[['Pain','Las olas… me arrastran…']]}},
- 94:{n:'Gengar',title:'Sombra Burlona',fx:'ghost',spd:165,minions:[92,93],p1:['blink','ring','zones'],p2:['barrage','spiral','pull','summon'],
-  nm:{blink:'Paso Sombra',ring:'Rencor',zones:'Pesadilla',barrage:'Bola Sombra',spiral:'Come Sueños',pull:'Mal de Ojo',summon:'¡Susto de Gastly!'},
-  say:{intro:[['Joyous','Jejeje… ¿Sientes un escalofrío? Soy yo, tu sombra.']],phase2:[['Angry','¡Ahora ven la oscuridad de verdad!']],death:[['Dizzy','Jejeje… nos veremos en tus pesadillas…']]}},
+ 94:{n:'Gengar',title:'Sombra Burlona',fx:'ghost',spd:160,ev:1094,boost:{dmg:1.35,spd:1.4,hp:1},minions:[92,93],p1:['hypno','shadowball','vanish','sludge'],p2:['shadowball','vanish','sludge','spiral','pull'],
+  nm:{hypno:'Hipnosis',dream:'Come Sueños',shadowball:'Bola Sombra',vanish:'Invisibilidad',sludge:'Bomba Lodo',spiral:'Bola Sombra Giratoria',pull:'Mal de Ojo'},
+  say:{intro:[['Joyous','Jejeje… Has subido hasta aquí a oscuras. Qué valiente… o qué tonto.'],['Normal','Soy Gengar. Aquí, hasta tu sombra me pertenece.']],phase2:[['Angry','Ya me aburrí de jugar. ¡Se apagan las luces!'],['Shouting','¡¡MEGAEVOLUCIÓN!!']],death:[['Dizzy','Jejeje… la luz… siempre gana… por hoy…']]}},
  99:{minions:[98]}
 };
 for(const k in ID)B[k]=Object.assign({},B[k]||{},ID[k]);

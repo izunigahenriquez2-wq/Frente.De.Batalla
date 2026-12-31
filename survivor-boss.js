@@ -28,7 +28,7 @@ function lines(e,key){const d=e.bd,sy=d&&d.say||{};return sy[key]||(SAY[e.bdex0]
 
 /* ---------- diálogos ---------- */
 B.say=function(e,key,block,done){const g=G(),L=(e.plain||e.rb)?null:lines(e,key);if(!L||g.bot){done&&done();return}
- const face=e.bdex0===1160?1160:(key==='phase2'&&e.bd&&e.bd.ev?e.bd.ev:e.bdex0),who=e.bd&&e.bd.n||SP[e.bdex0][0];
+ const face=e.bdex0===1160?1160:(key==='phase2'&&e.bd&&e.bd.ev&&e.bd.ev!==1094?e.bd.ev:e.bdex0),who=e.bd&&e.bd.n||SP[e.bdex0][0];
  const seq=L.map(x=>({emo:x[0],text:x[1],who,face,menace:e.bdex0===1160}));
  if(block){g.dlg={seq,i:0,c:0,t:0,fin:done||null};return}
  if(key!=='intro'){g.bq=[];g.bub=null}/* las frases de fase 2 / final sustituyen a las pendientes */
@@ -43,7 +43,7 @@ B.tick=function(dt){const g=G();if(g.bq&&g.bq.length)g.bq=g.bq.filter(x=>x.enc==
 const efx=t=>(SV.EFX||{})[t]||(SV.EFX||{}).normal||{};
 function haz(e,x,y,r,delay,kind,dm,shake){const g=G(),f=efx(e.bType);g.tele.push({k:'circle',x,y,r,t:0,dur:Math.max(.12,delay),own:e.id,type:e.bType,dmg:e.dmg*(dm||1.2),fx:kind==='zone'?(f.zone||f.area):kind==='line'?(f.pillar||f.area):(f.area||'Explosion')})}
 function tline(e,a,len,w,dur){G().tele.push({k:'line',x:e.x,y:e.y,a,len,w,t:0,dur,own:e.id,type:e.bType,dmg:0})}
-function shot(e,a,spd,vis,r,dm,life){const g=G();if(g.ep.length>380)return;g.ep.push({x:e.x,y:e.y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,dmg:e.dmg*.7*(dm||1),r:r||8,life:life||5,type:e.bType,id:g.id++,boss:1,vis:vis||'shot'})}
+function shot(e,a,spd,vis,r,dm,life,fx){const g=G();if(g.ep.length>380)return;g.ep.push({x:e.x,y:e.y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,dmg:e.dmg*.7*(dm||1),r:r||8,life:life||5,type:e.bType,id:g.id++,boss:1,vis:vis||'shot',own:e.id,fx:fx||null})}
 function later(e,t,fn){e.sched.push({t,fn})}
 function aim(e){const P=G().P;e.aim=Math.atan2(P.y-e.y,P.x-e.x);e.tx=P.x;e.ty=P.y}
 function minions(e){let n=0;for(const o of G().E)if(o.summoner===e.id&&!o.dying&&o.hp>0)n++;return n}
@@ -98,9 +98,26 @@ B.intro=function(e){const g=G();g.dlg=null;g.bq=[];g.bub=null;g.encId=(g.encId||
  /* diálogo bloqueante de apertura; si no hay frases, una pausa breve de presentación */
  if(lines(e,'intro'))B.say(e,'intro',true,fin);else{e.bs='intro';e.bt=1.6}};
 
+/* ---------- Gengar: Hipnosis → Come Sueños, Bola Sombra, Invisibilidad, Bomba Lodo ---------- */
+function hazFx(e,x,y,r,delay,dm,o){haz(e,x,y,r,delay,'zone',dm);Object.assign(g_().tele[g_().tele.length-1],o||{})}
+const g_=()=>G();
+PT.hypno={wind:.9,rec:1.5,pose:'S',pre(e){for(const d of (ph(e)>1?[-.3,0,.3]:[0]))tline(e,e.aim+d,430,16,.9)},
+ run(e){const n=ph(e)>1?5:3;for(let i=0;i<n;i++)shot(e,e.aim+(i-(n-1)/2)*(ph(e)>1?.2:.26),ph(e)>1?125:105,'ring',13,.6,5,'sleep');return .5}};
+/* al caer dormido el jugador: Come Sueños (la pareja natural de Hipnosis) */
+B.dream=function(id){const g=G(),e=g.E.find(o=>o.id===id);if(!e||e.hp<=0)return;e.call={s:e.nm.dream||'Come Sueños',t:0,l:1.2};
+ later(e,.45,()=>{const P=g.P;if(!(P.sleep>0))return;g.tele.push({k:'circle',x:P.x,y:P.y,r:54,t:0,dur:.8,own:e.id,type:'psychic',dmg:e.dmg*1.15,dream:1,fx:'Curse'})})};
+PT.shadowball={wind:.8,rec:1.2,pose:'S',run(e){const n=ph(e)>1?5:3;for(let i=0;i<n;i++)later(e,i*(ph(e)>1?.1:.16),()=>{const P=G().P,a=Math.atan2(P.y-e.y,P.x-e.x)+(i-(n-1)/2)*.1;shot(e,a,ph(e)>1?170:145,'shot',14,1.15)});return 0}};
+PT.vanish={wind:.5,rec:1.0,pose:'A',run(e){const g=G(),P=g.P;e.hid=1.25;e.bInv=1;K.fxAdd('Psycho_Boost_Back',e.x,e.y,100,.4);
+  const a=rnd(0,TAU),d=ph(e)>1?150:210,sx=P.x+Math.cos(a)*d,sy=P.y+Math.sin(a)*d;
+  g.tele.push({k:'circle',x:sx,y:sy,r:70,t:0,dur:1.1,own:e.id,type:e.bType,dmg:e.dmg*1.3,fx:'Shadow_Force_Hit'});
+  later(e,1.1,()=>{e.hid=0;e.bInv=0;e.x=sx;e.y=sy;K.fxAdd('Psycho_Boost_Back',e.x,e.y,100,.4);aim(e);const n=ph(e)>1?14:9;for(let i=0;i<n;i++)shot(e,e.aim+i*TAU/n,125,'ring',9,.8)});return 1.25},
+ tick(e,dt){e.hid=Math.max(0,e.hid-dt)}};
+PT.sludge={wind:.85,rec:1.4,pose:'A',run(e){const P=G().P,n=ph(e)>1?5:3;
+  for(let i=0;i<n;i++){const a=i*TAU/n+rnd(0,1),d=i?rnd(60,130):0;hazFx(e,P.x+Math.cos(a)*d,P.y+Math.sin(a)*d,i?42:52,1.0+i*.14,1.0,{fxp:'poison',type:'poison',fx:'Sludge'})}return 0}};
+
 /* ---------- fase 2 ---------- */
 function transition(e){const g=G();e.bs='trans';e.bt=1.7;e.bInv=1;e.phase=2;e.sched=[];e.call=null;g.tele=g.tele.filter(t=>t.own!==e.id);e.z=0;
- K.emit('bphase',e);g.shake=.4;
+ K.emit('bphase',e);g.shake=.4;if(g.rift&&g.rift.gk){g.rift.gk.lumT=0;e.hid=0;later(e,1.5,()=>{g.rift.gk.lumT=1})}
  B.say(e,'phase2',false);
  later(e,.8,()=>{const d=e.bd,ev=d&&d.ev,bo=(d&&d.boost)||{dmg:1.25,spd:1.1};
   if(ev&&SP[ev]){const s=SP[ev];e.dex=ev;e.sp=s;e.types=s[1];e.bst=s[4];e.bName=s[0];e.r=(9+s[4]/90)*1.6*e.sc;e.bType=s[1][0];if(g.rift)g.rift.type=e.bType;K.emit('bevo',e);g.sound.push(['evo']);g.sound.push(['cry',ev])}

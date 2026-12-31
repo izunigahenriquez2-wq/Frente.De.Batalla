@@ -157,3 +157,4 @@ Efectos visuales de Survivor (sprites):
 - Effect & FX Pixel All Free y FreeEnvironment - autor/licencia por confirmar
 - PVFX Foundry 1.5 (CC0): portales, ambiente del bosque, muerte, cofre, rayo encadenado (carpeta mapeado/)
 - Pixel 16 Woods v2 free: arboles, rocas, flores y hongos del Bosque Verde (assets/woods/)
+- Mega Gengar sprites: PMDCollab SpriteCollab (CC BY-NC 4.0), assets/actors/1094

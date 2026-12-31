@@ -1,6 +1,6 @@
 /* Pruebas del Survivor sin navegador: simulación con bot, jefes de portal (cada uno), fase 2, sin repetición de portales. Uso: node tools/survivor_test.js */
 const fs=require('fs');global.window=global;global.localStorage={getItem(){return null},setItem(){}};
-for(const f of ['survivor-data.js','survivor-species.js','survivor-bossdata.js','survivor-core.js','survivor-boss.js'])eval.call(global,fs.readFileSync(f,'utf8'));
+for(const f of ['survivor-data.js','survivor-species.js','survivor-bossdata.js','survivor-bossid.js','survivor-terrain.js','survivor-core.js','survivor-boss.js'])eval.call(global,fs.readFileSync(f,'utf8'));
 let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FALLO',m)}};
 const nan=g=>[g.P.x,g.P.y,g.P.hp].some(v=>!isFinite(v))||g.E.some(e=>!isFinite(e.x)||!isFinite(e.y)||!isFinite(e.hp));
 /* 1) partidas completas */
