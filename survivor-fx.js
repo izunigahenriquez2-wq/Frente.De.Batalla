@@ -71,7 +71,7 @@ const CH=200,chunks=new Map();
 function hash(a,b,s){let h=(a*374761393+b*668265263+s*2147483647)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296}
 function mkChunk(cxk,cyk,stage){const L=[];let seed=(cxk*92821+cyk*68917)|0,n=0;const rnd=()=>{seed=(seed*1664525+1013904223)|0;return((seed>>>8)&0xffff)/65536};
  const add=(k,c,v)=>L.push({k,x:cxk*CH+rnd()*CH,y:cyk*CH+rnd()*CH,v:v!=null?v:rnd(),c:c||0,r:rnd()});
- if(stage==='meadow'){for(let i=0;i<20;i++)add('tuft');for(let i=0;i<7;i++)add('flower',(rnd()*5)|0);if(rnd()<.55)add('rock');if(rnd()<.5)add('bush');if(rnd()<.32)add('tree');if(rnd()<.2)add('stump')}
+ if(stage==='meadow'){for(let i=0;i<20;i++)add('tuft');for(let i=0;i<7;i++)add('flower',(rnd()*5)|0);if(rnd()<.55)add('rock');if(rnd()<.5)add('bush');if(rnd()<.32)add('tree');if(rnd()<.2)add('stump');if(rnd()<.1)add('bigtree');if(rnd()<.18)add('pine');for(let i=0;i<2;i++)if(rnd()<.35)add('mush',(rnd()*2)|0);if(rnd()<.5)add('pebble');if(rnd()<.3)add('branch')}
  else if(stage==='cave'){for(let i=0;i<7;i++)add('pebble');for(let i=0;i<2+((rnd()*3)|0);i++)add('crack');if(rnd()<.5)add('rock');if(rnd()<.35)add('stalag');if(rnd()<.22)add('crystal',(rnd()*3)|0);if(rnd()<.18)add('torch')}
  else if(stage==='coast'){for(let i=0;i<10;i++)add('shell',(rnd()*3)|0);for(let i=0;i<4;i++)add('puddle');for(let i=0;i<6;i++)add('foam');if(rnd()<.4)add('rock');if(rnd()<.3)add('palm');if(rnd()<.2)add('crab')}
  else if(stage==='forest'){for(let i=0;i<12;i++)add('fern');for(let i=0;i<5;i++)add('mush',(rnd()*3)|0);for(let i=0;i<3;i++)add('leaf',(rnd()*3)|0);if(rnd()<.5)add('log');if(rnd()<.55)add('pine');if(rnd()<.35)add('bigtree');if(rnd()<.3)add('rock')}
@@ -109,7 +109,7 @@ FX.drawGround=function(cx,list,T,stage){
    case'crab':{const sx=Math.sin(T*3+x)*2;cx.fillStyle='#e0603a';cx.beginPath();cx.ellipse(x+sx,y,4,2.8,0,0,TAU);cx.fill();cx.fillRect(x+sx-5,y-3,2,2);cx.fillRect(x+sx+3,y-3,2,2);break}
   }}};
 /* objetos altos o con volumen: se ordenan por y junto a las entidades. Devuelve funciones de dibujo */
-FX.tall=function(list){const out=[];for(const o of list){if(['rock','bush','tree','stump','stalag','crystal','torch','palm','candle','pillar','grave','log','pine','bigtree','basalt','vent','spire','ember','snowpine','iceshard'].includes(o.k))out.push(o)}return out};
+FX.tall=function(list){const out=[];for(const o of list){if(['rock','bush','tree','stump','stalag','crystal','torch','palm','candle','pillar','grave','log','pine','bigtree','basalt','vent','spire','ember','snowpine','iceshard','bigtree'].includes(o.k))out.push(o)}return out};
 FX.drawTall=function(cx,o,T,lights){const x=o.x,y=o.y;
  const shadow=(w)=>{cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();cx.ellipse(x,y+1,w,w*.35,0,0,TAU);cx.fill()};
  switch(o.k){
