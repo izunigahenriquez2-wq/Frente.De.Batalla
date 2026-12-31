@@ -24,7 +24,7 @@ const SAY={
 const EMO=['Normal','Pain','Dizzy','Crying','Joyous','Angry','Teary-Eyed','Happy'];
 const IRONFACE={Normal:[0,0],Happy:[0,1],Pain:[0,2],Crying:[0,3],Joyous:[1,1],Dizzy:[1,0],Angry:[1,2],Shouting:[0,7],'Teary-Eyed':[0,4]};
 B.EMO=EMO;B.IRONFACE=IRONFACE;
-function lines(e,key){const d=e.bd,sy=d&&d.say||{};return (SAY[e.bdex0]||{})[key]||sy[key]||(key==='intro'?sy.first:null)||null}
+function lines(e,key){const d=e.bd,sy=d&&d.say||{};return sy[key]||(SAY[e.bdex0]||{})[key]||(key==='intro'?sy.first:null)||null}
 
 /* ---------- diálogos ---------- */
 B.say=function(e,key,block,done){const g=G(),L=(e.plain||e.rb)?null:lines(e,key);if(!L||g.bot){done&&done();return}
