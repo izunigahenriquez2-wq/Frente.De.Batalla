@@ -448,8 +448,9 @@ SVG.finishRun=function(win){endRun(win)};
 {const ex0=exitRift;exitRift=function(w){ex0(w);if(G.practice){G.over=true;G.mode='over';G.pracDone=w?1:2}}}
 SVG.practiceKit=function(dex){G.practice=1;G.noSave=true;const P=G.P,sp=SP[P.dex],ty=sp[1];
  const ids=Object.keys(SV.MOVES).filter(id=>!P.moves.some(m=>m.id===id)&&(ty.includes(SV.MOVES[id].t)||SV.MOVES[id].t==='normal'));
- for(let i=0;i<3&&ids.length;i++){const id=ids.splice((R()*ids.length)|0,1)[0];P.moves.push({id,lv:4,cd:.3,bond:null})}
- for(const m of P.moves)m.lv=Math.max(m.lv,4);
+ for(let i=0;i<3&&ids.length;i++){const id=ids.splice((R()*ids.length)|0,1)[0];P.moves.push({id,lv:3,cd:.3,bond:null})}
+ for(const m of P.moves)m.lv=3;/* nivel estándar de media partida, sin objetos */
+ G.t=600;P.lv=10;
  recalc(true);P.hp=P.mhp;const r=SV.RIFTS.find(q=>q[0]===dex);
  G.portal={x:P.x+30,y:P.y,dex,type:r?r[1]:'normal',t:0}};
 
