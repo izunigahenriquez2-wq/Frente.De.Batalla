@@ -398,7 +398,7 @@ const DEXI='<img src="assets/pokedex.jpg" width="24" height="24" alt="" style="v
 function bestiary(){mode='menu';G=null;syncMusic();let h=`<div class="panel part"><h2>${DEXI} Bestiario</h2><div class="coins">Combate de práctica contra cada jefe de portal. No guarda monedas ni progreso.</div><div class="grid">`;
  for(const r of SV.RIFTS){const d=r[0],sp=SP[d];if(!sp)continue;h+=`<div class="card" onclick="SVUI.fight(${d})">${thumb(d,64)}<b>${sp[0]}</b><div>${chips(sp[1])}</div></div>`}
  ov(h+`</div><div class="row"><button class="btn" onclick="SVUI.title()">Volver</button></div></div>`,'scroll')}
-function fight(d){const s=S();if(!sel.partner||!s.owned[sel.partner]||SV.EVOLVED.has(sel.partner))sel.partner=s.lastPartner&&s.owned[s.lastPartner]&&!SV.EVOLVED.has(s.lastPartner)?s.lastPartner:4;sel.prac=d;start()}
+function fight(d){sel.prac=d;start()}
 function title(){mode='menu';G=null;syncMusic();const s=S();
  ov(`<div class="cv"><div class="st"></div><img class="boss" src="assets/artwork/149.png" alt=""><img class="hero" src="assets/artwork/25.png" alt=""><img class="mob" style="left:2%;height:13%" src="assets/artwork/19.png" alt=""><img class="mob e" style="left:14%;height:17%" src="assets/artwork/41.png" alt=""><img class="mob" style="left:29%;height:19%" src="assets/artwork/74.png" alt=""><img class="mob e" style="left:43%;height:14%" src="assets/artwork/92.png" alt=""><img class="mob" style="left:55%;height:18%" src="assets/artwork/109.png" alt=""><img class="mob e" style="left:66%;height:13%" src="assets/artwork/19.png" alt=""><img class="mob" style="left:78%;height:16%" src="assets/artwork/41.png" alt=""><img class="mob e" style="left:90%;height:18%" src="assets/artwork/74.png" alt=""><div class="hz"></div></div><div class="panel title"><div class="logo">POKÉMON<b>SURVIVOR</b></div>
  <div class="coins">:n_coin_p: ${s.coins} monedas · :pokeball: ${s.kills} derrotados · ${s.runs} partidas</div>
@@ -441,7 +441,7 @@ function snd(){const s=S();s.sound=s.sound?0:1;SVG.persist();title();if(s.sound)
 
 /* ---------- partida ---------- */
 function start(){const s=S();SVG.persist();ov('');mode='run';paused=false;FX.reset();
- G=SVG.newRun({partner:sel.partner||4,stage:sel.stage||'meadow',ech:Math.min(sel.ech||S().lastEch||1,S().ech||1)});G.vis=true;SVG.setView(W/Z,H/Z);ui.camx=G.P.x;ui.camy=G.P.y;ui.hpD=1;ui.ghost=[];ui.pop={};ui.zp=0;ui.slowT=0;
+ G=SVG.newRun({partner:sel.prac?25:(sel.partner||4),stage:sel.stage||'meadow',ech:Math.min(sel.ech||S().lastEch||1,S().ech||1)});G.vis=true;SVG.setView(W/Z,H/Z);ui.camx=G.P.x;ui.camy=G.P.y;ui.hpD=1;ui.ghost=[];ui.pop={};ui.zp=0;ui.slowT=0;
  const stT=G.st.types;FX.sheet(G.P.dex,'W');for(const a of ['A','S','C','H','I'])FX.sheet(G.P.dex,a);for(const k in SP)if(SP[k][1].some(t=>stT.includes(t))&&SP[k][4]<420){FX.sheet(+k,'W');FX.sheet(+k,'H')}for(const b of SV.BOSSES.slice(0,3))FX.sheet(b,'W');
  for(const m in SV.MOVES)for(const f of SV.MOVES[m].fx)if(f)FX.fxStrip(f);
  for(const f of['Explosion','Eruption','Earthquake_Ranger','Protect','Heal_Bell_Bell','Giga_Impact_Front'])FX.fxStrip(f);
