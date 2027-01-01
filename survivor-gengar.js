@@ -3,17 +3,19 @@
 const GK=window.SVGK={},TAU=Math.PI*2;let fl=[];
 const rnd=(a,b)=>a+Math.random()*(b-a);
 /* escaleras al sur de la arena: de y=c.y+330 a c.y+1130, 20 escalones de 40 px */
-GK.stairs=function(cx,rift,T,x0,y0,x1,y1){const c=rift.c,top=c.y+330,N=20,H=40,W=76;
- if(y1<top-60||y0>top+N*H+60)return;cx.save();
- for(let i=0;i<N;i++){const y=top+i*H;if(y>y1+H||y+H<y0)continue;
-  /* huella (contrahuella más clara arriba, sombra abajo) */
-  cx.fillStyle=i%2?'#403650':'#463b57';cx.fillRect(c.x-W,y,W*2,H-6);
-  cx.fillStyle='#5d5072';cx.fillRect(c.x-W,y,W*2,3);
-  cx.fillStyle='#231c2e';cx.fillRect(c.x-W,y+H-6,W*2,6);
-  cx.fillStyle='rgba(0,0,0,.25)';for(let k=0;k<4;k++)cx.fillRect(c.x-W+10+((i*37+k*53)%(W*2-24)),y+8+((i+k)%3)*8,6,2)}
- /* muros laterales */
- cx.fillStyle='#1a1424';cx.fillRect(c.x-W-26,top,26,N*H);cx.fillRect(c.x+W,top,26,N*H);
- cx.fillStyle='#2c2238';cx.fillRect(c.x-W-6,top,6,N*H);cx.fillRect(c.x+W,top,6,N*H);cx.restore()};
+GK.stairs=function(cx,rift,T,x0,y0,x1,y1){const c=rift.c,top=c.y+330,N=130,H=16,W=46,L=N*H;
+ if(y1<top-60||y0>top+L+60)return;cx.save();
+ const i0=Math.max(0,Math.floor((y0-top)/H)-1),i1=Math.min(N-1,Math.ceil((y1-top)/H)+1);
+ for(let i=i0;i<=i1;i++){const y=top+i*H;
+  cx.fillStyle=i%2?'#403650':'#463b57';cx.fillRect(c.x-W,y,W*2,H);
+  cx.fillStyle='#5d5072';cx.fillRect(c.x-W,y,W*2,2);/* borde claro del escalón */
+  cx.fillStyle='#231c2e';cx.fillRect(c.x-W,y+H-3,W*2,3);/* sombra bajo el escalón */
+  cx.fillStyle='rgba(0,0,0,.22)';cx.fillRect(c.x-W+((i*37)%(W*2-14)),y+6,6,2)}
+ /* muros laterales de ladrillo */
+ cx.fillStyle='#1a1424';cx.fillRect(c.x-W-30,top,30,L);cx.fillRect(c.x+W,top,30,L);
+ cx.fillStyle='#2c2238';cx.fillRect(c.x-W-6,top,6,L);cx.fillRect(c.x+W,top,6,L);
+ cx.fillStyle='rgba(0,0,0,.35)';for(let i=i0;i<=i1;i+=2){const y=top+i*H;cx.fillRect(c.x-W-30,y,30,2);cx.fillRect(c.x+W,y,30,2)}
+ cx.restore()};
 /* llamas moradas pequeñas que flotan en la oscuridad */
 GK.flames=function(cx,rift,P,T,dt,lum){const gk=rift.gk;if(!gk)return;
  const want=lum<1?60:10;while(fl.length<want)fl.push({x:P.x+rnd(-330,330),y:P.y+rnd(-260,260),v:rnd(12,30),ph:rnd(0,TAU),s:rnd(.8,1.6),l:rnd(2,5),t:0});

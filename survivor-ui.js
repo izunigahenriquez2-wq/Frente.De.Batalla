@@ -393,10 +393,15 @@ const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function countUp(id,to,ms){const el=$(id);if(!el)return;const t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1&&$(id))requestAnimationFrame(f)})()}
 
 /* ---------- menús ---------- */
+const DEXI='<svg class="dexi" viewBox="0 0 24 24" width="22" height="22" style="vertical-align:-4px"><rect x="2" y="3" width="20" height="18" rx="3" fill="#d4342c" stroke="#3a0d0a" stroke-width="1.5"/><rect x="2" y="12" width="20" height="9" rx="3" fill="#a8221c"/><rect x="5" y="6" width="9" height="8" rx="1" fill="#9be7f0" stroke="#1d3b40" stroke-width="1.2"/><circle cx="18" cy="8" r="2.2" fill="#ffd34a" stroke="#3a0d0a" stroke-width="1"/><rect x="5" y="16.5" width="5" height="2" fill="#3a0d0a"/><circle cx="16.5" cy="17.5" r="1.6" fill="#3a0d0a"/></svg>';
+function bestiary(){mode='menu';G=null;syncMusic();let h=`<div class="panel part"><h2>${DEXI} Bestiario</h2><div class="coins">Combate de práctica contra cada jefe de portal. No guarda monedas ni progreso.</div><div class="grid">`;
+ for(const r of SV.RIFTS){const d=r[0],sp=SP[d];if(!sp)continue;h+=`<div class="card" onclick="SVUI.fight(${d})">${thumb(d,64)}<b>${sp[0]}</b><div>${chips(sp[1])}</div></div>`}
+ ov(h+`</div><div class="row"><button class="btn" onclick="SVUI.title()">Volver</button></div></div>`,'scroll')}
+function fight(d){const s=S();if(!sel.partner||!s.owned[sel.partner]||SV.EVOLVED.has(sel.partner))sel.partner=s.lastPartner&&s.owned[s.lastPartner]&&!SV.EVOLVED.has(s.lastPartner)?s.lastPartner:4;sel.prac=d;start()}
 function title(){mode='menu';G=null;syncMusic();const s=S();
  ov(`<div class="cv"><div class="st"></div><img class="boss" src="assets/artwork/149.png" alt=""><img class="hero" src="assets/artwork/25.png" alt=""><img class="mob" style="left:2%;height:13%" src="assets/artwork/19.png" alt=""><img class="mob e" style="left:14%;height:17%" src="assets/artwork/41.png" alt=""><img class="mob" style="left:29%;height:19%" src="assets/artwork/74.png" alt=""><img class="mob e" style="left:43%;height:14%" src="assets/artwork/92.png" alt=""><img class="mob" style="left:55%;height:18%" src="assets/artwork/109.png" alt=""><img class="mob e" style="left:66%;height:13%" src="assets/artwork/19.png" alt=""><img class="mob" style="left:78%;height:16%" src="assets/artwork/41.png" alt=""><img class="mob e" style="left:90%;height:18%" src="assets/artwork/74.png" alt=""><div class="hz"></div></div><div class="panel title"><div class="logo">POKÉMON<b>SURVIVOR</b></div>
  <div class="coins">:n_coin_p: ${s.coins} monedas · :pokeball: ${s.kills} derrotados · ${s.runs} partidas</div>
- <button class="btn big" onclick="SVUI.pickPartner()">:pokeball: Jugar</button><button class="btn" onclick="SVUI.shop()">:n_travel_pack: Mejoras permanentes</button><button class="btn" onclick="SVGX.open()">:pokeball: Máquina gacha</button><button class="btn" onclick="SVUI.help()">:n_explorer_medal: Cómo jugar</button>
+ <button class="btn big" onclick="SVUI.pickPartner()">:pokeball: Jugar</button><button class="btn" onclick="SVUI.shop()">:n_travel_pack: Mejoras permanentes</button><button class="btn" onclick="SVGX.open()">:pokeball: Máquina gacha</button><button class="btn" onclick="SVUI.bestiary()">${DEXI} Bestiario</button><button class="btn" onclick="SVUI.help()">:n_explorer_medal: Cómo jugar</button>
  <button class="btn ghost" onclick="SVUI.snd()">${s.sound?':n_echo_note: Sonido: sí':':n_echo_note_off: Sonido: no'}</button><a class="btn ghost" href="index.html">← Frente de Batalla</a></div>`,'cover')}
 function help(){ov(`<div class="panel help"><h2>Cómo jugar</h2><ul>
  <li><b>Moverte:</b> WASD / flechas, o arrastra el dedo (joystick flotante). Tus movimientos atacan solos.</li>
@@ -439,7 +444,7 @@ function start(){const s=S();SVG.persist();ov('');mode='run';paused=false;FX.res
  const stT=G.st.types;FX.sheet(G.P.dex,'W');for(const a of ['A','S','C','H','I'])FX.sheet(G.P.dex,a);for(const k in SP)if(SP[k][1].some(t=>stT.includes(t))&&SP[k][4]<420){FX.sheet(+k,'W');FX.sheet(+k,'H')}for(const b of SV.BOSSES.slice(0,3))FX.sheet(b,'W');
  for(const m in SV.MOVES)for(const f of SV.MOVES[m].fx)if(f)FX.fxStrip(f);
  for(const f of['Explosion','Eruption','Earthquake_Ranger','Protect','Heal_Bell_Bell','Giga_Impact_Front'])FX.fxStrip(f);
- $('pbtn').style.display='block';cry(G.P.dex);syncMusic()}
+ if(sel.prac){SVG.practiceKit(sel.prac);sel.prac=0}$('pbtn').style.display='block';cry(G.P.dex);syncMusic()}
 function togglePause(){if(!G||G.over||mode!=='run')return;paused=!paused;syncMusic();
  if(paused){let h=`<div class="panel"><h2>Pausa</h2><div class="stat">Nv. ${G.P.lv} · ${fmtT(G.t)} · :pokeball: ${G.kills} · :n_coin_p: ${Math.floor(G.coins)}</div>
   <div class="mv">${G.P.moves.map(m=>{const d=SV.MOVES[m.id];return`<div>${TY[d.t][1]} <b>${d.n}</b> Nv.${m.lv>=SV.MAXLV?'MAX':m.lv}${m.bond?' :soothe_bell:':''}<small>${d.d}</small></div>`}).join('')}${Object.keys(G.P.items).map(i=>`<div>${SV.ITEMS[i].ico} <b>${SV.ITEMS[i].n}</b> Nv.${G.P.items[i]}<small>${SV.ITEMS[i].d}</small></div>`).join('')}</div>
@@ -478,8 +483,9 @@ function loop(ts){requestAnimationFrame(loop);const raw=(ts-last)/1000||0;let dt
   if(!paused&&G.mode!=='cards'&&G.mode!=='won'&&!G.over){
    let inp=kinput();if(joy.on&&(joy.dx||joy.dy))inp={x:joy.dx,y:joy.dy};
    const gdt=dt*(ui.slowT>0?.4:1);let n=Math.max(1,Math.ceil(gdt/(1/45)));for(let i=0;i<n;i++)SVG.step(gdt/n,inp)}
-  if(G.over&&!$('ov').querySelector('.logo.s')){ov('');showOver()}
-  playSounds(G);if(Math.floor(ui.T)%4===0)syncMusic();render(G,paused?0:dt)}
+  if(G.over&&G.practice){$('pbtn').style.display='none';bestiary()}
+  else if(G.over&&!$('ov').querySelector('.logo.s')){ov('');showOver()}
+  if(G){playSounds(G);if(Math.floor(ui.T)%4===0)syncMusic();render(G,paused?0:dt)}}
  else if(G){render(G,0)}
  else menuBg(dt)}
 function menuBg(dt){hx.setTransform(1,0,0,1,0,0);hx.clearRect(0,0,hv.width,hv.height);ui.T+=dt;const T=ui.T;cx.setTransform(DPR,0,0,DPR,0,0);const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#16364a');g.addColorStop(.6,'#10252f');g.addColorStop(1,'#0a141c');cx.fillStyle=g;cx.fillRect(0,0,W,H);
@@ -508,7 +514,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&inRun())to
 window.addEventListener('resize',resize);document.addEventListener('fullscreenchange',()=>setTimeout(resize,150));
 
 window.SVUIX={ov,thumb,chips,beep,noise,cry,S,toast2,back:()=>title(),refresh:()=>{}};
-window.SVUI={title,help,shop,buyMeta,pickPartner,selPartner,buy,pickStage,selStage,selEch,start,snd,snd2,pause:togglePause,quit,card,reroll,skip,cont,finish,again,
+window.SVUI={bestiary,fight,title,help,shop,buyMeta,pickPartner,selPartner,buy,pickStage,selStage,selEch,start,snd,snd2,pause:togglePause,quit,card,reroll,skip,cont,finish,again,
  full(){const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{toast2('Pantalla completa no disponible aquí')})).call(d);try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}}};
 resize();SVG.load();title();if(window.SVGL&&!/[?&]gl=0/.test(location.search))SVGL.init(cv);requestAnimationFrame(loop);
 window.SVTEST={sel,get mode(){return mode},get G(){return G},render,ui,startRun:(p,s)=>{sel.partner=p;sel.stage=s;start()}};
