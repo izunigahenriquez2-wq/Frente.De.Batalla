@@ -2,8 +2,14 @@
 (function(){
 const B=window.SV_BOSS=window.SV_BOSS||{};
 const ID={
- 95:{n:'Onix',title:'Serpiente de las Cavernas',fx:'rock',spd:135,minions:[74,75],
-  say:{intro:[['Angry','¡GRRROOOAR! ¡Nadie cruza mis túneles de roca!'],['Normal','Mi cuerpo es la montaña. Has entrado en mi vientre.']],phase2:[['Angry','¡¡GRAAAWRR!!'],['Shouting','¡Mi cuerpo se endurece… se convierte en ACERO!']],death:[['Pain','Mis rocas… mi acero… se desmoronan…']]}},
+ 95:{n:'Onix',title:'Serpiente de las Cavernas',fx:'rock',spd:150,ev:208,ev3:1208,grow:1.12,agg:1,minion2:1,
+  boost:{dmg:1.3,spd:1.25,hp:1},boost3:{dmg:1.25,spd:1.2,hp:1},
+  p1:['charge','zones','slam'],p2:['tail','pillars','rain','combo','burrow','charge'],p3:['combo','burrow','rain','tail','pillars','slam','charge'],
+  nm:{charge:'Placaje',zones:'Avalancha',slam:'Terremoto',tail:'Cola de Hierro',pillars:'Roca Afilada',rain:'Tumba de Rocas',combo:'Embestida triple',burrow:'Excavar',minions:'Refuerzos'},minions:[74,75],
+  say:{intro:[['Angry','¡GRRROOOAR! ¡Nadie cruza mis túneles de roca!'],['Normal','Mi cuerpo es la montaña. Has entrado en mi vientre.']],
+   phase2:[['Angry','¡¡GRAAAWRR!!'],['Shouting','¡Mi cuerpo se endurece… se convierte en ACERO!']],
+   phase3:[['Pain','Imposible… ¡mi acero se resquebraja!'],['Shouting','¡¡SE ACABÓ!! ¡¡Que la tormenta de arena lo sepulte todo!!']],
+   death:[['Pain','Mis rocas… mi acero… se desmoronan…']]}},
  144:{n:'Articuno',title:'Dama de la Ventisca',fx:'ice',spd:155,p1:['ring','fan','zones'],p2:['spiral','beam','rain','pull'],
   nm:{ring:'Aire Aurora',fan:'Viento Hielo',zones:'Cristales de Hielo',spiral:'Torbellino Polar',beam:'Rayo Hielo',rain:'Granizo',pull:'Ventisca Absoluta'},
   say:{intro:[['Normal','El frío eterno guarda este lugar. Vuelve por donde viniste.']],phase2:[['Angry','¡Que se congele el aire que respiras!']],death:[['Normal','El hielo… también se derrite…']]}},

@@ -116,7 +116,7 @@ function render(G,dt){ui.T+=dt;const T=ui.T,P=G.P;
  cx.setTransform(DPR*zoom,0,0,DPR*zoom,DPR*(W/2-camx*zoom+sx),DPR*(H/2-camy*zoom+sy));FX.dev=DPR*zoom;
  const vw=W/zoom,vh=H/zoom,x0=camx-vw/2-60,y0=camy-vh/2-60,x1=camx+vw/2+60,y1=camy+vh/2+60;
  const key=G.stage;if(PATkey!==key||PATold){const tp=tilePattern(key);PAT=tp||makePattern(G.st);PATkey=key;PATold=!tp}
- if(G.rift){const c=G.rift.c,col=tc(G.rift.type);FX2.drawArena(cx,G.rift,T,x0,y0,x1,y1);if(window.SVGK&&G.rift.gk){SVGK.stairs(cx,G.rift,T,x0,y0,x1,y1);SVGK.flames(cx,G.rift,G.P,T,dt,G.rift.gk.lum)}
+ if(G.rift){const c=G.rift.c,col=tc(G.rift.type);FX2.drawArena(cx,G.rift,T,x0,y0,x1,y1);if(window.SVGK&&G.rift.gk){SVGK.stairs(cx,G.rift,T,x0,y0,x1,y1);if(!G.rift.gk.cave)SVGK.flames(cx,G.rift,G.P,T,dt,G.rift.gk.lum)}
   /* runas giratorias */
   cx.save();cx.translate(c.x,c.y);cx.rotate(T*.1);cx.strokeStyle=col;cx.globalAlpha=.25;cx.lineWidth=2;for(const rr of [.35,.62,.88]){cx.beginPath();cx.setLineDash([14,10]);cx.arc(0,0,G.rift.R*rr,0,TAU);cx.stroke()}cx.setLineDash([]);cx.restore();
   cx.strokeStyle=col;cx.lineWidth=4;cx.globalAlpha=.85;cx.beginPath();cx.arc(c.x,c.y,G.rift.R,0,TAU);cx.stroke();cx.globalAlpha=.2+.1*Math.sin(T*3);cx.lineWidth=16;cx.stroke();cx.globalAlpha=1}
@@ -226,7 +226,8 @@ function render(G,dt){ui.T+=dt;const T=ui.T,P=G.P;
  {if(!ui.vig||ui.vig.width!==cv.width){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g2=c.getContext('2d');g2.scale(DPR,DPR);const g=g2.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,10,.38)');g2.fillStyle=g;g2.fillRect(0,0,W,H);ui.vig=c}cx.drawImage(ui.vig,0,0,W,H)}
  ui.ab=FX2.aberr(cx,cv,W,H,ui.ab);
  if(FX.fl>0){cx.globalAlpha=Math.min(1,FX.fl);cx.fillStyle=FX.flCol;cx.fillRect(0,0,W,H);cx.globalAlpha=1}
- if(window.SVGK&&G.rift&&G.rift.gk){SVGK.dark(cx,G.rift,P,W,H,camx,camy,sx,sy,zoom,G.boss)}
+ if(window.SVGK&&G.rift&&G.rift.gk&&!G.rift.gk.cave){SVGK.dark(cx,G.rift,P,W,H,camx,camy,sx,sy,zoom,G.boss)}
+ if(window.SVCV&&G.rift){SVCV.cave(cx,G.rift,W,H,ui.T,dt);SVCV.sand(cx,G.rift,W,H,ui.T,dt)}
  if(window.SVGL&&SVGL.on){SVGL.setSdef(G.st);SVGL.frame({stage:G.stage,camx,camy,sx,sy,zoom,DPR,W,H,q:ui.q||0,T})}
  cx=hx;hx.setTransform(HD,0,0,HD,0,0);hx.clearRect(0,0,W,H);hx.imageSmoothingEnabled=false;
  hud(G,dt);drawDialog(G);if(FX.banner)drawBanner();

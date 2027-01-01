@@ -3,18 +3,20 @@
 const GK=window.SVGK={},TAU=Math.PI*2;let fl=[];
 const rnd=(a,b)=>a+Math.random()*(b-a);
 /* escaleras al sur de la arena: de y=c.y+330 a c.y+1130, 20 escalones de 40 px */
-GK.stairs=function(cx,rift,T,x0,y0,x1,y1){const c=rift.c,top=c.y+330,N=130,H=16,W=46,L=N*H;
+GK.stairs=function(cx,rift,T,x0,y0,x1,y1){const c=rift.c,gk=rift.gk,top=c.y+330,H=16,W=46,N=Math.ceil(gk.L/H),L=N*H,cv=gk.cave;
  if(y1<top-60||y0>top+L+60)return;cx.save();
+ const P=cv?['#5a4a3a','#63513f','#8a7358','#2a2018','#1c150f','#34281d','#45362a']:['#403650','#463b57','#5d5072','#231c2e','#1a1424','#2c2238','#2c2238'];
  const i0=Math.max(0,Math.floor((y0-top)/H)-1),i1=Math.min(N-1,Math.ceil((y1-top)/H)+1);
  for(let i=i0;i<=i1;i++){const y=top+i*H;
-  cx.fillStyle=i%2?'#403650':'#463b57';cx.fillRect(c.x-W,y,W*2,H);
-  cx.fillStyle='#5d5072';cx.fillRect(c.x-W,y,W*2,2);/* borde claro del escalón */
-  cx.fillStyle='#231c2e';cx.fillRect(c.x-W,y+H-3,W*2,3);/* sombra bajo el escalón */
+  cx.fillStyle=i%2?P[0]:P[1];cx.fillRect(c.x-W,y,W*2,H);
+  cx.fillStyle=P[2];cx.fillRect(c.x-W,y,W*2,2);/* borde claro del escalón */
+  cx.fillStyle=P[3];cx.fillRect(c.x-W,y+H-3,W*2,3);/* sombra bajo el escalón */
   cx.fillStyle='rgba(0,0,0,.22)';cx.fillRect(c.x-W+((i*37)%(W*2-14)),y+6,6,2)}
- /* muros laterales de ladrillo */
- cx.fillStyle='#1a1424';cx.fillRect(c.x-W-30,top,30,L);cx.fillRect(c.x+W,top,30,L);
- cx.fillStyle='#2c2238';cx.fillRect(c.x-W-6,top,6,L);cx.fillRect(c.x+W,top,6,L);
- cx.fillStyle='rgba(0,0,0,.35)';for(let i=i0;i<=i1;i+=2){const y=top+i*H;cx.fillRect(c.x-W-30,y,30,2);cx.fillRect(c.x+W,y,30,2)}
+ /* muros laterales */
+ cx.fillStyle=P[4];cx.fillRect(c.x-W-30,top,30,L);cx.fillRect(c.x+W,top,30,L);
+ cx.fillStyle=P[5];cx.fillRect(c.x-W-6,top,6,L);cx.fillRect(c.x+W,top,6,L);
+ if(cv){/* roca irregular en los muros de la cueva */cx.fillStyle=P[6];for(let i=i0;i<=i1;i+=3){const y=top+i*H,w=8+((i*53)%14);cx.fillRect(c.x-W-w,y,w,H*2);cx.fillRect(c.x+W,y+H,w,H*2)}}
+ else{cx.fillStyle='rgba(0,0,0,.35)';for(let i=i0;i<=i1;i+=2){const y=top+i*H;cx.fillRect(c.x-W-30,y,30,2);cx.fillRect(c.x+W,y,30,2)}}
  cx.restore()};
 /* llamas moradas pequeñas que flotan en la oscuridad */
 GK.flames=function(cx,rift,P,T,dt,lum){const gk=rift.gk;if(!gk)return;

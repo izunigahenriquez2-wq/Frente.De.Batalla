@@ -215,9 +215,10 @@ function hitEnemy(e,dmg,type,o){o=o||{};if(e.dying||e.hp<=0||e.bInv)return 0;
  if(G.M.ls>0&&d>0&&G.hb>0){const h=Math.min(d*G.M.ls,G.P.mhp*.008,G.hb);G.hb-=h;G.P.hp=Math.min(G.P.mhp,G.P.hp+h)}
  const eff=SV.eff(type,e.types);addTxt(e.x,e.y-e.r,String(Math.round(d)),crit?'#ffe14a':eff>1.2?'#ff9d5c':eff<.8?'#9ab':'#fff',crit||eff>1.2);
  if(!o.rx&&e.hp>0&&G.mast[type])aura(e,d,type);
+ if(e.hp<=0&&e.rboss&&SVG.B&&SVG.B.revive&&SVG.B.revive(e))return d;
  if(e.hp<=0)killEnemy(e);return d}
 function dropPk(kind,x,y,v){if(G.pk.length>520){const i=G.pk.findIndex(p=>p.kind==='gem');if(i>=0)G.pk.splice(i,1)}G.pk.push({kind,x,y,v:v||1,t:0,pull:false})}
-function killEnemy(e){if(e.dying)return;e.dying=.4;e.hp=0;G.kills++;emit('kill',e);if(e.boss&&SVG.B)SVG.B.die(e);
+function killEnemy(e){if(e.dying)return;e.dying=.4;e.hp=0;G.kills++;emit('kill',e);if(e.kami&&SVG.B)SVG.B.kami(e);if(e.boss&&SVG.B)SVG.B.die(e);
  const luck=1+G.M.luck;
  if(e.carry>0){dropPk('coin',e.x,e.y,Math.round(e.carry*1.5))}
  dropPk('gem',e.x+(R()-.5)*8,e.y+(R()-.5)*8,e.xp);
@@ -350,10 +351,11 @@ function enemyAI(e,dt){const P=G.P;
   else hurtPlayer(e.dmg,e)}
  boundArena(e)}
 /* Gengar: escaleras a oscuras → luz y presentación → combate; la luz también se apaga en la megaevolución */
-function gkTick(e,dt){const gk=G.rift.gk,P=G.P,c=G.rift.c;gk.t+=dt;
+function gkTick(e,dt){const gk=G.rift.gk,P=G.P,c=G.rift.c,top=c.y+330;gk.t+=dt;
  const dl=gk.lumT-gk.lum,sp=dl>0?1.15:3.2;gk.lum+=Math.sign(dl)*Math.min(Math.abs(dl),sp*dt);
- if(gk.stage==='climb'){if(P.y>c.y+330){P.x=clamp2(P.x,c.x-40,c.x+40);if(P.y>c.y+2440)P.y=c.y+2440}
-  if(P.y<=c.y+322){gk.stage='reveal';gk.t=0;gk.lumT=1;toast('¡'+e.bName+' te desafía!','boss');emit('boss',e);G.sound.push(['cry',94]);G.sound.push(['boss'])}
+ if(gk.stage==='climb'){if(P.y>top){P.x=clamp2(P.x,c.x-40,c.x+40);if(P.y>top+gk.L+110)P.y=top+gk.L+110}
+  if(P.y<=top-8){gk.t=0;toast('¡'+e.bName+' te desafía!','boss');emit('boss',e);G.sound.push(['cry',e.dex]);G.sound.push(['boss']);
+   if(gk.cave){gk.stage='fight';if(SVG.B)SVG.B.intro(e)}else{gk.stage='reveal';gk.lumT=1}}
   return true}
  if(gk.stage==='reveal'){const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1;if(d>200){e.x+=dx/d*340*dt;e.y+=dy/d*340*dt}e.face=Math.atan2(dy,dx);
   if(gk.lum>=.999&&d<=210){gk.stage='fight';gk.lum=1;if(SVG.B)SVG.B.intro(e)}return true}
@@ -367,7 +369,7 @@ function enterRift(pt0){const pt=pt0||G.portal,sp=SP[pt.dex];if(!sp){G.portal=nu
  G.E=[];G.ep=[];G.pk=[];G.zones=[];G.strikes=[];G.tele=[];G.chests=[];G.pr=[];G.beams=[];G.boss=null;
  const c={x:3e5,y:3e5};G.rift={c,R:pt.final?480:430,final:!!pt.final,type:pt.type,dex:pt.dex,dex0:pt.dex,won:false,t:0,hpStart:G.P.hp};G.P.x=c.x;G.P.y=c.y+300;G.P.vx=G.P.vy=0;
  const e=mkEnemy({dex:pt.dex,sp,bst:sp[4],arch:'boss'},c.x,c.y-120,{boss:1,arch:'boss',bossK:pt.final?1.7:1.1});e.rboss=true;e.bName=sp[0];e.bType=pt.type;e.bAtk=0;e.bCd=2.4;e.xp=0;e.sc*=1.15;e.r*=1.15;G.E.push(e);G.boss=e;G.portal=null;
- const gk=(pt.dex===94&&!pt.final)?(G.rift.gk={stage:'climb',lum:0,lumT:0,t:0}):null;if(gk){G.P.y=c.y+2440;e.bInv=1}
+ const cave=pt.dex===95&&!pt.final,gk=((pt.dex===94||cave)&&!pt.final)?(G.rift.gk={stage:'climb',lum:cave?1:0,lumT:cave?1:0,t:0,cave,L:Math.round(clamp2(G.P.spd,90,400)*8)}):null;if(gk){G.P.y=c.y+330+gk.L+60;e.bInv=1}
  G.mode='rift';if(SVG.B)SVG.B.init(e,{rift:1});emit('rift');
  if(!gk){toast(pt.final?'¡JEFE FINAL: '+e.bName+'!':'¡'+e.bName+' te desafía!','boss');emit('boss',e);G.sound.push(['cry',pt.dex]);G.sound.push(['boss']);if(SVG.B)SVG.B.intro(e)}}
 function startFinal(){G.finalDone=true;G.portal=null;enterRift({dex:150,type:'psychic',final:true})}
@@ -408,7 +410,7 @@ SVG.step=function(dt,input){if(!G||G.over)return;
  const P=G.P;G.ct=(G.ct||0)+dt;if(!G.rift)G.t+=dt;/* el reloj del jefe final se detiene dentro de un portal */
  /* movimiento */
  if(P.sleep>0)P.sleep-=dt;if(P.dot&&P.dot.t>0){P.dot.t-=dt;P.dot.k-=dt;if(P.dot.k<=0){P.dot.k=.5;P.hp=Math.max(1,P.hp-P.dot.d);addTxt(P.x,P.y-20,String(Math.round(P.dot.d)),'#b56cff')}}
- let ix=0,iy=0;if(P.sleep>0){}else if(G.bot&&G.still){}else if(G.bot){const b=botMove();ix=b[0];iy=b[1]}else if(input){ix=input.x||0;iy=input.y||0}
+ const frz=G.rift&&G.E.some(o=>o.rboss&&o.bs==='trans');let ix=0,iy=0;if(P.sleep>0||frz){}else if(G.bot&&G.still){}else if(G.bot){const b=botMove();ix=b[0];iy=b[1]}else if(input){ix=input.x||0;iy=input.y||0}
  const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}
  const spm=P.dig?1.5:1;P.vx=ix*P.spd*spm;P.vy=iy*P.spd*spm;P.x+=P.vx*dt;P.y+=P.vy*dt;if(il>.1){P.face=Math.atan2(iy,ix);P.lastAng=P.face}
  if(G.rift&&!(G.rift.gk&&G.rift.gk.stage==='climb')){const c=G.rift.c,dx=P.x-c.x,dy=P.y-c.y,d=Math.hypot(dx,dy);if(d>G.rift.R-14){P.x=c.x+dx/d*(G.rift.R-14);P.y=c.y+dy/d*(G.rift.R-14)}}
@@ -424,7 +426,7 @@ SVG.step=function(dt,input){if(!G||G.over)return;
  if(G.M.regen>0&&P.hp<P.mhp)P.hp=Math.min(P.mhp,P.hp+G.M.regen*dt);
  if(!G.rift)spawnDirector(dt);else{G.rift.t+=dt;G.riftT=Math.max(G.riftT,60)}
  if(G.portal){G.portal.t+=dt;if(dist2(G.portal,P)<40*40)enterRift();else if(G.portal.t>75){G.portal=null;toast('El portal se cerró','')}}
- if(!(P.sleep>0))updMoves(dt);
+ if(!(P.sleep>0)&&!frz)updMoves(dt);
  for(const e of G.E)enemyAI(e,dt);
  separate();
  updProj(dt);updEnemyProj(dt);updZones(dt);updStrikes(dt);updTele(dt);updBeams(dt);if(SVG.B)SVG.B.update(dt);updPickups(dt);
