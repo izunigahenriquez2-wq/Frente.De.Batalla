@@ -429,7 +429,7 @@ SVG.step=function(dt,input){if(!G||G.over)return;
  if(!(P.sleep>0)&&!frz)updMoves(dt);
  for(const e of G.E)enemyAI(e,dt);
  separate();
- updProj(dt);updEnemyProj(dt);updZones(dt);updStrikes(dt);updTele(dt);updBeams(dt);if(SVG.B)SVG.B.update(dt);updPickups(dt);
+ updProj(dt);updEnemyProj(dt);updZones(dt);updStrikes(dt);updTele(dt);updBz(dt);updBeams(dt);if(SVG.B)SVG.B.update(dt);updPickups(dt);
  for(let i=G.E.length-1;i>=0;i--){const e=G.E[i];if(e.dying>0){e.dying-=dt;if(e.dying<=0)G.E.splice(i,1)}else if(!G.rift&&dist2(e,P)>(viewR()*1.9)*(viewR()*1.9)&&!e.boss){/* reciclar lejanos */
    const a=R()*TAU,d=viewR()+60;e.x=P.x+Math.cos(a)*d;e.y=P.y+Math.sin(a)*d}}
  if(G.exitReq&&G.rift){G.exitReq=0;exitRift(false)}
@@ -497,6 +497,14 @@ function updStrikes(dt){for(let i=G.strikes.length-1;i>=0;i--){const s=G.strikes
   fxAdd(s.fx,s.x,s.y,s.r*2.2,.5);emit('strike',s.x,s.y,s.r,s.type);G.shake=Math.max(G.shake,.05);
   for(const e of G.E){if(e.dying)continue;if(dist2(e,s)<(s.r+e.r)*(s.r+e.r))hitEnemy(e,s.dmg,s.type,{stun:s.stun,slow:s.slow})}
   G.strikes.splice(i,1)}}
+/* zonas de fuego persistentes del jefe (suelo caliente) y Mar de Llamas (arena que se reduce) */
+function updBz(dt){if(!G.rift){if(G.bz&&G.bz.length)G.bz=[];return}const P=G.P,bz=G.bz||(G.bz=[]),b=G.E.find(o=>o.rboss&&!o.dying);
+ for(let i=bz.length-1;i>=0;i--){const z=bz[i];z.t+=dt;z.tick-=dt;if(z.t>=z.dur){bz.splice(i,1);continue}
+  if(z.t>z.warm&&z.tick<=0&&Math.hypot(P.x-z.x,P.y-z.y)<z.r){z.tick=.5;hurtPlayer(z.dmg,'burn','fire')}}
+ const s=G.rift.sea;if(!s||!b||b.bs==='trans')return;
+ if(s.pre>0){s.pre-=dt;if(s.pre<=0)s.Rt=Math.max(s.min,s.Rt-s.amt)}else if(s.Rt>s.min){s.next-=dt;if(s.next<=0){s.pre=1.8;s.next=8}}
+ s.Rc+=clamp2(s.Rt-s.Rc,-75*dt,0);
+ if(Math.hypot(P.x-G.rift.c.x,P.y-G.rift.c.y)>s.Rc){s.tick-=dt;if(s.tick<=0){s.tick=.45;hurtPlayer(b.dmg*.5,'burn','fire')}}}
 function updTele(dt){const P=G.P;for(let i=G.tele.length-1;i>=0;i--){const t=G.tele[i];t.t+=dt;if(t.t<t.dur)continue;
   if(t.k==='circle'){emit('slam',t.x,t.y,t.r,t.type);fxAdd(t.fx||'Explosion',t.x,t.y,t.r*2.1,.55,{al:.8});G.shake=Math.max(G.shake,.15);if(!t.nodmg&&dist2(P,t)<(t.r+10)*(t.r+10)){const open=!(P.inv>0||P.guard>0||P.dig),sl=t.dream&&P.sleep>0;hurtPlayer(t.dmg*(sl?2.2:1),t.own?'slam':'rainTele');if(open&&t.fxp==='poison')P.dot={t:4,k:.5,d:Math.max(2,t.dmg*.1)};if(sl&&G.boss){G.boss.hp=Math.min(G.boss.mhp,G.boss.hp+G.boss.mhp*.03);addTxt(G.boss.x,G.boss.y-G.boss.r,'+','#7dff9a',true)}}}
   else if(t.k==='line'){/* el jefe ya embiste; el daño lo aplica bossAI */}

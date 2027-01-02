@@ -15,4 +15,18 @@ CV.sand=function(cx,rift,W,H,T,dt){if(!rift||!rift.sand)return;rift.sand=Math.mi
  while(sand.length<140*k)sand.push({x:rnd(0,W),y:rnd(0,H),v:rnd(500,900),l:rnd(18,60),a:rnd(.25,.7)});
  cx.strokeStyle='#ecd3a0';cx.lineWidth=1.4;for(const p of sand){p.x-=p.v*dt;p.y+=p.v*.08*dt;if(p.x<-p.l){p.x=W+rnd(0,80);p.y=rnd(0,H)}cx.globalAlpha=p.a*k;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x+p.l,p.y-p.l*.08);cx.stroke()}
  cx.restore()};
+/* llama suelta (se recorta el soporte de antorcha del sprite) */
+const FL=new Image();FL.src='assets/vfx/ps/torch_flame_loop_48.png';
+function flame(cx,x,y,sz,T,ph,al){if(!FL.complete||!FL.naturalWidth)return;const fr=Math.floor((T+ph)*12)%8;cx.globalAlpha=al;cx.drawImage(FL,fr*48,0,48,33,x-sz/2,y-sz*.69,sz,sz*33/48);cx.globalAlpha=1}
+/* suelo caliente del jefe: zonas de fuego persistentes (sprites de llama) */
+CV.bz=function(cx,G,T){const L=G.bz;if(!L||!L.length)return;
+ for(const z of L){const w=Math.min(1,z.t/z.warm),out=Math.min(1,(z.dur-z.t)/.8),al=Math.max(0,Math.min(w,out));
+  cx.save();cx.globalAlpha=al*(z.t>z.warm?.42:.22+.2*Math.sin(T*16));const g=cx.createRadialGradient(z.x,z.y,z.r*.2,z.x,z.y,z.r);g.addColorStop(0,'rgba(255,120,30,.9)');g.addColorStop(1,'rgba(150,20,0,.25)');cx.fillStyle=g;cx.beginPath();cx.arc(z.x,z.y,z.r,0,TAU);cx.fill();cx.restore();
+  if(z.t>z.warm*.6){const n=Math.max(3,Math.round(z.r/16));for(let i=0;i<n;i++){const a=i*2.4,d=z.r*.62*Math.sqrt((i+.5)/n);flame(cx,z.x+Math.cos(a)*d,z.y+Math.sin(a)*d*.8,50,T,i*.13,al)}}}};
+/* Mar de Llamas: borde de fuego que se cierra hacia el centro; fuera del círculo se quema */
+CV.sea=function(cx,rift,T){const s=rift&&rift.sea;if(!s)return;const c=rift.c,Rc=s.Rc,Ro=rift.R+160;
+ cx.save();cx.beginPath();cx.arc(c.x,c.y,Ro,0,TAU);cx.arc(c.x,c.y,Rc,0,TAU,true);cx.clip('evenodd');
+ const g=cx.createRadialGradient(c.x,c.y,Rc,c.x,c.y,Ro);g.addColorStop(0,'rgba(255,110,20,.62)');g.addColorStop(.25,'rgba(190,40,5,.7)');g.addColorStop(1,'rgba(60,8,0,.85)');cx.fillStyle=g;cx.fillRect(c.x-Ro,c.y-Ro,Ro*2,Ro*2);cx.restore();
+ {for(const [off,sz,ph] of [[18,62,0],[-2,50,.5]]){const R=Rc+off,n=Math.round(TAU*R/(sz*.55));for(let i=0;i<n;i++){const a=i*TAU/n;flame(cx,c.x+Math.cos(a)*R,c.y+Math.sin(a)*R+sz*.3,sz*1.05,T,i*.11+ph,.95)}}}
+ if(s.pre>0){const Rn=Math.max(s.min,s.Rt-s.amt);cx.save();cx.strokeStyle='#ffb347';cx.globalAlpha=.55+.4*Math.sin(T*14);cx.lineWidth=4;cx.setLineDash([16,12]);cx.lineDashOffset=-T*40;cx.beginPath();cx.arc(c.x,c.y,Rn,0,TAU);cx.stroke();cx.restore()}};
 })();

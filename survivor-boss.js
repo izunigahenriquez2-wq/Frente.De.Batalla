@@ -56,7 +56,8 @@ PT.charge={wind:.85,rec:1.25,pose:'C',
  run(e){e.ca=e.aim;e.cv=ph(e)>2?410:ph(e)>1?330:280;e.chHit=false;e.trail=0;return .62},
  tick(e,dt){const g=G(),P=g.P;e.x+=Math.cos(e.ca)*e.cv*dt;e.y+=Math.sin(e.ca)*e.cv*dt;
   const dx=P.x-e.x,dy=P.y-e.y;if(!e.chHit&&dx*dx+dy*dy<(e.r+14)*(e.r+14)){e.chHit=true;K.hurtPlayer(e.dmg*2.2,'charge')}
-  if(ph(e)>1){e.trail-=dt;if(e.trail<=0){e.trail=.16;haz(e,e.x,e.y,e.r*.55,.35,'zone',.8)}}},
+  if(ph(e)>1){e.trail-=dt;if(e.trail<=0){e.trail=.16;haz(e,e.x,e.y,e.r*.55,.35,'zone',.8)}}
+  if(heatOn(e)&&e.pat==='combo'){e.trail2=(e.trail2||0)-dt;if(e.trail2<=0){e.trail2=.2;B.heat(e,e.x,e.y,e.r*.7,6)}}},
  end(e){if(e.chain>0){e.chain--;aim(e);e.bs='windup';e.bt=.42;tline(e,e.aim,420,e.r*.5,.42);return true}}};
 PT.combo=Object.assign({},PT.charge,{wind:.7,rec:1.6,run(e){e.chain=ph(e)>2?3:2;return PT.charge.run(e)}});
 PT.fan={wind:.8,rec:1.1,pose:'S',run(e){const n=3+ph(e)*2;for(let i=0;i<n;i++)shot(e,e.aim+(i-(n-1)/2)*.17,150,'shot',9);if(ph(e)>1)later(e,.45,()=>{for(let i=0;i<6;i++)shot(e,e.aim+(i-2.5)*.15+.06,165,'shot',9)});return 0}};
@@ -72,11 +73,13 @@ PT.star={wind:1,rec:1.4,pose:'C',run(e){const arms=ph(e)>1?8:4;for(let k=0;k<arm
   if(ph(e)>1)later(e,.7,()=>{for(let k=0;k<arms;k++)for(let i=0;i<5;i++){const a=e.aim+(k+.5)*TAU/arms,d=e.r+30+i*66;haz(e,e.x+Math.cos(a)*d,e.y+Math.sin(a)*d,32,.5+i*.1,'line',1.2)}});return 0}};
 PT.slam={wind:.95,rec:1.4,pose:'A',run(e){const r=e.r*1.6+40*ph(e);haz(e,e.x,e.y,r,.8,'slam',1.6);later(e,.8,()=>{const n=12+ph(e)*4;for(let i=0;i<n;i++)shot(e,i*TAU/n,128,'ring',8)});if(ph(e)>1)later(e,1.1,()=>haz(e,e.x,e.y,r*1.35,.6,'slam',1.3));return 0}};
 PT.tail={wind:.6,rec:1.1,pose:'A',run(e){haz(e,e.x,e.y,e.r*1.4+10*ph(e),.5,'slam',1.4);if(ph(e)>1)haz(e,e.x,e.y,e.r*2.2,.9,'slam',1.2);return 0}};
+B.heat=function(e,x,y,r,dur){const g=G();g.bz=g.bz||[];if(g.bz.length>16)g.bz.shift();g.bz.push({x,y,r,t:0,dur:dur||6,warm:.55,tick:0,dmg:e.dmg*.4})};
+const heatOn=e=>e.bd&&e.bd.heat&&ph(e)===1;
 PT.leap={wind:1.05,rec:1.4,pose:'W',min:110,
  pre(e){e.ls={x:e.x,y:e.y};e.lt={x:e.tx,y:e.ty};haz(e,e.tx,e.ty,70+10*ph(e),1.7,'slam',1.6)},
  run(e){e.actT=0;return .65},
  tick(e,dt){e.actT+=dt;const t=clamp(e.actT/.65,0,1);e.x=e.ls.x+(e.lt.x-e.ls.x)*t;e.y=e.ls.y+(e.lt.y-e.ls.y)*t;e.z=Math.sin(t*Math.PI)*60},
- end(e){e.z=0;K.fxAdd('Giga_Impact_Front',e.x,e.y,150,.45);if(ph(e)>1)for(let i=0;i<12;i++)shot(e,i*TAU/12,115,'ring',8)}};
+ end(e){e.z=0;K.fxAdd('Giga_Impact_Front',e.x,e.y,150,.45);if(heatOn(e))B.heat(e,e.x,e.y,e.r*1.6,7);if(ph(e)>1)for(let i=0;i<12;i++)shot(e,i*TAU/12,115,'ring',8)}};
 PT.blink={wind:.6,rec:1.1,pose:'A',max:700,run(e){const g=G(),P=g.P,go=()=>{const a=rnd(0,TAU);K.fxAdd('Psycho_Boost_Back',e.x,e.y,90,.4);e.x=P.x+Math.cos(a)*190;e.y=P.y+Math.sin(a)*190;K.fxAdd('Psycho_Boost_Back',e.x,e.y,90,.4)};go();
   later(e,.5,()=>{aim(e);const n=3+ph(e)*2;for(let i=0;i<n;i++)shot(e,e.aim+(i-(n-1)/2)*.2,170,'shot',9)});later(e,.65,go);return .9}};
 PT.summon={wind:1,rec:1.5,pose:'A',run(e){const g=G(),d=e.bd,pool=(d&&d.minions)||null,n=Math.min(3-minions(e),ph(e)+1);
@@ -133,9 +136,10 @@ function transition(e){const g=G(),n=ph(e)+1,key=n>2?'phase3':'phase2',rf=!!g.ri
  K.emit('bphase',e);g.shake=.4;const gk=g.rift&&g.rift.gk;if(gk&&!gk.cave)gk.lumT=0;
  const go=()=>{const T=rf?2.3:1.7;e.bt=T;if(gk&&!gk.cave)later(e,1.5,()=>{gk.lumT=1});if(n>2&&g.rift)g.rift.sand=g.rift.sand||.001;
   later(e,T*.45,()=>{const d=e.bd,ev=n>2?(d&&d.ev3):(d&&d.ev),bo=(n>2?d&&d.boost3:d&&d.boost)||{dmg:1.25,spd:1.1};
-   if(ev&&SP[ev]){const s=SP[ev];e.dex=ev;e.sp=s;e.types=s[1];e.bst=s[4];e.bName=s[0];const gr=(d&&d.grow)||1;e.sc*=gr;e.r=(9+s[4]/90)*1.6*e.sc;e.bType=s[1][0];if(g.rift)g.rift.type=e.bType;K.emit('bevo',e);g.sound.push(['evo']);g.sound.push(['cry',ev>1000?ev-1000:ev])}
+   if(ev&&SP[ev]){const s=SP[ev];e.dex=ev;e.sp=s;e.types=s[1];e.bst=s[4];e.bName=(d&&d.evName)||s[0];if(d&&d.aura)e.maura=1;const gr=(d&&d.grow)||1;e.sc*=gr;e.r=(9+s[4]/90)*1.6*e.sc;e.bType=s[1][0];if(g.rift)g.rift.type=e.bType;K.emit('bevo',e);g.sound.push(['evo']);g.sound.push(['cry',ev>1000?ev-1000:ev])}
    else{K.emit('bevo',e)}
    e.dmg*=bo.dmg;e.spd*=bo.spd;if(n>2)e.hp=e.mhp*.45;else{e.hp=Math.max(e.hp,e.mhp*(ev?.7:.5)+e.mhp*.1);e.hp=Math.min(e.hp,e.mhp)}e.fxt=e.bType});
+  later(e,T*.97,()=>{const d=e.bd;if(d&&d.sea&&g.rift){const R=g.rift.R;g.rift.sea={Rc:R,Rt:R,next:5,pre:0,min:140,amt:58,tick:0}}});
   later(e,T*.9,()=>{haz(e,e.x,e.y,e.r*1.8,.4,'slam',1.4);for(let i=0;i<16;i++)shot(e,i*TAU/16,130,'ring',8)})};
  if(lines(e,key)&&!g.bot)B.say(e,key,true,go);else go()}
 /* al llegar a 0 en fase 2, si el jefe tiene fase 3, se enfurece en vez de morir */

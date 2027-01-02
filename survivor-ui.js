@@ -117,6 +117,7 @@ function render(G,dt){ui.T+=dt;const T=ui.T,P=G.P;
  const vw=W/zoom,vh=H/zoom,x0=camx-vw/2-60,y0=camy-vh/2-60,x1=camx+vw/2+60,y1=camy+vh/2+60;
  const key=G.stage;if(PATkey!==key||PATold){const tp=tilePattern(key);PAT=tp||makePattern(G.st);PATkey=key;PATold=!tp}
  if(G.rift){const c=G.rift.c,col=tc(G.rift.type);FX2.drawArena(cx,G.rift,T,x0,y0,x1,y1);if(window.SVGK&&G.rift.gk){SVGK.stairs(cx,G.rift,T,x0,y0,x1,y1);if(!G.rift.gk.cave)SVGK.flames(cx,G.rift,G.P,T,dt,G.rift.gk.lum)}
+  if(window.SVCV){SVCV.bz(cx,G,T);SVCV.sea(cx,G.rift,T)}
   /* runas giratorias */
   cx.save();cx.translate(c.x,c.y);cx.rotate(T*.1);cx.strokeStyle=col;cx.globalAlpha=.25;cx.lineWidth=2;for(const rr of [.35,.62,.88]){cx.beginPath();cx.setLineDash([14,10]);cx.arc(0,0,G.rift.R*rr,0,TAU);cx.stroke()}cx.setLineDash([]);cx.restore();
   cx.strokeStyle=col;cx.lineWidth=4;cx.globalAlpha=.85;cx.beginPath();cx.arc(c.x,c.y,G.rift.R,0,TAU);cx.stroke();cx.globalAlpha=.2+.1*Math.sin(T*3);cx.lineWidth=16;cx.stroke();cx.globalAlpha=1}
@@ -256,7 +257,7 @@ function drawPlayer(G,T,dt){const P=G.P,moving=!!(P.vx||P.vy);if(window.SVPV){if
  if(P.guard>0&&window.SVSP&&SVSP.loop(cx,'pm.shield_bubble.blue.96',P.x,P.y-4,64,T,0,.95)){}else if(P.guard>0){FX2.shield(cx,P.x,P.y,T);cx.strokeStyle='rgba(140,230,255,.9)';cx.lineWidth=2.5;cx.beginPath();cx.arc(P.x,P.y,27,0,TAU);cx.stroke();const g=cx.createRadialGradient(P.x,P.y,10,P.x,P.y,27);g.addColorStop(0,'rgba(140,230,255,0)');g.addColorStop(1,'rgba(140,230,255,.35)');cx.fillStyle=g;cx.fill();cx.save();cx.translate(P.x,P.y);cx.rotate(T*2);cx.strokeStyle='rgba(255,255,255,.6)';cx.lineWidth=1.5;cx.beginPath();cx.arc(0,0,23,0,1.1);cx.stroke();cx.restore()}
  /* barra de vida bajo el jugador */
  const bw=36,by=P.y+20;cx.fillStyle='rgba(0,0,0,.65)';rrect(P.x-bw/2-1,by,bw+2,7,3);cx.fill();const f=Math.max(0,P.hp/P.mhp);cx.fillStyle=f>.5?'#5be07a':f>.25?'#ffc44a':'#ff5a4a';rrect(P.x-bw/2,by+1,Math.max(2,bw*f),5,2.5);cx.fill()}
-function drawEnemy(G,e,T){const sc=e.sc||1,P=G.P;if(e.hid>0){cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(e.x,e.y+e.r*.5,e.r*.9,e.r*.3,0,0,TAU);cx.fill();return}if(window.SVPV)SVPV.status(cx,e,T);if(e.stun>0&&window.SVSP)SVSP.loop(cx,'ps.stun_stars_loop.32',e.x,e.y-(e.r||10)*1.5,26,T,0,1);if(e.aura)FX2.auraMark(cx,e,T);
+function drawEnemy(G,e,T){const sc=e.sc||1,P=G.P;if(e.hid>0){cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(e.x,e.y+e.r*.5,e.r*.9,e.r*.3,0,0,TAU);cx.fill();return}if(window.SVPV)SVPV.status(cx,e,T);if(e.maura&&window.SVSP)SVSP.loop(cx,'pm.buff_aura.fire.96',e.x,e.y+e.r*.15,e.r*3.6,T,0,.75);if(e.stun>0&&window.SVSP)SVSP.loop(cx,'ps.stun_stars_loop.32',e.x,e.y-(e.r||10)*1.5,26,T,0,1);if(e.aura)FX2.auraMark(cx,e,T);
  if(e.spawn>0&&!e._sp){e._sp=1;if(Math.hypot(e.x-P.x,e.y-P.y)<G.vr+80)FX.ring(e.x,e.y+4,3,16*sc,'rgba(255,255,255,.7)',.3,1.5)}
  const f=e.spawn>0?1-e.spawn/.4:1,ease=1-Math.pow(1-f,3);let size=sc*(e.spawn>0?.5+.5*ease:1),alpha=e.spawn>0?ease:1,rot=0,sx=1,sy=1,flash=e.flash>0?.8:0,dy=0;
  let o={size,alpha};
